@@ -10,7 +10,7 @@ export const DISPLAY = '"Lalezar","Baloo Bhaijaan 2 Variable",Impact,sans-serif'
 /* ------------------------------------------------------------- photographs */
 const PHOTOS = ['asphalt', 'asphalt-n', 'pavers', 'pavers-n', 'plaster', 'grime', 'sandstone', 'sandstone-n', 'ground', 'lawn', 'sand', 'sand-n', 'ads', 'posters', 'walls'];
 export const photo = {};
-export const asset = (n) => new URL(`./assets/${n}`, document.baseURI).href;
+export const asset = (n) => new URL(`./assets/${n}?v=${__PRINTS__[n] ?? 0}`, document.baseURI).href;
 export async function loadPhotos() { await Promise.all(PHOTOS.map(async (n) => { const im = new Image(); im.src = asset(n + '.webp'); await im.decode(); photo[n] = im; })); }
 export function photoTex(n, srgb = true, repeat = 1) { const t = new THREE.Texture(photo[n]); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = LOW ? 4 : 12; t.repeat.set(repeat, repeat); t.needsUpdate = true; return t; }
 /** Fill a region with a photo tile `size` units wide, multiplied by a tint. */
