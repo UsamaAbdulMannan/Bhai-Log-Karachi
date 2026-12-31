@@ -22,8 +22,8 @@
     window.heal = function () { try { if (+sessionStorage.healed > Date.now() - 120000) return false; sessionStorage.healed = Date.now(); } catch (e) { return false; } fetch(location.href, { cache: 'reload' }).catch(function () {}).then(function () { location.reload(); }); return true; };
     addEventListener('error', function (e) { var t = e.target && e.target.tagName; if (t === 'SCRIPT' || t === 'LINK') heal(); }, true);
   </script>
-  <script type="module" crossorigin src="./assets/index-BT073tZv.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BNBlBUlm.css">
+  <script type="module" crossorigin src="./assets/index-CWQoQS9p.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bv48uzmz.css">
 </head>
 <body class="loading">
   <div id="turn" role="dialog" aria-label="Turn your phone sideways"><i></i><span class="ur" lang="ur" dir="rtl">فون سیدھا نہیں، چوڑا پکڑیں</span><strong>Turn your phone sideways</strong><p>Chalo Karachi plays in landscape only. Tap here if it does not turn by itself.</p></div>
@@ -51,7 +51,8 @@
   <div id="order" hidden><div><header><span class="ur" lang="ur" dir="rtl"></span><strong></strong><em>Rs <b></b></em></header><ol></ol><footer></footer><button data-act="closemenu">Done</button></div></div>
   <div id="fade"></div>
 
-  <div id="map" hidden><div><canvas id="bigmap" width="1400" height="1400"></canvas><button data-act="map">Close map</button><small>Map data © OpenStreetMap contributors</small></div></div>
+  <div id="map" hidden><div><canvas id="bigmap" width="1400" height="1400"></canvas><button data-act="map">Close map</button><small>Map data © OpenStreetMap contributors</small></div><aside id="places"></aside></div>
+  <div id="demo" aria-hidden="true"><i></i><i></i><div></div><small></small></div>
 
   <!-- Opening scene in the manner of a comic cover, painted by tools/paint-opening.html. Every movement here runs without the main thread, so it stays smooth while the city loads. -->
   <div id="dusk" aria-hidden="true">
@@ -72,8 +73,8 @@
       <div id="models" role="group" aria-label="Choose the model"></div>
       <p id="spec"></p>
       <div id="paints"><span>Colour</span><div id="colours" role="group" aria-label="Choose the colour"></div><b id="colourName"></b></div>
-      <div id="go"><button data-act="resume" class="main" hidden>Continue</button><button data-act="rally" class="main">Start rally</button><button data-act="free">Free ride</button></div>
-      <div id="opts"><button data-act="time">Time <b></b></button><button data-act="weather">Weather <b></b></button><button data-act="music">Music <b></b></button><button data-act="sound">Sound <b></b></button></div>
+      <div id="go"><button data-act="resume" class="main" hidden>Continue</button><button data-act="rally" class="main">Start rally</button><button data-act="free">Free ride</button><button data-act="demo" class="demo">Watch demo</button></div>
+      <div id="opts"><button data-act="where">Start at <b></b></button><button data-act="time">Time <b></b></button><button data-act="weather">Weather <b></b></button><button data-act="music">Music <b></b></button><button data-act="sound">Sound <b></b></button></div>
       <p id="best"></p>
       <p id="keys">W or ↑ to go, A and D or ← → to steer. <b>Space stops you dead.</b> S or ↓ goes backward. <b>F gets you off</b>: then walk with the same keys, tap or hold Shift to run, <b>Space to jump</b>, Z to punch, X to kick, E to go into shops, I for your pocket, L for a torch if you buy one. <b>M changes the song</b>, H is the horn. Q map, V camera, R recover, C changes your bike or car, T time, B weather, N sound or music only, Esc pause.</p>
       <p id="credit">Roads and coast from real map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, at a quarter of true scale. A fan-made game: brands, parties and people shown are not connected with it.</p>
