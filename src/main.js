@@ -14,8 +14,8 @@ const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('c
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 const STEP = 1 / 120;
 
-const g = { state: 'menu', mode: null, time: 0, cp: 0, ride: store.get('ride', 'cb150'), tod: store.get('tod', 'sunset'), wx: store.get('wx', 'clear'), cam: 0, t: 0, hits: 0, found: new Set(store.get('cups', [])), route: null, seen: new Set() };
-if (!RIDES[g.ride]) g.ride = 'cb150'; if (!TIMES[g.tod]) g.tod = 'sunset'; if (!WEATHER[g.wx]) g.wx = 'clear';
+const g = { state: 'menu', mode: null, time: 0, cp: 0, ride: store.get('cd70') ? store.get('ride', 'cd70') : 'cd70', tod: store.get('tod', 'sunset'), wx: store.get('wx', 'clear'), cam: 0, t: 0, hits: 0, found: new Set(store.get('cups', [])), route: null, seen: new Set() };
+store.set('cd70', 1); /* everyone meets the CD 70 first; after that your last ride is remembered */ if (!RIDES[g.ride]) g.ride = 'cd70'; if (!TIMES[g.tod]) g.tod = 'sunset'; if (!WEATHER[g.wx]) g.wx = 'clear';
 const lamps = { head: { value: 0 }, tail: { value: 0 }, myHead: { value: 0 }, myTail: { value: 0 } };
 let stores, city, R, scene, cam, comp, bloom, net, terrain, col, sky, props, traffic, crowd, grit, ads, weather, walker, shops, blobs, loot, dacoits, police, car, me, parts, tracks, gate, map, input, sound, cups, vm, lights, scale = 1;
 
@@ -45,7 +45,7 @@ function setRide(k) { g.ride = k; store.set('ride', k); const at = car && { x: c
 const lit = (n) => (n > 0.9 ? 1 : n > 0 ? 0.7 : 0);
 /** Headlights: enough to see the road by, without burning out whatever is close. */
 const beam = (n) => (n > 0.9 ? 46 : n > 0 ? 14 : 0);
-function setTime(k) { g.tod = k; store.set('tod', k); sky.set(k); const n = TIMES[k].night; props.night(n); ads.night(n); vm.art.emissiveIntensity = n * 0.28; vm.head.emissiveIntensity = lit(n) * 5; lamps.head.value = lit(n) * 4.4; lamps.tail.value = lit(n) * 0.85; traffic.lights = lit(n); for (const l of lights) l.intensity = beam(n); if (bloom) bloom.strength = n > 0.9 ? 0.32 : n > 0 ? 0.2 : 0.12; parts.u.uL.value = n > 0.9 ? 0.16 : n > 0 ? 0.62 : 0.9; }
+function setTime(k) { g.tod = k; store.set('tod', k); sky.set(k); const n = TIMES[k].night; props.night(n); ads.night(n); vm.art.emissiveIntensity = n * 0.28; vm.head.emissiveIntensity = lit(n) * 5; lamps.head.value = lit(n) * 4.4; lamps.tail.value = lit(n) * 0.85; traffic.lights = lit(n); for (const l of lights) l.intensity = beam(n); if (bloom) bloom.strength = n > 0.9 ? 0.13 : n > 0 ? 0.05 : 0.02; parts.u.uL.value = n > 0.9 ? 0.16 : n > 0 ? 0.62 : 0.9; }
 function setWeather(k) { g.wx = k; store.set('wx', k); weather.set(k); sky.set(g.tod, WEATHER[k], true); }
 /** Closest point on a main road, kept clear of junctions. */
 function snap(x, z) { let b = null, bd = 1e12; for (const r of net.roads) if (r.type !== 'minor') for (let i = 0; i < r.n; i++) { const s = i * r.step; if (s < r.a.r + 8 || s > r.L - r.b.r - 8 || r.h[i] > 0.1) continue; const d = (r.x[i] - x) ** 2 + (r.z[i] - z) ** 2; if (d < bd) { bd = d; b = { r, s }; } } return b; }
@@ -58,7 +58,7 @@ function placeCups(mat) {
 }
 /** The paint on a ride: yours if you chose one, else the maker's first colour. */
 const paintOf = (k) => store.get('paint', {})[k] ?? COLOURS[k]?.[0][1] ?? RIDES[k].color, setPaint = (k, c) => { store.set('paint', { ...store.get('paint', {}), [k]: c }); if (g.ride === k) me.paint(c); };
-const brandName = (k) => BRANDS.find((b) => b[0] === k)[1], ofBrand = (k) => store.get('last', {})[k] ?? { honda: 'cb150', suzuki: 'swift', toyota: 'corolla', byd: 'seal', haval: 'h6' }[k];
+const brandName = (k) => BRANDS.find((b) => b[0] === k)[1], ofBrand = (k) => store.get('last', {})[k] ?? { honda: 'cd70', suzuki: 'swift', toyota: 'corolla', byd: 'seal', haval: 'h6' }[k];
 function labels() {
   const brand = RIDES[g.ride].brand; for (const b of document.querySelectorAll('[data-brand]')) b.setAttribute('aria-pressed', String(b.dataset.brand === brand)); const M = $('#models'); if (M.dataset.for !== brand) { M.dataset.for = brand; M.innerHTML = ''; for (const bike of [true, false]) { const L = RIDE_ORDER.filter((k) => RIDES[k].brand === brand && !!RIDES[k].bike === bike); if (!L.length) continue; const d = document.createElement('div'), h = document.createElement('span'); h.textContent = bike ? 'Bikes' : 'Cars'; d.append(h); for (const k of L) { const b = document.createElement('button'); b.dataset.ride = k; b.textContent = RIDES[k].label; b.addEventListener('click', () => act(k)); d.append(b); } M.append(d); } }
   for (const b of M.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.ride === g.ride)); { const p = RIDES[g.ride]; $('#spec').textContent = `${brandName(brand)} ${p.label}: ${p.cc}, top speed ${Math.round(p.top * 3.6)} km/h`; const C = $('#colours'), now = paintOf(g.ride).toLowerCase(); C.innerHTML = ''; const L = COLOURS[g.ride], own = !L.some((q) => q[1] === now); for (const [name, hex] of [...L, ...(own ? [['Your paint', now]] : [])]) { const b = document.createElement('button'); b.style.setProperty('--c', hex); b.setAttribute('aria-label', name); b.title = name; b.setAttribute('aria-pressed', String(hex === now)); b.addEventListener('click', () => { setPaint(g.ride, hex); sound.click(); labels(); }); C.append(b); } $('#colourName').textContent = [...L, ['Your paint', now]].find((q) => q[1] === now)[0]; } $('#opts [data-act=time] b').textContent = TIMES[g.tod].label; $('#opts [data-act=weather] b').textContent = WEATHER[g.wx].label; $('#opts [data-act=music] b').textContent = sound.song.name; $('#opts [data-act=sound] b').textContent = sound.modeName;

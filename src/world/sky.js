@@ -7,10 +7,10 @@ const dir = (az, el) => { const a = (az * Math.PI) / 180, e = (el * Math.PI) / 1
 
 // az is a compass bearing: 90 east, 180 south (the sea), 270 west.
 export const TIMES = {
-  morning: { label: 'Morning', dir: dir(112, 27), sun: C('#ffe9c8'), power: 3.1, top: C('#3d7cc0'), mid: C('#9cc3dd'), low: C('#eadcc4'), fog: C('#d6d2c4'), dens: 0.00072, hemi: 0.95, env: 1.05, cloud: 0.55, night: 0, exp: 0.94, sea: C('#1f7f8a') },
-  noon: { label: 'Afternoon', dir: dir(222, 52), sun: C('#fff6e4'), power: 3.5, top: C('#2f74c2'), mid: C('#86b7dc'), low: C('#dbe0da'), fog: C('#ccd5d6'), dens: 0.0006, hemi: 0.95, env: 1.05, cloud: 0.62, night: 0, exp: 0.88, sea: C('#168292') },
-  sunset: { label: 'Sunset', dir: dir(236, 9.5), sun: C('#ffc391'), power: 3.4, top: C('#3f649c'), mid: C('#d3a596'), low: C('#ffc583'), fog: C('#dcb294'), dens: 0.00078, hemi: 0.95, env: 1.0, cloud: 0.7, night: 0.35, exp: 1.0, sea: C('#2a6672') },
-  night: { label: 'Night', dir: dir(150, 42), sun: C('#93b4ff'), power: 0.42, top: C('#070d1f'), mid: C('#142038'), low: C('#4a3a3c'), fog: C('#1d2030'), dens: 0.00085, hemi: 1.7, env: 1.5, cloud: 0.35, night: 1, exp: 1.12, sea: C('#0b2430') },
+  morning: { label: 'Morning', dir: dir(112, 34), sun: C('#ffeed6'), power: 2.75, top: C('#3d7cc0'), mid: C('#9cc3dd'), low: C('#eadcc4'), fog: C('#d6d2c4'), dens: 0.00072, hemi: 1.15, env: 0.9, cloud: 0.55, night: 0, exp: 1.06, sea: C('#1f7f8a') },
+  noon: { label: 'Afternoon', dir: dir(222, 52), sun: C('#fff8ec'), power: 3.05, top: C('#2f74c2'), mid: C('#86b7dc'), low: C('#dbe0da'), fog: C('#ccd5d6'), dens: 0.0006, hemi: 1.1, env: 0.9, cloud: 0.62, night: 0, exp: 1.0, sea: C('#168292') },
+  sunset: { label: 'Sunset', dir: dir(250, 25), sun: C('#ffcfa6'), power: 3.0, top: C('#446a9f'), mid: C('#c3a19b'), low: C('#eab98c'), fog: C('#c4a995'), dens: 0.0006, hemi: 1.5, env: 0.95, cloud: 0.7, night: 0.35, exp: 1.32, sea: C('#2a6672') },
+  night: { label: 'Night', dir: dir(150, 42), sun: C('#93b4ff'), power: 0.42, top: C('#070d1f'), mid: C('#142038'), low: C('#4a3a3c'), fog: C('#1d2030'), dens: 0.00085, hemi: 2.3, env: 1.4, cloud: 0.35, night: 1, exp: 1.3, sea: C('#0b2430') },
 };
 export const TIME_ORDER = ['morning', 'noon', 'sunset', 'night'];
 
@@ -23,7 +23,7 @@ const SKY_GLSL = `
     float h = max(d.y, 0.), s = max(dot(d, uDir), 0.);
     vec3 c = mix(uLow, uMid, smoothstep(0., .16, h)); c = mix(c, uTop, smoothstep(.08, .62, h));
     float day = 1. - step(.9, uNight);
-    c += uSun * (pow(s, 6.) * .16 + pow(s, 48.) * .3) * mix(.25, 1., day) * (1. - .5 * smoothstep(0., .5, h));
+    c += uSun * (pow(s, 8.) * .06 + pow(s, 60.) * .1) * mix(.25, 1., day) * (1. - .5 * smoothstep(0., .5, h));
     return c;
   }`;
 
@@ -43,9 +43,9 @@ export class Sky {
             float k = smoothstep(1. - uCloud, 1.28 - uCloud * .55, n) * smoothstep(.012, .16, d.y);
             float edge = fb(p * 1.3 + uDir.xz * .16);
             vec3 lit = mix(uMid * .8, uSun * 1.02 + uLow * .18, clamp(.62 + (n - edge) * 1.8, 0., 1.)); lit = mix(lit, uTop * 1.6 + .02, uNight > .9 ? .9 : 0.);
-            c = mix(c, lit + uSun * pow(max(s, 0.), 12.) * .5, k * .82);
+            c = mix(c, lit + uSun * pow(max(s, 0.), 12.) * .12, k * .82);
           }
-          float disc = uCloud > .97 ? 0. : uNight > .9 ? smoothstep(.99965, .9998, s) * 1.6 : smoothstep(.99955, .9998, s) * 22.;
+          float disc = uCloud > .97 ? 0. : uNight > .9 ? smoothstep(.99965, .9998, s) * 1.6 : smoothstep(.9996, .99984, s) * 1.7;
           c += (uNight > .9 ? vec3(1., .97, .88) : uSun) * disc;
           gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
@@ -83,7 +83,7 @@ export class Sky {
           float light = mix(1., .16, step(.9, uNight));
           vec3 body = mix(uSea * vec3(1.5, 1.35, 1.1) + .05, uSea * .55, depth) * light * (.75 + .35 * a);
           vec3 col = mix(body, skyBase(R), clamp(fr, 0., .82));
-          col += uSun * pow(max(dot(R, uDir), 0.), 220.) * mix(2.6, .8, step(.9, uNight));
+          col += uSun * pow(max(dot(R, uDir), 0.), 220.) * mix(.9, .5, step(.9, uNight));
           float swash = sin(uTime * .55 + ns(vP.xz * .03) * 5.) * 3.2;
           float ph = sh * .24 + uTime * .7 + ns(vP.xz * .045) * 3.4;
           float brk = smoothstep(.72, 1., sin(ph)) * smoothstep(-46., -6., sh) * ns(vP.xz * .35 + uTime * .3);

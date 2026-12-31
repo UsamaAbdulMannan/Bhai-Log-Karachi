@@ -24,7 +24,7 @@ export const LAMPS = {
     screen: { m: 'glass', P: [[0, 0.86], [0.45, 0.9], [0.86, 1.02], [0.98, 1.16], [0.94, 1.8], [0.84, 2.5], [0.7, 2.86], [0.36, 2.98], [0, 3.0]], lean: 0.32, lift: 0.006, curve: 0.046 }, badge: ['HONDA', 1.5, 0.5, '#e6eaee', 'glass'] },
   cg150: { T: [187, 117], B: [177, 171], w: 0.178, shape: 'round', art: 'led', bulge: 0.012, wrap: 0, rim: ['black', 0.0105], rim2: ['chrome', 0.0035], bucket: { m: 'black', d: 0.105, k: 0.45 }, ears: 'chrome' },
   cg125: { T: [199, 131], B: [194, 168], w: 0.172, shape: 'oblong', art: 'flute', bulge: 0.013, wrap: 0.006, rim: ['chrome', 0.0075], bucket: { m: 'black', d: 0.098, k: 0.7 }, ears: 'black' },
-  cd70: { T: [189, 125], B: [184, 163], w: 0.168, shape: 'oblong', art: 'flute', bulge: 0.013, wrap: 0.006, rim: ['chrome', 0.0075], bucket: { m: 'black', d: 0.095, k: 0.7 }, ears: 'paint' },
+  cd70: { T: [188.6, 128.5], B: [184.6, 159.5], w: 0.138, h: 0.096, shape: 'oblong', art: 'flute', bulge: 0.013, wrap: 0.005, rim: ['chrome', 0.0062], bucket: { m: 'black', d: 0.082, k: 0.7 }, ears: 'paint' },
   pridor: { T: [217, 121], B: [196, 166], w: 0.192, h: 0.157, shape: 'pridor', art: 'pridor', bulge: 0.02, wrap: 0.03,
     face: { m: 'pridor', P: [[0, -1.5], [0.36, -1.46], [0.62, -1.24], [0.8, -0.84], [0.93, -0.36], [1.05, 0.12], [1.2, 0.6], [1.42, 1.06], [1.5, 1.32], [1.12, 1.3], [0.6, 1.22], [0, 1.2]], sweep: [0.06, 0.05], back: [0.97, 0] },
     screen: { m: 'smoke', P: [[0, 1.04], [0.5, 1.05], [0.94, 1.12], [1.08, 1.3], [1.0, 1.8], [0.84, 2.24], [0.5, 2.42], [0.2, 2.26], [0, 2.14]], lean: 0.46, lift: 0.01, curve: 0.03, humps: 0.022 }, slot: [-1.24, 0.42, 0.13] },

@@ -19,7 +19,7 @@ export const RIDES = {
   atto3: auto('byd', 'Atto 3', 'Electric', 160, 7.2, 2.72, { ...tall, ...ev, mass: 1.7, grip: 11.2 }), seal: auto('byd', 'Seal', 'Electric', 180, 9.6, 2.92, { ...ev, mass: 2, grip: 12.2, brake: 14.4 }), shark6: auto('byd', 'Shark 6', 'Plug-in hybrid', 160, 8.4, 3.26, { ...truck, ...ev, mass: 2.6 }),
   jolion: auto('haval', 'Jolion', 1497, 180, 6.4, 2.7, { ...tall, mass: 1.4 }), h6: auto('haval', 'H6', 1499, 190, 7.4, 2.738, tall),
 };
-export const RIDE_ORDER = Object.keys(RIDES);
+export const RIDE_ORDER = ['cd70', ...Object.keys(RIDES).filter((k) => k !== 'cd70')]; // the CD 70 leads, as it does on the street
 
 export class Car {
   constructor(net, terrain, colliders) { this.net = net; this.terrain = terrain; this.col = colliders; this.set('cb150', { wheels: [], len: 2, wid: 0.8 }); this.place(0, 0, 0); }
@@ -114,7 +114,7 @@ export class Car {
     }
   }
   _limits(dt) {
-    const B = BOUNDS, e = B.W - 12, arm = this.x > B.armX + 12, n = -(arm ? B.N : B.W) + 12, push = (k, over) => { this[k] -= over * 3 * dt + this[k] * dt; }; this.edge = Math.abs(this.x) > e - 25 || this.z > e - 25 || this.z < n + 25; if (Math.abs(this.x) > e) push('vx', this.x - Math.sign(this.x) * e); if (this.z > e) push('vz', this.z - e); if (this.z < n) { if (!arm && this.z < -B.W - 6) push('vx', this.x - B.armX - 12); else push('vz', this.z - n); }
+    const B = BOUNDS, e = B.W - 12, E = B.E ?? { x: 0, z0: 1e9, z1: -1e9 }, east = this.x > e - 40 && this.z > E.z0 - 8 && this.z < E.z1 + 8, arm = this.x > B.armX + 12, n = -(arm ? B.N : B.W) + 12, push = (k, over) => { this[k] -= over * 3 * dt + this[k] * dt; }; this.edge = (east ? this.x > E.x - 37 : Math.abs(this.x) > e - 25) || this.z > e - 25 || this.z < n + 25; if (east) { if (this.x > E.x - 12) push('vx', this.x - E.x + 12); if (this.x > e) { if (this.z < E.z0 + 8) push('vz', this.z - E.z0 - 8); if (this.z > E.z1 - 8) push('vz', this.z - E.z1 + 8); } } else if (Math.abs(this.x) > e) push('vx', this.x - Math.sign(this.x) * e); if (this.z > e) push('vz', this.z - e); if (this.z < n) { if (!arm && this.z < -B.W - 6) push('vx', this.x - B.armX - 12); else push('vz', this.z - n); }
     const d = this.terrain.shore(this.x, this.z); this.sunk = d < -14 && this.y < SEA - 0.55;
   }
 }

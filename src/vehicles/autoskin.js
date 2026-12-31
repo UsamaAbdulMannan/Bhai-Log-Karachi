@@ -81,4 +81,4 @@ const BADGE = {
 const cache = {};
 export function autoSkin(name, S, hi) { const k = name + (hi ? '+' : ''); return (cache[k] ??= new Sheet(S, hi ? (LOW ? 1024 : 2048) : LOW ? 512 : 1024, hi).paint().build()); }
 /** Tinted glass you can look through. */
-export function glassMaterial(tint = 0.74) { const m = new THREE.MeshPhysicalMaterial({ color: '#05080a', roughness: 0.02, metalness: 0.2, transparent: true, opacity: tint, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.02 }); m.envMapIntensity = 1.6; return m; }
+export function glassMaterial(tint = 0.74) { const m = new THREE.MeshPhysicalMaterial({ color: '#05080a', roughness: 0.14, metalness: 0.1, transparent: true, opacity: tint, side: THREE.DoubleSide, depthWrite: false, clearcoat: 0.4, clearcoatRoughness: 0.14 }); m.envMapIntensity = 0.7; return m; }
