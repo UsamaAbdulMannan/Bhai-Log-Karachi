@@ -22,3 +22,4 @@ window.DRAG = async () => { const o = {}, W = C.car, { holes, dust } = C.net; C.
 window.me = () => { const W = C.walker; return { x: W.x, y: W.y, z: W.z, yaw: W.yaw, s: 1.02 }; };
 /** Look at your own ride from a0 radians round the front, d metres away, into cell i. */ window.RIDE = (i, l, d = 5, a0 = 0.6, hy = 0.7, h = 1.2, fov = 40) => { const c = C.car, y = c.yaw + a0; C.g.shot = [c.x + Math.sin(y) * d, c.y + h, c.z + Math.cos(y) * d, c.x, c.y + hy, c.z, fov]; F(1); PUT(i, l); };
 window.CLEAR = () => { for (const c of C.traffic.cars) if (Math.hypot(c.x - C.car.x, c.z - C.car.z) < 26) c.on = false; };
+/** Settle the sky at a time of day. */ window.TOD = (t) => { C.setTime(t); C.sky.set(t, C.weather.w); for (let q = 0; q < 40; q++) C.sky.update(0.2, 0); };

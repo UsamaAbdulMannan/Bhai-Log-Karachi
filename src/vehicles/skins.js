@@ -113,7 +113,7 @@ const cache = {};
 export function skin(name, hi = false) { const k = name + (hi ? '+' : ''); if (cache[k]) return cache[k]; const [dims, paint] = SKINS[name], s = hi ? (LOW ? 1024 : 2048) : LOW ? 512 : 1024; return (cache[k] = paint(new Skin(dims, s)).build()); }
 
 /** One material for everything a vehicle is made of: paint, glass, chrome, rubber, lamps. */
-export function vehicleMaterial({ map, props }, { hi = false, color = '#ffffff', lamps, dust = 1 } = {}) {
+export function vehicleMaterial({ map, props }, { hi = false, color = '#ffffff', lamps, dust = 1, brakes = false } = {}) {
   const m = hi ? new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.06 }) : new THREE.MeshStandardMaterial(); m.map = map; m.envMapIntensity = 1.15; const paint = { value: new THREE.Color(color) }; m.userData.paint = paint.value;
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uProps: { value: props }, uPaint: paint, uHead: lamps.head, uTail: lamps.tail, uDust: { value: dust } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float ao; varying float vAo; varying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAo = ao; vObj = position;');
@@ -124,10 +124,12 @@ export function vehicleMaterial({ map, props }, { hi = false, color = '#ffffff',
         #endif
         diffuseColor.rgb *= mix(vec3(1.), pcol, pr.b);
         float dst = smoothstep(.62, .12, vObj.y) * (.35 + .65 * vn(vObj * 7.)) * .55 + vn(vObj * 3.1) * vn(vObj * 23.) * .16; dst *= step(pr.a, .2) * uDust; // Karachi dust, thickest low down
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36, .29, .21), dst * .62); diffuseColor.rgb *= mix(.3, 1., vAo);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36, .29, .21), dst * .62); diffuseColor.rgb *= mix(.3, 1., vAo);
+        { float hd = step(.75, pr.a), lp = step(.25, pr.a), glow = clamp(mix(max(uTail, vBrakeV) * 1.2, uHead, hd), 0., 1.); diffuseColor.rgb *= mix(1., mix(mix(.62, .36, hd), 1., glow), lp); } // a lamp that is off is just dark glass`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(pr.r, .85, dst * .8);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = pr.g * (1. - dst * .7);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * (step(.75, pr.a) * uHead * vec3(1., .93, .78) + step(.25, pr.a) * (1. - step(.75, pr.a)) * uTail * vec3(3.2, .5, .4));');
     s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vAo; reflectedLight.indirectSpecular *= smoothstep(.05, .7, vAo);');
+    s.fragmentShader = s.fragmentShader.replace('vBrakeV', brakes ? 'vBrake * 3.' : '0.'); if (brakes) { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float iBrake; varying float vBrake;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vBrake = iBrake;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying float vBrake;').replace('* uTail * vec3(3.2', '* max(uTail, vBrake * 3.) * vec3(3.2'); }
     if (hi) s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= smoothstep(.42, .2, pr.r) * (1. - step(.8, pr.g)) * (1. - dst) * smoothstep(.1, .6, vAo);'); };
-  m.customProgramCacheKey = () => (hi ? 'veh-hi' : 'veh'); return m;
+  m.customProgramCacheKey = () => (hi ? 'veh-hi' : brakes ? 'veh-b' : 'veh'); return m;
 }
