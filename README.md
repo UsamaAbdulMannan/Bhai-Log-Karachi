@@ -16,16 +16,16 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | Go | W or ↑ | Right trigger |
 | Steer | A D or ← → | Left stick |
 | **Stop dead** | **Space** | A |
-| Reverse | ↓ or X | Left trigger |
-| **Next song** | **S** | D-pad up |
+| Go backward | S or ↓ | Left trigger |
+| **Next song** | **M** | D-pad up |
 | Weather | B | |
 | Horn | H | X |
 | **Get off or on** | **F** | |
 | Walk | WASD or arrows | Left stick |
 | **Run** | Tap **Shift** to switch on or off, or hold it | Hold A |
-| Punch, kick | Z, Y | |
+| Punch, kick | Z, X | |
 | Go into a shop, order | E, then 1 to 6 | |
-| Map, camera, recover | M, V, R | Back, Y, B |
+| Map, camera, recover | Q, V, R | Back, Y, B |
 | Bike or car, time of day | C, T | |
 | Sound: all, music only, off | N | |
 | Pause | Esc | Start |
