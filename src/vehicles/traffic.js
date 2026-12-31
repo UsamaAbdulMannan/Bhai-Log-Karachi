@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, lerp, makeRng, wrapAngle } from '../util.js'; import { SURF } from '../world/network.js';
+import { clamp, lerp, makeRng, wrapAngle } from '../util.js'; import { SURF } from '../world/network.js'; import { BUSY, PUBLIC, Transit } from '../world/transit.js';
 import { model, wheelGeo } from './models.js';
 
 import { STREET, STREET_BIKES, vehicle } from './garage.js'; import { bikeSkin } from './bikeskin.js'; import { AUTOS, auto, autoMaterial } from './autos.js'; import { ambulanceKit, policeKit, skin, vehicleMaterial } from './skins.js';
@@ -16,7 +16,7 @@ export const LIFT = SURF + 0.002;
 /** Drives on the left, follows the road graph, and only exists near the player. */
 export class Traffic {
   constructor(net, mats, scene, count, lamps, crowd) {
-    this.net = net; this.rng = makeRng(404); this.cars = []; this.roads = net.roads.filter((r) => r.type !== 'minor'); this.o = new THREE.Object3D(); this.crowd = crowd; this.kinds = {}; this.tails = {}; this.lights = 0; this.calm = 1;
+    this.net = net; this.rng = makeRng(404); this.cars = []; this.roads = net.roads.filter((r) => r.type !== 'minor'); this.fair = this.roads.flatMap((r) => (BUSY.test(r.name) ? [r, r, r] : [r])); /* the famous roads are three times as busy */ this.o = new THREE.Object3D(); this.crowd = crowd; this.kinds = {}; this.tails = {}; this.lights = 0; this.calm = 1;
     const TWO = ['cd70', 'cg125', 'cb150', 'gd110', 'cb125f'], mix = MIX.filter(([k]) => (!(k in AUTOS) || STREET.includes(k)) && (!TWO.includes(k) || STREET_BIKES.includes(k))), total = mix.reduce((a, m) => a + m[1], 0);
     for (const [kind, w] of mix) {
       const n = kind === 'dacoit' ? (count < 60 ? 2 : 3) : Math.max(2, Math.round((count * w) / total)), old = ['rickshaw', 'truck'].includes(kind), meshes = [], add = (g, m, shadow = true, lit = false) => { if (!g) return; if (lit) { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); q.boundingSphere = g.boundingSphere; q.setAttribute('iBrake', new THREE.InstancedBufferAttribute(new Float32Array(n), 1)); g = q; } const im = new THREE.InstancedMesh(g, m, n); im.frustumCulled = false; im.castShadow = shadow; im.receiveShadow = true; scene.add(im); meshes.push(im); return im; }; let len, wid;
@@ -32,10 +32,10 @@ export class Traffic {
   spawn(c, px, pz, r0, r1, view) {
     const { net, rng } = this;
     for (let k = 0; k < 24; k++) {
-      const r = rng.pick(this.roads), s = rng.range(24, r.L - 24); if (r.L < 60) continue; const p = net.at(r, s), d = Math.hypot(p.x - px, p.z - pz); if (d < r0 || d > r1) continue;
+      const r = rng.pick(this.fair), s = rng.range(24, r.L - 24); if (r.L < 60) continue; const p = net.at(r, s), d = Math.hypot(p.x - px, p.z - pz); if (d < r0 || d > r1) continue;
       if (view && d < 230 && (p.x - px) * view[0] + (p.z - pz) * view[1] > d * 0.35) continue;
-      const dir = rng.chance(0.5) ? 1 : -1, lane = rng.int(0, r.lanes.length - 1); if (this.cars.some((o) => o.on && o !== c && o.road === r && o.dir === dir && o.lane === lane && Math.abs(o.s - s) < 16)) continue;
-      if (c.riders) for (const q of c.riders) q.off = false; Object.assign(c, { busy: false, down: 0, thrown: false, roll: 0, on: true, road: r, dir, lane, s, turn: null, v: r.speed * 0.7, base: SPEED[c.kind] * rng.range(0.85, 1.12), kx: 0, kz: 0, kw: 0, ox: 0, oz: 0, oyaw: 0, stuck: 0, sway: rng() * 9 }); this._pose(c, 1); return true;
+      const dir = rng.chance(0.5) ? 1 : -1, lane = c.kind in PUBLIC ? r.lanes.length - 1 : rng.int(0, r.lanes.length - 1); if (this.cars.some((o) => o.on && o !== c && o.road === r && o.dir === dir && o.lane === lane && Math.abs(o.s - s) < 16)) continue;
+      if (c.riders) for (const q of c.riders) q.off = false; Object.assign(c, { pull: 0, goal: null, halt: false, hail: 0, done: null, dwell: undefined, busy: false, down: 0, thrown: false, roll: 0, on: true, road: r, dir, lane, s, turn: null, v: r.speed * 0.7, base: SPEED[c.kind] * rng.range(0.85, 1.12), kx: 0, kz: 0, kw: 0, ox: 0, oz: 0, oyaw: 0, stuck: 0, sway: rng() * 9 }); this._pose(c, 1); return true;
     } return false;
   }
   /** Puts a vehicle on a road between r0 and r1 metres away, heading towards (px, pz) if it can. */
@@ -46,10 +46,10 @@ export class Traffic {
   _lane(r, s, dir, lane, out) { const q = this.net.at(r, s, (r.lanes[Math.min(lane, r.lanes.length - 1)]) * dir, out); q.dx = q.tx * dir; q.dz = q.tz * dir; return q; }
   _pose(c, snap) {
     let x, y, z, dx, dz; if (c.turn) { const t = c.turn, f = clamp(c.s / t.len, 0, 1) * (t.p.length - 1), i = Math.min(t.p.length - 2, Math.floor(f)), u = f - i, a = t.p[i], b = t.p[i + 1]; x = lerp(a[0], b[0], u); z = lerp(a[1], b[1], u); y = 0; dx = b[0] - a[0]; dz = b[1] - a[1]; } else { const q = this._lane(c.road, c.s, c.dir, c.lane, this._q ?? (this._q = {})); x = q.x; y = q.y; z = q.z; dx = q.dx; dz = q.dz; const q2 = this.net.at(c.road, c.s + c.dir * 3, 0, this._q2 ?? (this._q2 = {})); c.pitch = -Math.atan2(q2.y - y, 3); }
-    c.hx = dx; c.hz = dz; const yaw = Math.atan2(dx, dz); const turnBy = snap ? 0 : wrapAngle(yaw - c.base_yaw) * 0.22; c.base_yaw = snap ? yaw : c.base_yaw + turnBy; if (c.riders) c.roll = c.roll * 0.9 + clamp(-turnBy * c.v * 1.4, -0.5, 0.5) * 0.1; c.px = x; c.pz = z; c.x = x + c.ox; c.z = z + c.oz; c.y = y; c.yaw = c.base_yaw + c.oyaw;
+    c.hx = dx; c.hz = dz; const yaw = Math.atan2(dx, dz); const turnBy = snap ? 0 : wrapAngle(yaw - c.base_yaw) * 0.22; c.base_yaw = snap ? yaw : c.base_yaw + turnBy; if (c.riders) c.roll = c.roll * 0.9 + clamp(-turnBy * c.v * 1.4, -0.5, 0.5) * 0.1; if (c.pull > 0.01) { const l = Math.hypot(dx, dz) || 1; x += (dz / l) * c.pull; z -= (dx / l) * c.pull; } c.px = x; c.pz = z; c.x = x + c.ox; c.z = z + c.oz; c.y = y; c.yaw = c.base_yaw + c.oyaw;
   }
   _next(c) {
-    const n = c.dir > 0 ? c.road.b : c.road.a, opts = n.edges.filter((e) => e !== c.road), r = opts.length ? this.rng.pick(opts) : c.road, dir = r.a === n ? 1 : -1, from = this._lane(c.road, c.s, c.dir, c.lane, {}), ns = n.r + 1.5; const lane = Math.min(c.lane, r.lanes.length - 1), to = this._lane(r, dir > 0 ? ns : r.L - ns, dir, lane, {}), p = [];
+    const n = c.dir > 0 ? c.road.b : c.road.a, opts = n.edges.filter((e) => e !== c.road), r = c.goal ? Transit.way(c, n, opts) : opts.length ? this.rng.pick(opts) : c.road, dir = r.a === n ? 1 : -1, from = this._lane(c.road, c.s, c.dir, c.lane, {}), ns = n.r + 1.5; const lane = Math.min(c.lane, r.lanes.length - 1), to = this._lane(r, dir > 0 ? ns : r.L - ns, dir, lane, {}), p = [];
     if (n.ring || r === c.road) { // clockwise around the island
       const R = (n.ring || 4) + 4 + c.lane * 3.6; let a = Math.atan2(from.z - n.z, from.x - n.x), b = Math.atan2(to.z - n.z, to.x - n.x); while (b < a + 0.15) b += Math.PI * 2; const r0 = Math.hypot(from.x - n.x, from.z - n.z), r1 = Math.hypot(to.x - n.x, to.z - n.z), K = 22; for (let i = 0; i <= K; i++) { const t = i / K, w = lerp(a, b, t), e = Math.min(t, 1 - t) * 4, rr = lerp(t < 0.5 ? r0 : r1, R, clamp(e, 0, 1) ** 0.7); p.push([n.x + Math.cos(w) * rr, n.z + Math.sin(w) * rr]); }
     } else { const d = Math.hypot(to.x - from.x, to.z - from.z) * 0.42; for (let i = 0; i <= 14; i++) { const t = i / 14, u = 1 - t, a = u * u * u, b = 3 * u * u * t, e = 3 * u * t * t, f = t * t * t; p.push([from.x * a + (from.x + from.dx * d) * b + (to.x - to.dx * d) * e + to.x * f, from.z * a + (from.z + from.dz * d) * b + (to.z - to.dz * d) * e + to.z * f]); } }
@@ -73,6 +73,7 @@ export class Traffic {
       for (const q of walkers) { const e = see(q.x, 0, q.z, 0.4, 0.9); if (e < gap) gap = e; }
       if (c.y < 2) for (const t of train) if (t.on && Math.abs(t.x - c.x) < 40 && Math.abs(t.z - c.z) < 40) for (const k of [-6, 0, 6]) gap = Math.min(gap, see(t.x + Math.sin(t.yaw) * k, 0, t.z + Math.cos(t.yaw) * k, 4, 5));
       if (!c.turn && this.signals) { const h = this.signals.hold(c.road, c.dir, c.s) - c.len / 2; if (h < gap) { gap = Math.max(0, h) + 1.4; byPlayer = false; c.stuck = 0; } }
+      if (this.transit) { const h = this.transit.hold(c, dt, car); if (h < gap - 1.6) { gap = h + 1.6; byPlayer = false; c.stuck = 0; } if (c.kind in PUBLIC) { /* swing in to the kerb to pick people up */ const side = h < 20 && !c.turn ? Math.max(0, c.road.hw - c.road.lanes[Math.min(c.lane, c.road.lanes.length - 1)] - c.wid / 2 - 0.9) : 0; c.pull = lerp(c.pull ?? 0, side, 1 - Math.exp(-dt * (0.25 + Math.min(1.5, c.v * 0.3)))); } }
       let want = (c.turn ? 7.5 : c.road.speed) * c.base * this.calm * (1 - 0.62 * Math.min(1, (c.pool ?? 0) / 0.2)); if (gap < 1e8) want = Math.min(want, Math.max(0, (gap - 1.6) * 0.95)); c.v = want < c.v ? Math.max(want, c.v - dt * 11) : Math.min(want, c.v + dt * 3.2); c.slow = want < c.v - 0.12 || c.v < 0.35 ? 0.3 : Math.max(0, (c.slow ?? 0) - dt); if (c.v < 0.4) c.stuck += dt; else c.stuck = Math.max(0, c.stuck - dt * 2); if (c.stuck > 7) c.stuck = 0;
       c.honk -= dt; if (byPlayer && c.v < 1.5 && c.stuck > 1.2 && c.honk < 0 && gap < 6) { c.honk = this.rng.range(2.5, 7); onHonk?.(c); }
       // knocked aside, then drift back to the lane

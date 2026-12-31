@@ -4,7 +4,7 @@ import { makeCanvas, makeRng } from '../util.js'; import { DISPLAY, LOW, UR, can
 
 const CELL = 220, hex = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 /** Simple coloured solids gathered into one geometry. */
-class Kit {
+export class Kit {
   constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
   add(g, col, m, jit = 0, r) { g = g.index ? g : g; const b = this.p.length / 3, P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m), C = hex(col); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); this.p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); this.n.push(v.x, v.y, v.z); const k = 1 + (jit ? (r() - 0.5) * jit : 0); this.c.push(C[0] * k, C[1] * k, C[2] * k); } if (g.index) for (const q of g.index.array) this.i.push(b + q); else for (let q = 0; q < P.count; q++) this.i.push(b + q); return this; }
   box(x, y, z, w, h, d, col, ry = 0, rx = 0, rz = 0) { return this.add(new THREE.BoxGeometry(w, h, d), col, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y + h / 2, z)); }

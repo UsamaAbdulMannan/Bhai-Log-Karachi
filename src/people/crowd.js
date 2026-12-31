@@ -61,6 +61,7 @@ export class Crowd {
   add(site) { /* `shy` people go indoors when it pours */
     const r = this.rng, woman = r.chance(0.42), type = r.pick(woman ? WOMEN : MEN), [A, B, S] = this.outfit(type), k = r(), o = { type, A, B, S, x: site.x, z: site.z, hx: site.x, hz: site.z, tx: site.tx, tz: site.tz, yaw: r() * 6.3, s: r.range(0.94, 1.06), ph: r(), clip: 'idle', from: null, fade: 1, sp: r.range(0.95, 1.5), span: r.range(6, 18), u: 0, dir: r.chance(0.5) ? 1 : -1, t: r() * 5, vx: 0, vz: 0, alert: r.chance(0.62), woman, cool: 0, y: 0, across: site.across };
     if (k < 0.52) o.job = 'stroll'; else if (!woman && k < 0.66) o.job = 'smoke'; else if (!woman && !site.clean && k < 0.79) o.job = 'gutka'; else if (k < 0.87) o.job = 'phone'; else o.job = 'idle';
+    if (site.wait) Object.assign(o, { job: r.pick(['idle', 'phone', 'idle', 'idle']), yaw: site.yaw });
     if (site.worker) { Object.assign(o, { type: 'shirt', A: col('#e8611c'), B: col('#3a4658'), woman: false, worker: true, job: r.chance(0.5) ? 'idle' : 'talk' }); } if (site.across && r.chance(0.3)) o.job = 'cross'; o.state = o.job === 'stroll' ? 'walk' : o.job === 'cross' ? 'wait' : 'stand'; this.people.push(o);
     if (o.job === 'idle' && r.chance(0.6)) { const t2 = r.pick(woman ? WOMEN : MEN), [a, b, s] = this.outfit(t2), an = r() * 6.3, x = site.x + Math.sin(an) * 0.95, z = site.z + Math.cos(an) * 0.95; o.job = 'talk'; o.yaw = an; this.people.push({ ...o, type: t2, A: a, B: b, S: s, x, z, hx: x, hz: z, yaw: an + Math.PI, ph: r(), job: 'talk', s: r.range(0.94, 1.06) }); }
   }
