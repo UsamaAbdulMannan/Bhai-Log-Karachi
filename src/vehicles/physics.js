@@ -1,18 +1,24 @@
 import { clamp, damp, lerp, smooth, wrapAngle } from '../util.js';
-import { LIMIT, SEA } from '../city.js';
+import { SEA } from '../city.js'; import { BOUNDS } from '../places.js';
 
 const G = 9.8;
+/** `top` is the speed each one really reaches on the flat, in m/s; engine size sets both that and how hard it pulls. */
 export const RIDES = {
-  cb150: { label: 'Bike', short: 'bike', bike: true, color: '#b01016', top: 34, acc: 6.4, back: 1.9, brake: 13, grip: 11.4, rear: 1.18, steer: 0.62, a: 0.66, b: 0.66, k: 110, d: 13, mass: 0.42, sand: 0.72, voice: 'single', horn: 'bike', lean: 0.8 },
-  civic: { label: 'Car', short: 'car', color: '#cdd1d3', top: 50, acc: 7.4, back: 9, brake: 14, grip: 11.6, rear: 1.04, steer: 0.55, a: 1.42, b: 1.315, k: 82, d: 11.5, mass: 1.35, sand: 0.6, voice: 'four', horn: 'car', lean: 0.9 },
+  cb150: { label: 'CB 150F', short: 'CB 150F', bike: true, color: '#b01016', top: 34, acc: 6.4, back: 1.9, brake: 13, grip: 11.4, rear: 1.18, steer: 0.62, a: 0.66, b: 0.66, k: 110, d: 13, mass: 0.42, sand: 0.72, voice: 'single', tone: 1, horn: 'bike', lean: 0.8 },
+  cg125: { label: 'CG 125', short: 'CG 125', bike: true, color: '#b01016', top: 30, acc: 5.3, back: 1.9, brake: 11.5, grip: 10.8, rear: 1.16, steer: 0.64, a: 0.62, b: 0.6, k: 105, d: 12, mass: 0.38, sand: 0.7, voice: 'single', tone: 0.82, horn: 'bike', lean: 0.8 },
+  gd110: { label: 'GD 110S', short: 'GD 110S', bike: true, color: '#474d55', top: 28, acc: 4.5, back: 1.9, brake: 11.8, grip: 11, rear: 1.17, steer: 0.64, a: 0.64, b: 0.61, k: 105, d: 12.5, mass: 0.38, sand: 0.7, voice: 'single', tone: 1.08, horn: 'bike', lean: 0.8 },
+  cd70: { label: 'CD 70', short: 'CD 70', bike: true, color: '#b01016', top: 23, acc: 3.4, back: 1.9, brake: 10.5, grip: 10.4, rear: 1.14, steer: 0.68, a: 0.6, b: 0.57, k: 100, d: 12, mass: 0.32, sand: 0.66, voice: 'single', tone: 1.28, horn: 'bike', lean: 0.8 },
+  civic: { label: 'Civic', short: 'Civic', color: '#cdd1d3', top: 43, acc: 7.4, back: 9, brake: 14, grip: 11.6, rear: 1.04, steer: 0.55, a: 1.42, b: 1.315, k: 82, d: 11.5, mass: 1.35, sand: 0.6, voice: 'four', tone: 1, horn: 'car', lean: 0.9 },
+  corolla: { label: 'Corolla', short: 'Corolla', color: '#23272d', top: 40, acc: 6.6, back: 9, brake: 13.4, grip: 11.2, rear: 1.04, steer: 0.55, a: 1.36, b: 1.34, k: 80, d: 11.2, mass: 1.3, sand: 0.62, voice: 'four', tone: 0.94, horn: 'car', lean: 1 },
+  swift: { label: 'Swift', short: 'Swift', color: '#a3161f', top: 38, acc: 6.7, back: 8.5, brake: 13.8, grip: 11.9, rear: 1.05, steer: 0.6, a: 1.22, b: 1.23, k: 88, d: 12, mass: 1.02, sand: 0.62, voice: 'four', tone: 1.1, horn: 'car', lean: 0.85 },
 };
-export const RIDE_ORDER = ['cb150', 'civic'];
+export const RIDE_ORDER = Object.keys(RIDES);
 
 export class Car {
   constructor(net, terrain, colliders) { this.net = net; this.terrain = terrain; this.col = colliders; this.set('cb150', { wheels: [], len: 2, wid: 0.8 }); this.place(0, 0, 0); }
-  set(key, model) { this.key = key; this.p = RIDES[key]; this.wheels = model.wheels.map((w) => ({ ...w, c: 0, load: 0, spin: 0 })); this.len = model.len; this.wid = model.wid; }
+  set(key, model) { this.key = key; this.p = RIDES[key]; { const { top: t, acc } = this.p; this.rev = t / (1 - (t * 0.045 + t * t * 0.0012 + 0.25) / acc) ** (1 / 2.2); } /* where the pull runs out, so that drag settles it at exactly `top` */ this.wheels = model.wheels.map((w) => ({ ...w, c: 0, load: 0, spin: 0 })); this.len = model.len; this.wid = model.wid; }
   place(x, z, yaw) {
-    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, vy: 0, w: 0, pitch: 0, pv: 0, roll: 0, rv: 0, steer: 0, slip: 0, skid: 0, speed: 0, air: 0, thr: 0, wet: 0, sandy: 0, gear: 1, rpm: 0, impact: 0, ax: 0, al: 0, lean: 0, wob: 0, jolt: 0, held: 0, pool: 0 });
+    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, vy: 0, w: 0, pitch: 0, pv: 0, roll: 0, rv: 0, steer: 0, slip: 0, skid: 0, speed: 0, air: 0, thr: 0, wet: 0, sandy: 0, gear: 1, rpm: 0, impact: 0, ax: 0, al: 0, lean: 0, wob: 0, jolt: 0, held: 0, pool: 0, pit: 0, thump: 0, dusty: 0 });
     this.y = this.net.ground(x, z, 0.5) + 0.02;
   }
 
@@ -27,7 +33,7 @@ export class Car {
     let fy = 0, mp = 0, mr = 0, down = 0, gSum = 0, n = this.wheels.length, gf = 0, gr = 0, nf = 0, nr = 0;
     const sp = Math.sin(this.pitch), sr = Math.sin(this.roll);
     for (const w of this.wheels) {
-      const wx = this.x + w.x * c + w.z * s, wz = this.z - w.x * s + w.z * c, g = this.net.ground(wx, wz, this.y + 0.3); if (w.g !== undefined && g < w.g - 0.022 && av > 3) this.jolt = Math.max(this.jolt, Math.min(1, (w.g - g) * av * 0.75)); w.g = g;
+      const wx = this.x + w.x * c + w.z * s, wz = this.z - w.x * s + w.z * c, g = this.net.ground(wx, wz, this.y + 0.3); if (w.g !== undefined && av > 2.5) { const dg = g - w.g; if (dg < -0.012) { this.jolt = Math.max(this.jolt, Math.min(1, -dg * av * 0.95)); this.pit = Math.min(1.4, (this.pit ?? 0) - dg * 6); } else if (dg > 0.008 && this.pit > 0.05) { const kick = Math.min(1, this.pit) * Math.min(1, av / 16); this.vy += kick * (p.bike ? 1.15 : 0.7); this.jolt = Math.max(this.jolt, kick * 0.8); const slow = 1 - 0.13 * kick; this.vx *= slow; this.vz *= slow; vf *= slow; const side = (Math.random() - 0.5) * kick; if (p.bike) { this.w += side * 2.6; this.wob = Math.min(1, this.wob + kick * 0.75); } else this.rv += side * 2.2; this.pit = 0; this.thump = kick; } } w.g = g;
       const hy = this.y - sp * w.z + sr * w.x, comp = g - hy + 0.09, vel = this.vy - this.pv * w.z + this.rv * w.x;
       let f = 0; if (comp > 0) { f = (p.k * comp + (comp > 0.24 ? (comp - 0.24) * 500 : 0) - p.d * vel) / n; if (f < 0) f = 0; down++; } w.c = clamp(comp - 0.09, -0.13, 0.17); w.load = f;
       fy += f; mp -= f * w.z; mr += f * w.x; gSum += g; if (w.z > 0) { gf += g; nf++; } else { gr += g; nr++; }
@@ -44,10 +50,10 @@ export class Car {
 
     // surface
     const shore = this.terrain.shore(this.x, this.z), onSand = mean < -0.02 || (this.z > 860 && shore < 104 && shore > -20 && this.net.query(this.x, this.z, true).e > 1); this.sandy = damp(this.sandy, onSand ? 1 : 0, 6, dt); this.wet = clamp((SEA + 0.12 - this.y) / 0.9, 0, 1);
-    const mu = p.grip * lerp(1, p.sand, this.sandy) * (1 - this.wet * 0.4) * (1 - (this.rainy ?? 0) * 0.15) * contact;
+    const mu = p.grip * lerp(1, p.sand, this.sandy) * (1 - this.wet * 0.4) * (1 - (this.rainy ?? 0) * 0.15) * (1 - 0.24 * (this.dusty ?? 0) * (1 - (this.rainy ?? 0))) * contact;
 
     // longitudinal
-    let fx = 0; const top = p.top * lerp(1, 0.55 + p.sand * 0.35, this.sandy);
+    let fx = 0; const top = this.rev * lerp(1, 0.55 + p.sand * 0.35, this.sandy);
     if (inp.throttle > 0) fx = vf < -0.5 ? p.brake : p.acc * inp.throttle * Math.max(0, 1 - (Math.max(vf, 0) / top) ** 2.2) * (vf < 7 ? 1.12 : 1); else if (inp.throttle < 0) fx = reverse ? -Math.min(p.acc, 4) * 0.7 * Math.max(0, 1 + vf / p.back) : -p.brake * -inp.throttle;
     if (inp.hand) fx = 0; fx = clamp(fx, -mu * 1.25, mu);
     fx -= vf * 0.045 + vf * av * 0.0012 + Math.sign(vf) * Math.min(av, 1) * (0.25 + this.sandy * 1.3 * (1.3 - p.sand)); fx -= this.wet * vf * 1.7 + this.pool * vf * 3.4 * contact;
@@ -101,7 +107,7 @@ export class Car {
     }
   }
   _limits(dt) {
-    const e = LIMIT - 12; this.edge = Math.abs(this.x) > e - 25 || Math.abs(this.z) > e - 25; if (Math.abs(this.x) > e) { this.vx -= Math.sign(this.x) * (Math.abs(this.x) - e) * 3 * dt + this.vx * dt; } if (Math.abs(this.z) > e) { this.vz -= Math.sign(this.z) * (Math.abs(this.z) - e) * 3 * dt + this.vz * dt; }
+    const B = BOUNDS, e = B.W - 12, arm = this.x > B.armX + 12, n = -(arm ? B.N : B.W) + 12, push = (k, over) => { this[k] -= over * 3 * dt + this[k] * dt; }; this.edge = Math.abs(this.x) > e - 25 || this.z > e - 25 || this.z < n + 25; if (Math.abs(this.x) > e) push('vx', this.x - Math.sign(this.x) * e); if (this.z > e) push('vz', this.z - e); if (this.z < n) { if (!arm && this.z < -B.W - 6) push('vx', this.x - B.armX - 12); else push('vz', this.z - n); }
     const d = this.terrain.shore(this.x, this.z); this.sunk = d < -14 && this.y < SEA - 0.55;
   }
 }

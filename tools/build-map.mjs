@@ -1,7 +1,7 @@
 // Turns an OpenStreetMap extract of Karachi into the game's road graph, railway and coastline.
 //   node tools/build-map.mjs <overpass.json> [preview.png]
 // Map data (c) OpenStreetMap contributors, ODbL. See README for the query.
-import fs from 'node:fs'; import { writePng } from './png.mjs'; import { PLACES, AREAS } from '../src/places.js';
+import fs from 'node:fs'; import { writePng } from './png.mjs'; import { PLACES, AREAS, inBounds } from '../src/places.js';
 export const K = 4, LAT0 = 24.848, LON0 = 67.036, HALF = 2240, LIMIT = 1640; // one game metre is four real ones
 const X = (lon) => ((lon - LON0) * 101000) / K, Z = (lat) => (-(lat - LAT0) * 110800) / K;
 const src = JSON.parse(fs.readFileSync(process.argv[2])), C = 2, N = Math.round((HALF * 2) / C), ix = (v) => Math.floor((v + HALF) / C);
@@ -30,7 +30,7 @@ console.log('lost chains', lost);
 { const far = (p) => p.some((q, i) => i && Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > 12); const n0 = edges.length; edges = edges.filter((e) => !far([P0(e.a), ...e.p, P0(e.b)].slice(1, -1))); console.log('dropped wraps', n0 - edges.length); function P0(i) { return [nodes[i].x, nodes[i].z]; } }
 /* 3. clean the graph */
 const len = (p) => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; }, full = (e) => [[nodes[e.a].x, nodes[e.a].z], ...e.p, [nodes[e.b].x, nodes[e.b].z]];
-const inside = (n) => Math.abs(n.x) < LIMIT && Math.abs(n.z) < LIMIT;
+const inside = (n) => inBounds(n.x, n.z);
 edges = edges.flatMap((e) => { // cut at the edge of the map
   if (inside(nodes[e.a]) && inside(nodes[e.b])) return [e]; if (!inside(nodes[e.a]) && !inside(nodes[e.b])) return []; let p = e.p, a = e.a, flip = false; if (!inside(nodes[e.a])) { p = [...p].reverse(); a = e.b; flip = true; } const k = p.findIndex(([x, z]) => !inside({ x, z })); if (k < 8) return []; const q = p.slice(0, k), l = q.pop(); nodes.push({ x: l[0], z: l[1], rim: true }); return [{ a, b: nodes.length - 1, p: q }]; });
 const inc = () => { const m = nodes.map(() => []); edges.forEach((e) => { m[e.a].push(e); if (e.b !== e.a) m[e.b].push(e); }); return m; };
@@ -58,7 +58,8 @@ for (const l of Object.values(PLACES)) if (l.ring) { const x = X(l.at[1]), z = Z
 /* 4. class and name from the nearest real roads */
 const bucket = new Map(); for (const w of roads) for (let i = 1; i < w.p.length; i++) { const [a, b] = [w.p[i - 1], w.p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 12); for (let k = 0; k <= n; k++) { const x = a[0] + ((b[0] - a[0]) * k) / (n || 1), z = a[1] + ((b[1] - a[1]) * k) / (n || 1), key = Math.floor(x / 40) + ',' + Math.floor(z / 40); if (!bucket.has(key)) bucket.set(key, []); bucket.get(key).push([x, z, w]); } }
 const near = (x, z) => { let b = null, bd = 26 ** 2; const i = Math.floor(x / 40), j = Math.floor(z / 40); for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of bucket.get(i + a + ',' + (j + c)) || []) { const d = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (d < bd) { bd = d; b = q[2]; } } return b; };
-const clean = (t) => { const s = (t['name:en'] || t.name || '').replace(/\s*\(.*?\)/g, '').replace(/[^\x20-\x7e]/g, '').replace(/\s*-\s*(DHA|PECHS).*/, '').replace(/^Street \d.*|^\d.*Street$/, '').trim(); return /^(Muhammad Ali Jinnah|M\.? ?A\.? ?Jinnah)/i.test(s) ? 'M.A. Jinnah Road' : /Shahrah-?e-?Faisal/i.test(s) ? 'Shahrah-e-Faisal' : s; };
+const URDU = { 'یونیورسٹی روڈ': 'University Road', 'راشد منہاس روڈ': 'Rashid Minhas Road', 'اسٹیڈیم روڈ': 'Stadium Road', 'لیاری ایکسپریس وے': 'Lyari Expressway', 'صبا ایونیو': 'Saba Avenue' };
+const clean = (t) => { const s = (t['name:en'] || URDU[t.name] || t.name || '').replace(/\s*\(.*?\)/g, '').replace(/[^\x20-\x7e]/g, '').replace(/\s*-\s*(DHA|PECHS).*/, '').replace(/^Street \d.*|^\d.*Street$/, '').trim(); return /^(Muhammad Ali Jinnah|M\.? ?A\.? ?Jinnah)/i.test(s) ? 'M.A. Jinnah Road' : /Shahrah-?e-?Faisal/i.test(s) ? 'Shahrah-e-Faisal' : s; };
 for (const e of edges) { const c = { 3: 0, 2: 0 }, n = {}, q = full(e); for (let i = 0; i < q.length; i += 4) { const w = near(...q[i]); if (!w) continue; c[cls(w.t.highway)]++; const s = clean(w.t); if (s) n[s] = (n[s] || 0) + 1; } e.major = c[3] >= c[2]; e.name = Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || ''; e.L = len(q); }
 
 /* 5. smooth, resample, renumber */

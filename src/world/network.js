@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { NODES, EDGES, DISTRICTS, LANDMARKS, RAILS, LIMIT, VIEWS } from '../city.js';
+import { inBounds } from '../places.js'; import { NODES, EDGES, DISTRICTS, LANDMARKS, RAILS, VIEWS } from '../city.js';
 import { clamp, smooth } from '../util.js';
 import { beachness } from './terrain.js';
 
@@ -9,6 +9,8 @@ const TYPES = {
 };
 const CELL = 40, key = (x, z) => (Math.floor(x / CELL) + 512) * 1024 + Math.floor(z / CELL) + 512;
 
+/** Thickness of the road surface: what you see and what you ride on. */
+export const SURF = 0.055;
 export class Network {
   constructor(terrain) {
     this.terrain = terrain; this.roads = []; this.hash = new Map(); this.fhash = new Map(); this.rhash = new Map(); this.fly = [];
@@ -21,7 +23,8 @@ export class Network {
     this.rails = RAILS.map((r) => this._path(r.map(([x, z]) => new THREE.Vector3(x, 0, z)), 6)); this.rail = this.rails[0];
     for (const r of this.rails) for (let i = 0; i < r.n; i++) { const k = key(r.x[i], r.z[i]); let a = this.rhash.get(k); if (!a) this.rhash.set(k, (a = [])); a.push(r.x[i], r.z[i]); }
     this._minor();
-    const smooth_ = new Set(['DHA', 'Clifton', 'Bath Island', 'Port']); for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; r.rough = !smooth_.has(D.name); r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); }
+    const smooth_ = new Set(['DHA', 'Clifton', 'Bath Island', 'Port']); for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; r.rough = !smooth_.has(D.name); r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); if (r.name === 'University Road' && r.type === 'major') { r.brt = r.barrier = r.rough = true; r.median = 3; r.lanes = [5.2, 8.9]; r.speed = 9; } }
+    this.dust = new Map();
     this.out = { road: null, i: 0, lat: 0, s: 0, e: 1e9 };
   }
 
@@ -93,7 +96,7 @@ export class Network {
     return b;
   }
   _minorOk(x, z, D) {
-    if (Math.abs(x) > LIMIT + 60 || Math.abs(z) > LIMIT - 20) return false;
+    if (!inBounds(x, z, -20) && !inBounds(x, z, 0)) return false;
     if (this.districtAt(x, z) !== D) return false;
     if (!this.buildable(x, z, 16)) return false;
     const f = this.flyAt(x, z);
@@ -145,13 +148,14 @@ export class Network {
     f.road = r; f.lat = dx * r.tz[m] - dz * r.tx[m]; f.s = m * r.step + dx * r.tx[m] + dz * r.tz[m]; f.i = m; f.h = this._deck(r, f.s); return f;
   }
 
-  /** Height of whatever a wheel at (x,z) would rest on, given its rough current height. */
+  /** Height of whatever a wheel at (x,z) would rest on, given its rough current height. Roads are laid SURF above the soil. */
   ground(x, z, y) {
     const f = this.flyAt(x, z);
-    if (f && f.h > 0.01 && Math.abs(f.lat) < f.road.hw + 0.6 && y > f.h - 1.7) return f.h;
+    if (f && f.h > 0.01 && Math.abs(f.lat) < f.road.hw + 0.6 && y > f.h - 1.7) return f.h + SURF;
     let h = this.terrain.height(x, z);
-    if (this.holes && h > -0.05) { const a = this.holes.get(`${Math.floor(x / 8)},${Math.floor(z / 8)}`); if (a) for (const q of a) { const d = ((x - q.x) ** 2 + (z - q.z) ** 2) / (q.r * q.r); if (d < 1) return h - q.d * (1 - d * d); } }
+    if (this.holes && h > -0.05) { const a = this.holes.get(`${Math.floor(x / 8)},${Math.floor(z / 8)}`); if (a) for (const q of a) { const d = ((x - q.x) ** 2 + (z - q.z) ** 2) / (q.r * q.r); if (d < 1) return h + SURF - q.d * (1 - d * d); } }
     if (h > -0.05 && h < 0.05) {
+      const a = this.query(x, z, false, null, this._g2 ?? (this._g2 = {})); if ((a.road && a.e < 0 && !(a.road.h[a.i] > 0.01)) || this.inNode(x, z)) return h + SURF;
       const q = this.query(x, z, true, null, this._g ?? (this._g = {}));
       if (q.road && q.e > 0 && q.e < q.road.walk && !(q.road.h[q.i] > 0.01)) {
         const m = this.query(x, z, false, q.road, this._g2 ?? (this._g2 = {}));
@@ -160,6 +164,8 @@ export class Network {
     }
     return h;
   }
+  /** How dusty the road is here, 0 to 1. */
+  dustAt(x, z) { return this.dust.get(`${Math.floor(x / 8)},${Math.floor(z / 8)}`) ?? 0; }
   inNode(x, z, pad = 0) {
     if (!this.nhash) { this.nhash = new Map(); for (const n of this.nodes) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = `${Math.floor(n.x / 100) + i},${Math.floor(n.z / 100) + j}`; let a = this.nhash.get(q); if (!a) this.nhash.set(q, (a = [])); a.push(n); } }
     const a = this.nhash.get(`${Math.floor(x / 100)},${Math.floor(z / 100)}`); if (a) for (const n of a) if ((x - n.x) ** 2 + (z - n.z) ** 2 < (n.r + pad) ** 2) return n;

@@ -1,25 +1,29 @@
 import * as THREE from 'three';
-import { clamp, lerp, makeRng, wrapAngle } from '../util.js';
+import { clamp, lerp, makeRng, wrapAngle } from '../util.js'; import { SURF } from '../world/network.js';
 import { model, wheelGeo } from './models.js';
 
-import { vehicle } from './garage.js'; import { ambulanceKit, skin, vehicleMaterial } from './skins.js';
+import { vehicle } from './garage.js'; import { ambulanceKit, policeKit, skin, vehicleMaterial } from './skins.js';
 
 // What actually fills a Karachi road, roughly in proportion
-const MIX = [['cd70', 32], ['scooty', 11], ['mehran', 11], ['corolla', 11], ['civic', 5], ['bolan', 9], ['hiace', 5], ['rickshaw', 13], ['redbus', 4], ['pinkbus', 2], ['bus', 5], ['bus25', 5], ['truck', 4], ['chhipa', 3]];
-const SPEED = { chhipa: 1.3, cd70: 1.12, scooty: 0.98, bus25: 0.88, mehran: 0.95, corolla: 1.08, civic: 1.14, bolan: 0.92, hiace: 1, rickshaw: 0.8, redbus: 0.84, pinkbus: 0.84, bus: 0.88, truck: 0.7 }, MASS = { chhipa: 2, cd70: 0.35, scooty: 0.35, bus25: 4, mehran: 0.9, corolla: 1.4, civic: 1.5, bolan: 1.1, hiace: 2, rickshaw: 0.6, redbus: 9, pinkbus: 9, bus: 4, truck: 6 };
-const PAINT = { chhipa: ['#f4f3ee'], scooty: ['#d8527f', '#e9e7e0', '#1f7f86', '#b3161c', '#243a5e', '#d8527f'], bus25: ['#ffffff'], cd70: ['#a81016', '#a81016', '#15161a', '#1d3f7a'], mehran: ['#e4e0d4', '#e4e0d4', '#a9adb0', '#7a1c1c', '#26364e', '#b8ab88', '#4a6a5a'], corolla: ['#dcdedd', '#b4b8bc', '#17181b', '#5a6066', '#7a1f22', '#dcdedd'], civic: ['#dcdedd', '#1a1c20', '#8a9198', '#7a1418', '#24406e'], bolan: ['#e0dccf', '#dcd8ca', '#a8b4b8', '#c9c2ac'], hiace: ['#e4e1d8', '#d4d4ce', '#9aa3a8'], rickshaw: ['#1d6a3a', '#1d6a3a', '#0f5f86', '#b8901c', '#8c2428'], redbus: ['#ffffff'], pinkbus: ['#ffffff'], bus: ['#ffffff'], truck: ['#0b5394', '#a81420', '#127048'] };
+const MIX = [['cd70', 24], ['cg125', 12], ['scooty', 11], ['mehran', 11], ['corolla', 9], ['swift', 6], ['civic', 5], ['bolan', 9], ['hiace', 5], ['rickshaw', 13], ['redbus', 4], ['pinkbus', 2], ['bus', 5], ['bus25', 5], ['truck', 4], ['chhipa', 3], ['dacoit', 3], ['police', 2]];
+const SPEED = { cg125: 1.2, dacoit: 1.12, swift: 1.1, police: 1.05, chhipa: 1.3, cd70: 1.12, scooty: 0.98, bus25: 0.88, mehran: 0.95, corolla: 1.08, civic: 1.14, bolan: 0.92, hiace: 1, rickshaw: 0.8, redbus: 0.84, pinkbus: 0.84, bus: 0.88, truck: 0.7 }, MASS = { cg125: 0.38, dacoit: 0.38, swift: 1.05, police: 1.9, chhipa: 2, cd70: 0.35, scooty: 0.35, bus25: 4, mehran: 0.9, corolla: 1.4, civic: 1.5, bolan: 1.1, hiace: 2, rickshaw: 0.6, redbus: 9, pinkbus: 9, bus: 4, truck: 6 };
+const PAINT = { cg125: ['#b01016', '#b01016', '#15161a'], dacoit: ['#15161a', '#5a0d10', '#15161a'], swift: ['#d9dbdc', '#a3161f', '#5a6066', '#24406e', '#17181b'], police: ['#1c2740'], chhipa: ['#f4f3ee'], scooty: ['#d8527f', '#e9e7e0', '#1f7f86', '#b3161c', '#243a5e', '#d8527f'], bus25: ['#ffffff'], cd70: ['#a81016', '#a81016', '#15161a', '#1d3f7a'], mehran: ['#e4e0d4', '#e4e0d4', '#a9adb0', '#7a1c1c', '#26364e', '#b8ab88', '#4a6a5a'], corolla: ['#dcdedd', '#b4b8bc', '#17181b', '#5a6066', '#7a1f22', '#dcdedd'], civic: ['#dcdedd', '#1a1c20', '#8a9198', '#7a1418', '#24406e'], bolan: ['#e0dccf', '#dcd8ca', '#a8b4b8', '#c9c2ac'], hiace: ['#e4e1d8', '#d4d4ce', '#9aa3a8'], rickshaw: ['#1d6a3a', '#1d6a3a', '#0f5f86', '#b8901c', '#8c2428'], redbus: ['#ffffff'], pinkbus: ['#ffffff'], bus: ['#ffffff'], truck: ['#0b5394', '#a81420', '#127048'] };
 const RIDERS = ['kameez', 'shirt', 'kameez', 'shirt', 'uncle'];
 
+/** Lanes are plotted on the soil; the asphalt sits a little above it. */
+export const LIFT = SURF + 0.002;
 /** Drives on the left, follows the road graph, and only exists near the player. */
 export class Traffic {
   constructor(net, mats, scene, count, lamps, crowd) {
     this.net = net; this.rng = makeRng(404); this.cars = []; this.roads = net.roads.filter((r) => r.type !== 'minor'); this.o = new THREE.Object3D(); this.crowd = crowd; this.kinds = {}; this.calm = 1;
     const total = MIX.reduce((a, m) => a + m[1], 0);
     for (const [kind, w] of MIX) {
-      const n = Math.max(2, Math.round((count * w) / total)), old = ['rickshaw', 'truck'].includes(kind), meshes = [], add = (g, m, shadow = true) => { if (!g) return; const im = new THREE.InstancedMesh(g, m, n); im.frustumCulled = false; im.castShadow = shadow; im.receiveShadow = true; scene.add(im); meshes.push(im); }; let len, wid;
+      const n = kind === 'dacoit' ? (count < 60 ? 2 : 3) : Math.max(2, Math.round((count * w) / total)), old = ['rickshaw', 'truck'].includes(kind), meshes = [], add = (g, m, shadow = true) => { if (!g) return; const im = new THREE.InstancedMesh(g, m, n); im.frustumCulled = false; im.castShadow = shadow; im.receiveShadow = true; scene.add(im); meshes.push(im); }; let len, wid;
       if (old) { const M = model(kind); ({ len, wid } = M); add(M.paint, mats.aiPaint); add(M.trim, mats.trim); add(tint(wheelGeo, M), mats.trim); add(M.glass, mats.glass, false); add(M.art, mats.art); add(M.head, mats.head, false); add(M.tail, mats.tail, false); }
-      else { const FILE = { redbus: 'redbus', pinkbus: 'redbus', bus: 'w11', bus25: 'w11', chhipa: 'hiace-lo' }, SKIN = { bus: 'w11', bus25: 'w25' }, name = FILE[kind] ?? kind + '-lo', V = vehicle(name); ({ len, wid } = V.info); add(V.body, vehicleMaterial(skin(SKIN[kind] ?? kind), { lamps, dust: kind === 'civic' || kind.endsWith('bus') ? 0.5 : 1 })); if (kind === 'chhipa') { const [g, m, g2, m2] = ambulanceKit(); add(g, m, false); add(g2, m2, false); this.siren = m2; } }
-      this.kinds[kind] = meshes; for (let i = 0; i < n; i++) { const c = new THREE.Color(this.rng.pick(PAINT[kind])); meshes[0].setColorAt(i, c); const o = { color: c, kind, i, meshes, len, wid, on: false, x: 0, y: -50, z: 0, yaw: 0, v: 0, kx: 0, kz: 0, kw: 0, ox: 0, oz: 0, oyaw: 0, mass: MASS[kind], stuck: 0, honk: 0, pitch: 0, roll: 0 }; if (kind === 'cd70' || kind === 'scooty') { const ev = kind === 'scooty', mk = (type, clip) => { const [A, B, S] = crowd.outfit(type); return { type, clip, A, B, S }; }; o.riders = [mk(this.rng.pick(ev ? ['lady', 'abaya', 'lady', 'abaya', 'lady', 'abaya', 'lady', 'shirt'] : RIDERS), ev ? 'scoot' : 'ride70')]; if (this.rng.chance(ev ? 0.25 : 0.42)) o.riders.push(mk(this.rng.pick(ev ? ['lady', 'abaya', 'abaya'] : ['kameez', 'shirt', 'lady', 'abaya']), ev ? 'scootP' : 'pillion')); } this.cars.push(o); }
+      else { const FILE = { redbus: 'redbus', pinkbus: 'redbus', bus: 'w11', bus25: 'w11', chhipa: 'hiace-lo', dacoit: 'cg125-lo' }, SKIN = { bus: 'w11', bus25: 'w25', cd70: 'cd70lo', dacoit: 'cg125' }, name = FILE[kind] ?? kind + '-lo', V = vehicle(name); ({ len, wid } = V.info); add(V.body, vehicleMaterial(skin(SKIN[kind] ?? kind), { lamps, dust: kind === 'civic' || kind.endsWith('bus') ? 0.5 : 1 })); if (kind === 'chhipa') { const [g, m, g2, m2] = ambulanceKit(); add(g, m, false); add(g2, m2, false); this.siren = m2; } if (kind === 'police') { const [g, m, red, mr, blue, mb] = policeKit(); add(g, m, false); add(red, mr, false); add(blue, mb, false); this.beacon = [mr, mb]; } }
+      this.kinds[kind] = meshes; for (let i = 0; i < n; i++) { const c = new THREE.Color(this.rng.pick(PAINT[kind])); meshes[0].setColorAt(i, c); const o = { color: c, kind, i, meshes, len, wid, on: false, x: 0, y: -50, z: 0, yaw: 0, v: 0, kx: 0, kz: 0, kw: 0, ox: 0, oz: 0, oyaw: 0, mass: MASS[kind], stuck: 0, honk: 0, pitch: 0, roll: 0 }; if (kind === 'police') { const [, , S] = crowd.outfit('shirt'), kit = { type: 'shirt', A: [0.012, 0.014, 0.022], B: [0.4, 0.31, 0.15], S }; o.crew = [{ ...kit, clip: 'idle', at: [-0.3, 1.14, -0.75], turn: -0.3 }, { ...kit, clip: 'talk', at: [0.35, 1.14, -1.6], turn: 1.2 }]; }
+        if (kind === 'dacoit') { const black = ['#101114', '#1d1a1c', '#2a1416'], mk = (type, clip) => { const [A, B, S] = crowd.outfit(type); return { type, clip, A, B, S, mask: this.rng.pick(black) }; }; o.riders = [mk('shirt', 'ride70'), mk(i % 2 ? 'kameez' : 'shirt', 'pillion')]; }
+        if (kind === 'cd70' || kind === 'scooty' || kind === 'cg125') { const ev = kind === 'scooty', mk = (type, clip) => { const [A, B, S] = crowd.outfit(type); return { type, clip, A, B, S }; }; o.riders = [mk(this.rng.pick(ev ? ['lady', 'abaya', 'lady', 'abaya', 'lady', 'abaya', 'lady', 'shirt'] : RIDERS), ev ? 'scoot' : 'ride70')]; if (this.rng.chance(ev ? 0.25 : 0.42)) o.riders.push(mk(this.rng.pick(ev ? ['lady', 'abaya', 'abaya'] : ['kameez', 'shirt', 'lady', 'abaya']), ev ? 'scootP' : 'pillion')); } this.cars.push(o); }
     }
   }
   spawn(c, px, pz, r0, r1, view) {
@@ -28,8 +32,13 @@ export class Traffic {
       const r = rng.pick(this.roads), s = rng.range(24, r.L - 24); if (r.L < 60) continue; const p = net.at(r, s), d = Math.hypot(p.x - px, p.z - pz); if (d < r0 || d > r1) continue;
       if (view && d < 230 && (p.x - px) * view[0] + (p.z - pz) * view[1] > d * 0.35) continue;
       const dir = rng.chance(0.5) ? 1 : -1, lane = rng.int(0, r.lanes.length - 1); if (this.cars.some((o) => o.on && o !== c && o.road === r && o.dir === dir && o.lane === lane && Math.abs(o.s - s) < 16)) continue;
-      Object.assign(c, { down: 0, thrown: false, roll: 0, on: true, road: r, dir, lane, s, turn: null, v: r.speed * 0.7, base: SPEED[c.kind] * rng.range(0.85, 1.12), kx: 0, kz: 0, kw: 0, ox: 0, oz: 0, oyaw: 0, stuck: 0, sway: rng() * 9 }); this._pose(c, 1); return true;
+      if (c.riders) for (const q of c.riders) q.off = false; Object.assign(c, { busy: false, down: 0, thrown: false, roll: 0, on: true, road: r, dir, lane, s, turn: null, v: r.speed * 0.7, base: SPEED[c.kind] * rng.range(0.85, 1.12), kx: 0, kz: 0, kw: 0, ox: 0, oz: 0, oyaw: 0, stuck: 0, sway: rng() * 9 }); this._pose(c, 1); return true;
     } return false;
+  }
+  /** Puts a vehicle on a road between r0 and r1 metres away, heading towards (px, pz) if it can. */
+  spawnNear(c, px, pz, r0, r1, open = null) {
+    const L = []; for (const r of this.roads) if (r.L > 60) for (let i = 6; i < r.n - 6; i += 3) { if (r.h[i] > 0.01) continue; const d = Math.hypot(r.x[i] - px, r.z[i] - pz); if (d > r0 && d < r1) L.push([r, i]); } if (!L.length) return false; let r, i, dir, ok = false; for (let k = 0; k < 40 && !ok; k++) { [r, i] = this.rng.pick(L); dir = (px - r.x[i]) * r.tx[i] + (pz - r.z[i]) * r.tz[i] > 0 ? 1 : -1; ok = !open || open(r.x[i] + r.tz[i] * r.lanes[0] * dir, r.z[i] - r.tx[i] * r.lanes[0] * dir); } if (!ok) return false; if (c.riders) for (const q of c.riders) q.off = false;
+    Object.assign(c, { busy: false, down: 0, thrown: false, roll: 0, on: true, road: r, dir, lane: 0, s: clamp(i * r.step, 24, r.L - 24), turn: null, v: r.speed * 0.8, base: SPEED[c.kind], kx: 0, kz: 0, kw: 0, ox: 0, oz: 0, oyaw: 0, stuck: 0 }); this._pose(c, 1); return true;
   }
   _lane(r, s, dir, lane, out) { const q = this.net.at(r, s, (r.lanes[Math.min(lane, r.lanes.length - 1)]) * dir, out); q.dx = q.tx * dir; q.dz = q.tz * dir; return q; }
   _pose(c, snap) {
@@ -49,9 +58,10 @@ export class Traffic {
     const px = car.x, pz = car.z, s = Math.sin(car.yaw), co = Math.cos(car.yaw), walkers = this.crowd.crossing;
     for (const c of this.cars) {
       if (!c.on) { if (this.rng.chance(0.08)) this.spawn(c, px, pz, 130, 300, view); if (!c.on) continue; }
-      if (Math.hypot(c.x - px, c.z - pz) > 335) { c.on = false; continue; }
+      if (!c.busy && Math.hypot(c.x - px, c.z - pz) > 335) { c.on = false; continue; }
+      if (c.busy) continue; // driven by dacoits.js or police.js
       if (c.down) { // knocked over: slides to a stop on its side
-        c.down += dt; c.tip = Math.min(1, c.tip + dt * 3.4); c.roll = c.fall * 1.38 * c.tip * c.tip; const f = Math.exp(-dt * 1.9); c.ox += c.kx * dt; c.oz += c.kz * dt; c.oyaw += c.kw * dt; c.kx *= f; c.kz *= f; c.kw *= f; c.v = 0; const far = Math.hypot(c.x - px, c.z - pz); c.x = c.px + c.ox; c.z = c.pz + c.oz; c.y = this.net.ground(c.x, c.z, 0.4) + 0.13 * c.tip; c.yaw = c.base_yaw + c.oyaw; if (c.down > (far > 40 ? 9 : 26)) Object.assign(c, { on: false, down: 0, thrown: false, roll: 0 }); continue;
+        c.down += dt; c.tip = Math.min(1, c.tip + dt * 3.4); c.roll = c.fall * 1.38 * c.tip * c.tip; const f = Math.exp(-dt * 1.9); c.ox += c.kx * dt; c.oz += c.kz * dt; c.oyaw += c.kw * dt; c.kx *= f; c.kz *= f; c.kw *= f; c.v = 0; const far = Math.hypot(c.x - px, c.z - pz); c.x = c.px + c.ox; c.z = c.pz + c.oz; c.y = this.net.ground(c.x, c.z, 0.4) - LIFT + 0.13 * c.tip; c.yaw = c.base_yaw + c.oyaw; if (c.down > (far > 40 ? 9 : 26)) Object.assign(c, { on: false, down: 0, thrown: false, roll: 0 }); continue;
       }
       // look ahead for anything in the lane
       const l = Math.hypot(c.hx, c.hz) || 1, fx = c.hx / l, fz = c.hz / l, look = 6 + c.v * 1.25; let gap = 1e9, byPlayer = false; const see = (x, y, z, half, w) => { const dx = x - c.x, dz = z - c.z, f = dx * fx + dz * fz; if (f < 0.4 || f > look + half + c.len / 2 || Math.abs(y - c.y) > 2.5) return 1e9; return Math.abs(dx * fz - dz * fx) < (w + c.wid) / 2 + 0.35 ? f - half - c.len / 2 : 1e9; };
@@ -70,13 +80,14 @@ export class Traffic {
   }
   /** Only what is in front of you, or close enough to cast a shadow into view, goes to the GPU. */
   _draw(car, view) {
+    if (this.beacon) { const on = this.cars.some((c) => c.siren), f = performance.now() % 440 < 220; this.beacon[0].emissiveIntensity = on ? (f ? 5 : 0.2) : 0.3; this.beacon[1].emissiveIntensity = on ? (f ? 0.2 : 5) : 0.3; }
     if (this.siren) this.siren.emissiveIntensity = performance.now() % 520 < 260 ? 3.2 : 0.3;
-    const n = {}, o = this.o; for (const c of this.cars) { if (!c.on) { c.seen = false; continue; } const dx = c.x - car.x, dz = c.z - car.z, d = Math.hypot(dx, dz); c.seen = d < 24 || (d < 330 && (dx * view[0] + dz * view[1]) > d * 0.12); if (!c.seen) continue; const k = (n[c.kind] = (n[c.kind] ?? -1) + 1); o.position.set(c.x, c.y + 0.02, c.z); o.rotation.set(c.turn ? 0 : c.pitch, c.yaw, c.roll, 'YXZ'); o.updateMatrix(); for (const m of c.meshes) m.setMatrixAt(k, o.matrix); c.meshes[0].setColorAt(k, c.color); if (d < 120) this.blobs?.add(c.x, c.y, c.z, c.yaw, c.wid * 1.25, c.len * 1.12, 0.72); }
+    const n = {}, o = this.o; for (const c of this.cars) { if (!c.on) { c.seen = false; continue; } const dx = c.x - car.x, dz = c.z - car.z, d = Math.hypot(dx, dz); c.seen = d < 24 || (d < 330 && (dx * view[0] + dz * view[1]) > d * 0.12); if (!c.seen) continue; const k = (n[c.kind] = (n[c.kind] ?? -1) + 1); o.position.set(c.x, c.y + LIFT, c.z); o.rotation.set(c.turn ? 0 : c.pitch, c.yaw, c.roll, 'YXZ'); o.updateMatrix(); for (const m of c.meshes) m.setMatrixAt(k, o.matrix); c.meshes[0].setColorAt(k, c.color); if (d < 120) this.blobs?.add(c.x, c.y + LIFT, c.z, c.yaw, c.wid * 1.25, c.len * 1.12, 0.72); }
     for (const [k, l] of Object.entries(this.kinds)) for (const m of l) { m.count = (n[k] ?? -1) + 1; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
 
   /** A hard hit puts a bike on its side and its riders on the road. */
-  topple(c, nx, nz, hit) { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); c.down = 0.001; c.tip = 0; c.fall = -nx * k + nz * s > 0 ? -1 : 1; c.turn = null; c.kx *= 1.15; c.kz *= 1.15; if (!c.thrown) { c.thrown = true; c.riders.forEach((q, i) => this.crowd.thrown(q, c.x - s * i * 0.5, c.y, c.z - k * i * 0.5, c.yaw, c.kx * 0.8 + c.hx * 0 + (i ? 0.6 : -0.4) * k, c.kz * 0.8 - (i ? 0.6 : -0.4) * s, hit)); } }
+  topple(c, nx, nz, hit) { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); c.down = 0.001; c.tip = 0; c.fall = -nx * k + nz * s > 0 ? -1 : 1; c.turn = null; c.kx *= 1.15; c.kz *= 1.15; if (!c.thrown) { c.thrown = true; c.busy = false; this.onTopple?.(c); c.riders.forEach((q, i) => q.off || this.crowd.thrown(i ? { ...q, back: true } : q, c.x - s * i * 0.5, c.y, c.z - k * i * 0.5, c.yaw, c.kx * 0.8 + c.hx * 0 + (i ? 0.6 : -0.4) * k, c.kz * 0.8 - (i ? 0.6 : -0.4) * s, hit)); } }
   /** Shoves between the player and everything else on the road. */
   collide(car, train, onHit) {
     for (const c of this.cars) {

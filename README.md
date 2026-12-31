@@ -1,6 +1,6 @@
 # Chalo Karachi · چلو کراچی
 
-A 3D driving game through the real map of Karachi, in your browser. Pick a bike or a car and head from Sea View up through Clifton and Saddar to Mazar-e-Quaid, past W-11 and W-25 buses, wall chalking, billboards and a lot of khaday.
+A 3D driving game through the real map of Karachi, in your browser. Pick a bike or a car and set off from a dug-up University Road in Gulshan, past Mazar-e-Quaid and through Saddar and Clifton to Sea View, with W-11 and W-25 buses, wall chalking, billboards, dacoits, police and a lot of khaday on the way.
 
 **[Play it in your browser](https://usamaabdulmannan.github.io/Jeep-Game/)**, on a computer or a phone.
 
@@ -8,7 +8,8 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 
 ## Play
 
-- **Rally**: twelve timed checkpoints. Follow the red line on the map. Your best time is saved for the bike and the car.
+- **Rally**: twelve timed checkpoints. Follow the red line on the map. Your best time is saved for each ride.
+- **Seven rides**: CB 150F, CG 125, GD 110S and CD 70 bikes; Civic, Corolla and Swift cars. Choose on the start screen, or press C while playing.
 - **Free ride**: no clock. Find the landmarks, ride on the beach, and collect 24 hidden cups of chai.
 
 | | Keyboard | Gamepad |
@@ -23,23 +24,30 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | **Get off or on** | **F** | |
 | Walk | WASD or arrows | Left stick |
 | **Run** | Tap **Shift** to switch on or off, or hold it | Hold A |
+| **Jump** (on foot) | **Space** | |
 | Punch, kick | Z, X | |
-| Go into a shop, order | E, then 1 to 6 | |
+| Torch, once you buy one | L | |
+| Go into a shop, hand over cash, pay a challan | E | |
+| Buy from a menu, try first | 1 to 9, Shift + 1 to 9 | |
+| Your pocket | I | |
 | Map, camera, recover | Q, V, R | Back, Y, B |
-| Bike or car, time of day | C, T | |
+| Garage, time of day | C, T | |
 | Sound: all, music only, off | N | |
 | Pause | Esc | Start |
 
-Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick and Run on foot, in portrait or landscape. Drag anywhere else to look around.
+Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick, Run and Jump on foot, in portrait or landscape. Drag anywhere else to look around.
 
 ## The city
 
 - **Roads and coast** come from OpenStreetMap at a quarter of true scale: about 40 km of main roads and 30 km of secondary roads. Lanes, shops and ordinary buildings are invented.
 - **Landmarks**: Mazar-e-Quaid, Teen Talwar, Do Talwar, Frere Hall, Empress Market, the KMC Building, Merewether Tower, Habib Bank Plaza, Mohatta Palace, Abdullah Shah Ghazi's shrine, Masjid-e-Tooba, the National Stadium and more. They are simplified models.
-- **Roads outside Clifton and DHA** have potholes, cracks, patches and gutka stains, and you will feel them.
+- **Roads outside Clifton and DHA** have potholes, cracks, patches and gutka stains. Hit a deep one fast and it costs you speed and knocks a bike off line. The worst stretches are dusty, with less grip, until it rains.
+- **University Road** is dug up down the middle for the BRT Red Line, with barriers, diggers and half-built stations.
 - **Weather**: clear, cloudy, light rain, heavy rain, dust storm and fog. Only heavy rain floods the streets.
 - **People** walk, chat, smoke, spit gutka and shout at you if you hit them. Punch someone and he may well hit back. Knock a bike hard and its riders come off.
-- **Shops** that sell food, medicine and groceries are open: walk in, order at the counter, and it restores your health and energy. Rally stops and chai cups earn rupees.
+- **Money and shops**: you start with Rs 10,000, and rally stops, chai cups and bundles lost on the road add to it. Every shop is open. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay: switch on the torch, see the haircut on your own head, or look at the test coat on your bike.
+- **Dacoits** in masks ride CG 125s and rob people at gunpoint, sometimes you. Hand over the cash, fight back or get away. Knock their bike down to take the money back.
+- **Police** come with a siren when someone you ran into rings 15. Stop and pay the challan, or lose them.
 - **Traffic** includes CD 70s, electric scooties, rickshaws, W-11 and W-25 coaches, the red and pink Peoples Buses, trucks and Chhipa ambulances.
 
 ## Run it locally
@@ -60,7 +68,7 @@ npm run build    # writes the site to docs/
 | `src/ui/` | Maps, input, sound and radio |
 | `tools/build-map.mjs` | Turns OpenStreetMap data into `src/data/karachi.json` |
 | `tools/build-vehicles.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |
-| `tools/paint-ads.html`, `tools/compose.html` | Paint the billboards and posters; compose the songs (dev server only) |
+| `tools/paint-ads.html`, `tools/paint-faces.html`, `tools/compose.html` | Paint the billboards, posters and faces; compose the songs (dev server only) |
 | `test/autopilot.js` | Drives the whole rally without rendering, for testing changes |
 
 The map data is the result of this [Overpass](https://overpass-api.de) query:
@@ -78,9 +86,9 @@ out geom tags;
 ## Credits and licences
 
 - **Map data** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). `src/data/karachi.json` is derived from it and stays under the ODbL.
-- **People** start from the CC0 [MakeHuman](http://www.makehumancommunity.org) base mesh.
+- **People** start from the CC0 [MakeHuman](http://www.makehumancommunity.org) base mesh, with its CC0 skins and hair. Beards, moustaches and eyebrows are painted on by `tools/paint-faces.html`.
 - **Surface photos** (asphalt, plaster, stone, sand, grass) are CC0, from [Poly Haven](https://polyhaven.com).
-- **Shouts and crash sounds** are CC0 recordings. Engines, horns, rain and thunder are synthesised, and the radio is original music.
+- **Shouts and crash sounds** are CC0 recordings. Engines, horns, sirens, gunshots, rain and thunder are synthesised, and the radio is original music.
 - **Fonts**: Lalezar, Baloo Bhaijaan 2, Noto Nastaliq Urdu, Montserrat, Bebas Neue and Pacifico, under the SIL Open Font License.
 - Built with [three.js](https://threejs.org). Inspired by [Dune Rover](https://hitesh-munwani.github.io/dune-rover) by Hitesh Munwani.
 

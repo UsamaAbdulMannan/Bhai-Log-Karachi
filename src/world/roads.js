@@ -7,7 +7,7 @@ const V = 1 / 24; // texture v per metre
 export function buildRoads(net, mats, colliders) {
   const group = new THREE.Group();
   const strips = {}; for (const k of ['minor', 'second', 'major', 'plain']) { strips[k] = new Strip(); strips[k + 'R'] = new Strip(); }
-  const yOf = { minor: 0.03, second: 0.05, major: 0.06 };
+  const yOf = { minor: 0.045, second: 0.05, major: 0.055 };
   const chunks = new Map();
   const at = (x, z) => { const k = `${Math.floor(x / 300)},${Math.floor(z / 300)}`; let g = chunks.get(k); if (!g) chunks.set(k, (g = new Geo())); return g; };
   const kerbCol = rgb('#ffffff'), pave = rgb('#d8cfc2'), conc = rgb('#b9b2a6'), soil = rgb('#8f9a62');
@@ -26,7 +26,7 @@ export function buildRoads(net, mats, colliders) {
     for (let i = 0; i < r.n - 1; i += step) {
       const j = i + 1, mx = (r.x[i] + r.x[j]) / 2, mz = (r.z[i] + r.z[j]) / 2, h0 = r.h[i], h1 = r.h[j], g = at(mx, mz), s0 = i * r.step / 8, s1 = j * r.step / 8;
       const lifted = h0 > 0.02 || h1 > 0.02;
-      if (r.median && r.barrier && !net.inNode(mx, mz, 1.5) && !lifted) { // concrete barriers, painted and scuffed, instead of a planted median
+      if (r.brt) { /* see brt.js */ } else if (r.median && r.barrier && !net.inNode(mx, mz, 1.5) && !lifted) { // concrete barriers, painted and scuffed, instead of a planted median
         const w0 = 0.42, w1 = 0.13, h = 0.95, bc = rgb(Math.floor(i / 2) % 4 === 0 ? '#5f86a8' : '#c9c3b6'); g.quad(P(j, w0, 0), P(i, w0, 0), P(i, w1, h), P(j, w1, h), bc, L.PLAIN); g.quad(P(i, -w0, 0), P(j, -w0, 0), P(j, -w1, h), P(i, -w1, h), bc, L.PLAIN); g.quad(P(i, -w1, h), P(j, -w1, h), P(j, w1, h), P(i, w1, h), bc, L.PLAIN); if (i % 2 === 0) colliders.rect(mx, mz, 0.4, r.step + 0.1, Math.atan2(r.tx[i], r.tz[i]), 0.95);
       } else if (r.median && !net.inNode(mx, mz, 1.5) && !lifted) {
         const w = r.median, k = 0.22;
@@ -58,7 +58,7 @@ export function buildRoads(net, mats, colliders) {
   }
 
   for (const n of net.nodes) {
-    strips[n.edges.filter((e) => e.rough).length * 2 >= n.edges.length ? 'plainR' : 'plain'].disc(n.x, n.z, n.r, 0.075);
+    strips[n.edges.filter((e) => e.rough).length * 2 >= n.edges.length ? 'plainR' : 'plain'].disc(n.x, n.z, n.r, 0.06);
     if (!n.ring) continue;
     const g = at(n.x, n.z), R = n.ring, K = 40;
     for (let i = 0; i < K; i++) {

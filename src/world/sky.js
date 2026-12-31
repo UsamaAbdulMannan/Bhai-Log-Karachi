@@ -118,7 +118,7 @@ export class Sky {
   inside(on) { this.indoor = on; if (!on) this._apply(this.now); }
   update(dt, flash = 0) {
     if (this.b) { this.k = Math.min(1, this.k + dt / 4.5); const { a, b } = this, k = this.k * this.k * (3 - 2 * this.k), p = { ...b }; for (const n of ['sun', 'top', 'mid', 'low', 'fog', 'sea']) p[n] = a[n].clone().lerp(b[n], k); for (const n of ['power', 'glow', 'dens', 'hemi', 'env', 'cloud', 'exp']) p[n] = a[n] + (b[n] - a[n]) * k; this._apply(p); if (!this.half && this.k > 0.5) { this.half = true; this._env(p); } if (this.k === 1) { this.b = null; this._env(p); } }
-    if (this.indoor) { this.hemi.intensity = 2.5; this.hemi.color.set('#fff3dc'); this.hemi.groundColor.set('#a88a68'); return; } this.hemi.intensity = this.hemi0 * (1 + flash * (this.now.night > 0.9 ? 9 : 3)); this.wu.uDens.value = this.scene.fog.density;
+    if (this.indoor) { this.hemi.intensity = 2.5 * (this.dim ?? 1); this.hemi.color.set('#fff3dc'); this.hemi.groundColor.set('#a88a68'); return; } this.hemi.intensity = this.hemi0 * (1 + flash * (this.now.night > 0.9 ? 9 : 3)); this.wu.uDens.value = this.scene.fog.density;
   }
 
   /** Cheaper, tighter shadows for phones. */

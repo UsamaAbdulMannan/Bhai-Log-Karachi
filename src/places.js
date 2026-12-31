@@ -1,5 +1,8 @@
 // Real places, by latitude and longitude. tools/build-map.mjs snaps them onto the road network.
 // foot: how close a road may come; r: ground kept clear of ordinary buildings.
+/** The playable area: a square, plus an arm north-east that takes in Gulshan and University Road. */
+export const BOUNDS = { W: 1640, N: 2075, armX: 620 };
+export const inBounds = (x, z, pad = 0) => Math.abs(x) < BOUNDS.W + pad && z < BOUNDS.W + pad && z > -(x > BOUNDS.armX - pad ? BOUNDS.N : BOUNDS.W) - pad;
 export const PLACES = {
   tower: { name: 'Merewether Tower', ur: 'میری ویدر ٹاور', at: [24.8489, 66.9974], ring: 11, r: 14 },
   teen: { name: 'Teen Talwar', ur: 'تین تلوار', at: [24.8338, 67.0337], ring: 13, r: 14 },
@@ -24,6 +27,6 @@ export const AREAS = [
   ['Civil Lines', 24.849, 67.03, 'apt', [90, 54], 8, 0.88], ['Cantt', 24.845, 67.046, 'apt', [96, 58], 9, 0.7], ['Bath Island', 24.833, 67.0255, 'apt', [90, 56], 8, 0.88], ['Clifton', 24.8265, 67.031, 'apt', [90, 54], 8, 0.92], ['Clifton', 24.819, 67.024, 'apt', [90, 54], 8, 0.92], ['Clifton', 24.8165, 67.038, 'house', [92, 58], 8, 0.95],
   ['DHA', 24.8315, 67.055, 'house', [92, 58], 8, 0.95], ['DHA', 24.832, 67.0735, 'house', [92, 58], 8, 0.93], ['DHA', 24.8175, 67.0525, 'house', [92, 58], 8, 0.95], ['DHA', 24.814, 67.0665, 'house', [92, 58], 8, 0.95], ['DHA', 24.805, 67.0425, 'house', [92, 60], 8, 0.95], ['DHA', 24.8015, 67.0565, 'house', [92, 60], 8, 0.95], ['DHA', 24.794, 67.0675, 'house', [92, 60], 8, 0.95],
   ['Mehmoodabad', 24.8545, 67.071, 'low', [74, 44], 6.5, 0.96], ['Korangi', 24.846, 67.0915, 'low', [80, 48], 7, 0.92], ['PECHS', 24.866, 67.0605, 'apt', [88, 54], 8, 0.92], ['PECHS', 24.8765, 67.0665, 'house', [90, 56], 8, 0.93], ['Bahadurabad', 24.8855, 67.0715, 'apt', [88, 54], 8, 0.93], ['Karsaz', 24.869, 67.0845, 'apt', [92, 56], 8, 0.86],
-  ['Soldier Bazaar', 24.879, 67.0315, 'old', [78, 48], 7, 0.95], ['Jamshed Town', 24.8855, 67.045, 'apt', [86, 52], 7.5, 0.94], ['PIB Colony', 24.8935, 67.0535, 'low', [76, 46], 6.5, 0.95], ['Nazimabad', 24.902, 67.0245, 'low', [84, 48], 7, 0.94], ['Liaquatabad', 24.9035, 67.0425, 'low', [76, 46], 6.5, 0.96], ['Gulshan', 24.9035, 67.0735, 'apt', [92, 56], 8, 0.92], ['Gulshan', 24.8995, 67.094, 'apt', [92, 56], 8, 0.9],
+  ['Soldier Bazaar', 24.879, 67.0315, 'old', [78, 48], 7, 0.95], ['Jamshed Town', 24.8855, 67.045, 'apt', [86, 52], 7.5, 0.94], ['PIB Colony', 24.8935, 67.0535, 'low', [76, 46], 6.5, 0.95], ['Nazimabad', 24.902, 67.0245, 'low', [84, 48], 7, 0.94], ['Liaquatabad', 24.9035, 67.0425, 'low', [76, 46], 6.5, 0.96], ['Gulshan', 24.9115, 67.0885, 'apt', [88, 54], 8, 0.94], ['Gulshan', 24.9175, 67.0965, 'apt', [88, 54], 8, 0.93], ['Gulshan', 24.9165, 67.082, 'apt', [88, 52], 8, 0.94], ['Gulshan', 24.9035, 67.0735, 'apt', [92, 56], 8, 0.92], ['Gulshan', 24.8995, 67.094, 'apt', [92, 56], 8, 0.9],
   ['Port', 24.8265, 66.984, 'port', [90, 50], 8, 0], ['Keamari', 24.816, 66.9905, 'low', [80, 48], 7, 0.75],
 ];

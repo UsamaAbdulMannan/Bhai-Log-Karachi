@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { HALF } from '../city.js';
 import { WATER_GLSL } from './weather.js';
-import { cityTextureArray, roadTextures, gritAtlas, detailTexture, canvasTex, photoTex, leafTexture, frondTexture, LOW } from './textures.js';
+import { cityTextureArray, dustTexture, roadTextures, gritAtlas, detailTexture, canvasTex, photoTex, leafTexture, frondTexture, LOW } from './textures.js';
 
 /** Shared uniforms, animated once per frame. */
 export const U = { night: { value: 0 }, time: { value: 0 }, wet: { value: 0 }, rain: { value: 0 }, flood: { value: 0 } };
@@ -82,7 +82,7 @@ export async function makeMaterials(groundCanvas, tick) {
   const road = {};
   for (const rough of [false, true]) { const rt = roadTextures(rough); for (const [k, off, rx, ry] of [['minor', 1, 2, 7], ['second', 2, 4, 7], ['major', 3, 7, 7], ['plain', 4, 7, 7]]) {
     const n = photoTex('asphalt-n', false); n.repeat.set(rx, ry); n.anisotropy = 4;
-    road[k + (rough ? 'R' : '')] = new THREE.MeshStandardMaterial({ map: rt[k], normalMap: LOW ? null : n, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.86, polygonOffset: true, polygonOffsetFactor: -off * 1.5, polygonOffsetUnits: -off * 8 }); road[k + (rough ? 'R' : '')].onBeforeCompile = wetRoad;
+    road[k + (rough ? 'R' : '')] = new THREE.MeshStandardMaterial({ map: rt[k], normalMap: LOW ? null : n, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.86, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -off * 8 }); road[k + (rough ? 'R' : '')].onBeforeCompile = wetRoad;
   } }
   const card = (map) => { const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.82 }); m.onBeforeCompile = (s) => { // leaves keep the crown's soft normals on both faces, and glow a little when backlit
     s.uniforms.uTime = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n uniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -90,7 +90,8 @@ export async function makeMaterials(groundCanvas, tick) {
         { float ph = instanceMatrix[3].x * .7 + instanceMatrix[3].z * .5; float sw = max(position.y - 2., 0.) * .011; transformed.x += sin(uTime * 1.3 + ph + position.y * .6) * sw; transformed.z += sin(uTime * 1.7 + ph * 1.3 + position.x) * sw; }
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);').replace('#include <alphatest_fragment>', 'diffuseColor.a = (diffuseColor.a - .42) / max(fwidth(diffuseColor.a), .0001) + .5; if (diffuseColor.a <= 0.) discard;'); }; return m; };
-  const [gm, gn] = gritAtlas(), grit = new THREE.MeshStandardMaterial({ map: gm, normalMap: gn, normalScale: new THREE.Vector2(1.6, 1.6), transparent: true, depthWrite: false, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -11, polygonOffsetUnits: -70 });
+  const [gm, gn] = gritAtlas(), grit = new THREE.MeshStandardMaterial({ map: gm, normalMap: gn, normalScale: new THREE.Vector2(1.6, 1.6), transparent: true, depthWrite: false, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -60 });
   grit.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute vec4 iCell;').replace('#include <uv_vertex>', 'vec2 cu = (iCell.xy + mix(vec2(.01), vec2(.99), uv)) / 4.; vMapUv = vec2(cu.x, 1. - cu.y); vNormalMapUv = vMapUv;'); };
-  return { city, ground, road, grit, leaf: card(leafTexture()), frond: card(frondTexture()) };
+  const dust = new THREE.MeshStandardMaterial({ map: dustTexture(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -46 }); dust.onBeforeCompile = (s) => { s.uniforms.uWet = U.wet; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform float uWet;').replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1. - .62 * uWet;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(1., .3, uWet);'); };
+  return { city, ground, dust, road, grit, leaf: card(leafTexture()), frond: card(frondTexture()) };
 }

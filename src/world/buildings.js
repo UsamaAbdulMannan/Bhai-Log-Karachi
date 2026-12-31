@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Geo, L, rgb, shade, makeRng, mat4 } from '../util.js';
-import { LIMIT } from '../city.js';
+import { inBounds } from '../places.js';
 import { LOW } from './textures.js';
 
 const FL = 3.3, CH = 150; // storey height, chunk size
@@ -21,7 +21,7 @@ export class City {
   /** Is a w x d footprint free of roads, rail, water, landmarks and neighbours? */
   free(x, z, hw, hd, yaw) {
     const net = this.net, s = Math.sin(yaw), c = Math.cos(yaw);
-    if (Math.abs(x) > LIMIT + 90 || Math.abs(z) > LIMIT + 60) return false;
+    if (!inBounds(x, z, 75)) return false;
     const nx = Math.max(2, Math.ceil(hw / 4)), nz = Math.max(2, Math.ceil(hd / 4));
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
       const edge = i === 0 || j === 0 || i === nx || j === nz; if (!edge && (i + j) % 2) continue;

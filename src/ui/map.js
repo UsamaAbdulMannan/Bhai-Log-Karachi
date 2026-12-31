@@ -19,12 +19,13 @@ export class CityMap {
   }
   _pin(g, x, y, r, txt, on, done) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = on ? '#c8241c' : done ? '#1d7a5c' : '#231b16'; g.fill(); g.lineWidth = r * 0.24; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.font = `800 ${r * 1.15}px ${UR}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(done ? '✓' : txt, x, y + r * 0.1); }
   _me(g, x, y, yaw, r) { g.save(); g.translate(x, y); g.rotate(Math.PI - yaw); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.42); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.fillStyle = '#fff'; g.strokeStyle = '#231b16'; g.lineWidth = r * 0.26; g.lineJoin = 'round'; g.stroke(); g.fill(); g.restore(); }
-  drawMini(car, yaw, route, pins, cups) {
+  drawMini(car, yaw, route, pins, cups, marks = []) {
     const g = this.mg, n = this.mini.width, z = n / 330; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1a6070'; g.fillRect(0, 0, n, n); g.translate(n / 2, n * 0.6); g.rotate(yaw - Math.PI); g.scale(z, z); g.translate(-car.x, -car.z);
     g.drawImage(this.base, -HALF, -HALF, HALF * 2, HALF * 2); if (route) { g.beginPath(); for (const p of route) g.lineTo(p[0], p[1]); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#c8241c'; g.lineWidth = 7; g.stroke(); }
     const M = (x, zz) => { const dx = (x - car.x) * z, dz = (zz - car.z) * z, a = yaw - Math.PI, c = Math.cos(a), s = Math.sin(a); return [n / 2 + dx * c - dz * s, n * 0.6 + dx * s + dz * c]; }; g.setTransform(1, 0, 0, 1, 0, 0);
     for (const c of cups) { const [x, y] = M(c.x, c.z); g.beginPath(); g.arc(x, y, 7, 0, 7); g.fillStyle = '#8a3d14'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffe9a8'; g.stroke(); }
     for (const p of pins) { if (!p.on) continue; let [x, y] = M(p.x, p.z); const dx = x - n / 2, dy = y - n / 2, d = Math.hypot(dx, dy), R = n / 2 - 20; if (d > R) { x = n / 2 + (dx / d) * R; y = n / 2 + (dy / d) * R; } this._pin(g, x, y, 15, p.n, p.on, p.done); }
+    for (const q of marks) { let [x, y] = M(q.x, q.z); const dx = x - n / 2, dy = y - n / 2, d = Math.hypot(dx, dy), R = n / 2 - 18; if (d > R) { x = n / 2 + (dx / d) * R; y = n / 2 + (dy / d) * R; } g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = q.c; g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); }
     this._me(g, n / 2, n * 0.6, Math.PI, 17);
   }
   drawBig(car, route, pins, cups) {

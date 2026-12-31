@@ -35,7 +35,8 @@ export class Terrain {
       else h = SEA + Math.max(d * lerp(0.35, 0.05, b), -7);
       if (d < w) for (const l of flat) { const k = 1 - smooth(l.r - 6, l.r + 16, Math.hypot(x - l.pos[0], z - l.pos[1])); if (k > 0) { h *= 1 - k; } }
       if (d > 60) {
-        const north = smooth(-1660, -2060, z), nw = smooth(-1660, -2050, x) * smooth(-300, -620, z);
+        const arm = smooth(480, 610, x), north = lerp(smooth(-1660, -2060, z), smooth(-2100, -2240, z) * 0.45, arm), // hills behind the city, but not across Gulshan
+          nw = smooth(-1660, -2050, x) * smooth(-300, -620, z);
         const k = Math.max(north, nw); if (k > 0) h += k * (26 + 120 * fbm(x * 0.0042, z * 0.0042, 5) ** 1.6);
       }
       this.h[j * W + i] = h;
@@ -82,7 +83,7 @@ export class Terrain {
   }
 
   mesh(material) {
-    const group = new THREE.Group(), C = 14, fp = [], fn = [], fi = [];
+    const group = new THREE.Group(), C = 28, fp = [], fn = [], fi = [];
     for (let cj = 0; cj < N; cj += C) for (let ci = 0; ci < N; ci += C) {
       let flat = true;
       for (let j = cj; j <= cj + C && flat; j++) for (let i = ci; i <= ci + C; i++) if (this.h[j * W + i] !== 0) { flat = false; break; }
