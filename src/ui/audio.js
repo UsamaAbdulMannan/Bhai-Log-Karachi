@@ -1,0 +1,27 @@
+import { clamp, lerp } from '../util.js';
+
+/** Everything is synthesised; there are no audio files. */
+export class Sound {
+  constructor() { this.on = localStorage.getItem('ck.sound') !== '0'; }
+  start() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = (this.ctx = new AC()), t = c.currentTime;
+    this.master = c.createGain(); this.master.gain.value = this.on ? 0.8 : 0; const comp = c.createDynamicsCompressor(); this.master.connect(comp).connect(c.destination);
+    const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = nb;
+    const loop = (type, f, q) => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(this.master); s.start(t, Math.random()); return { b, g }; };
+    this.skidN = loop('bandpass', 950, 2.2); this.wind = loop('lowpass', 500, 0.3); this.sea = loop('lowpass', 420, 0.2); this.city = loop('bandpass', 260, 0.5); this.grit = loop('bandpass', 1900, 0.5);
+    // engine: three detuned oscillators, chopped by a firing-rate tremolo
+    const e = (this.eng = { o: [], g: c.createGain(), f: c.createBiquadFilter(), trem: c.createGain(), lfo: c.createOscillator(), depth: c.createGain() }); e.f.type = 'lowpass'; e.g.gain.value = 0; e.trem.gain.value = 0.6; e.lfo.type = 'square'; e.depth.gain.value = 0.3; e.lfo.connect(e.depth).connect(e.trem.gain); for (const [ty, m, v] of [['sawtooth', 1, 0.5], ['square', 0.5, 0.35], ['sawtooth', 2.01, 0.16]]) { const o = c.createOscillator(), g = c.createGain(); o.type = ty; g.gain.value = v; o.connect(g).connect(e.f); o.start(); e.o.push([o, m]); } e.f.connect(e.trem).connect(e.g).connect(this.master); e.lfo.start();
+  }
+  toggle() { this.on = !this.on; localStorage.setItem('ck.sound', this.on ? '1' : '0'); if (this.ctx) this.master.gain.setTargetAtTime(this.on ? 0.8 : 0, this.ctx.currentTime, 0.05); return this.on; }
+  update(car, seaNear, active, night) {
+    if (!this.ctx) return; const t = this.ctx.currentTime, S = (p, v, k = 0.06) => p.setTargetAtTime(v, t, k), e = this.eng;
+    const V = { rickshaw: [38, 92, 900, 0.42, 0.55], car: [48, 150, 1100, 0.2, 0.42], diesel: [34, 104, 760, 0.3, 0.55], bus: [27, 78, 620, 0.34, 0.68] }[car.p.voice], r = car.rpm, f = lerp(V[0], V[1], r);
+    for (const [o, m] of e.o) S(o.frequency, f * m, 0.04); S(e.lfo.frequency, f * (car.p.voice === 'rickshaw' ? 0.5 : 0.25), 0.04); S(e.depth.gain, V[3] * (1 - r * 0.6)); S(e.f.frequency, V[2] * (0.45 + r + Math.max(0, car.thr) * 0.5)); S(e.g.gain, active ? V[4] * (0.13 + 0.13 * Math.max(0, car.thr) + r * 0.1) : 0, 0.1);
+    const v = Math.abs(car.speed), dry = 1 - Math.max(car.sandy, car.wet > 0 ? 1 : 0); S(this.skidN.g.gain, active ? clamp(car.skid, 0, 1) * 0.3 * dry : 0); S(this.grit.g.gain, active ? clamp(v / 26, 0, 1) * (1 - dry) * 0.24 : 0); S(this.wind.g.gain, active ? (clamp(v / 40, 0, 1) ** 2) * 0.4 : 0); S(this.sea.g.gain, seaNear * (0.2 + 0.13 * Math.sin(t * 0.55)), 0.3); S(this.city.g.gain, (1 - seaNear) * (night ? 0.05 : 0.09), 0.4);
+  }
+  _note(f, at, len, type = 'square', vol = 0.16, cut = 2600) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(), b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = cut; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.012); g.gain.setValueAtTime(vol, at + len - 0.03); g.gain.linearRampToValueAtTime(0, at + len); o.connect(b).connect(g).connect(this.master); o.start(at); o.stop(at + len + 0.02); }
+  horn(kind, vol = 1) { if (!this.ctx) return; const t = this.ctx.currentTime; if (t < (this._h ?? 0) && vol === 1) return; if (vol === 1) this._h = t + (kind === 'musical' ? 1.25 : 0.25); if (kind === 'musical') [0, 4, 7, 12, 7, 12, 16, 12].forEach((n, i) => { const f = 349 * 2 ** (n / 12); this._note(f, t + i * 0.15, 0.14, 'sawtooth', 0.12 * vol); this._note(f * 1.505, t + i * 0.15, 0.14, 'square', 0.05 * vol); }); else if (kind === 'beep') { this._note(620, t, 0.11, 'square', 0.13 * vol, 1900); this._note(620, t + 0.15, 0.16, 'square', 0.13 * vol, 1900); } else { this._note(392, t, 0.32, 'sawtooth', 0.12 * vol); this._note(494, t, 0.32, 'sawtooth', 0.1 * vol); } }
+  thud(v) { if (!this.ctx) return; const t = this.ctx.currentTime; if (t < (this._t ?? 0)) return; this._t = t + 0.14; const c = this.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), k = clamp(v / 12, 0.1, 1); s.buffer = this.noise; b.type = 'lowpass'; b.frequency.value = 300 + k * 1700; g.gain.setValueAtTime(k * 0.75, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22 + k * 0.2); s.connect(b).connect(g).connect(this.master); s.start(t, Math.random()); s.stop(t + 0.5); this._note(74, t, 0.12, 'sine', k * 0.5); }
+  chime(big) { if (!this.ctx) return; const t = this.ctx.currentTime; (big ? [0, 4, 7, 12, 16, 19] : [0, 7, 12]).forEach((n, i) => { const c = this.ctx, o = c.createOscillator(), g = c.createGain(), at = t + i * 0.085; o.type = 'triangle'; o.frequency.value = 523 * 2 ** (n / 12); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.2, at + 0.01); g.gain.exponentialRampToValueAtTime(0.001, at + 0.7); o.connect(g).connect(this.master); o.start(at); o.stop(at + 0.75); }); }
+}

@@ -1,0 +1,51 @@
+:root { --ink: #231b16; --cream: #fff6e0; --chilli: #c8241c; --gold: #ffcf3f; --teal: #0f6f68; --body: "Baloo Bhaijaan 2 Variable", "Segoe UI", sans-serif; --display: "Lalezar", "Baloo Bhaijaan 2 Variable", sans-serif; --pad: max(20px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--cream); font: 500 17px/1.45 var(--body); -webkit-user-select: none; user-select: none; touch-action: none; overscroll-behavior: none; }
+canvas { display: block; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.ur { font-family: var(--display); font-weight: 400; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; text-shadow: 0 1px 3px rgb(0 0 0 / .55); }
+.play #hud { opacity: 1; } .play #hud button { pointer-events: auto; }
+#run { position: absolute; left: var(--pad); top: 16px; }
+#clock { font: 400 44px/1 var(--display); font-variant-numeric: tabular-nums; } #count { font-weight: 700; margin-top: 2px; }
+.free #clock { display: none; }
+#tools { position: absolute; right: var(--pad); top: 16px; display: flex; gap: 8px; }
+#tools button { background: rgb(35 27 22 / .62); border-radius: 8px; padding: 7px 15px; font-weight: 700; min-height: 40px; } #tools button:hover { background: var(--teal); }
+#where { position: absolute; left: var(--pad); bottom: 20px; width: 200px; }
+#where button { display: block; padding: 0; width: 200px; height: 200px; border-radius: 50%; overflow: hidden; border: 5px solid var(--cream); box-shadow: 0 0 0 4px var(--chilli), 0 0 0 7px var(--gold), 0 8px 22px rgb(0 0 0 / .4); }
+#mini { width: 100%; height: 100%; } #street { position: absolute; left: 0; bottom: 218px; font-weight: 700; white-space: nowrap; }
+#speed { position: absolute; right: var(--pad); bottom: 20px; width: 210px; text-align: right; } #speed b { font: 400 92px/.86 var(--display); font-variant-numeric: tabular-nums; } #speed span { margin-left: 6px; font-weight: 700; }
+#rev { height: 7px; margin-top: 8px; border-radius: 4px; background: rgb(35 27 22 / .55); overflow: hidden; } #rev i { display: block; height: 100%; width: 100%; background: var(--gold); transform-origin: right; transform: scaleX(0); }
+#marker { position: absolute; left: 0; top: 0; text-align: center; font-weight: 800; font-size: 18px; will-change: transform; } #marker b { display: block; transform: translate(-50%, -100%); white-space: nowrap; } #marker i { position: absolute; left: -9px; top: 3px; border: 9px solid transparent; border-top: 14px solid var(--chilli); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+#toast { position: absolute; left: 50%; top: 13%; width: min(560px, 86vw); transform: translate(-50%, -12px); text-align: center; opacity: 0; transition: opacity .35s, transform .35s; } #toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast .ur { display: block; font-size: 34px; line-height: 1.25; color: var(--gold); } #toast strong { display: block; font: 400 40px/1.05 var(--display); } #toast p { margin-top: 6px; font-weight: 600; text-wrap: balance; }
+
+#touch { display: none; } .touch #touch { display: block; } #touch > div { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-end; } #touch > div:first-child { left: var(--pad); } #touch > div:last-child { right: var(--pad); }
+#touch button { width: 78px; height: 78px; border-radius: 50%; background: rgb(35 27 22 / .5); border: 3px solid rgb(255 246 224 / .7); font-weight: 800; touch-action: none; } #touch .gas { width: 94px; height: 94px; background: rgb(15 111 104 / .8); } #touch .horn { width: 58px; height: 58px; font-size: 14px; } #touch .held { background: var(--chilli); } #touch svg { width: 38px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
+.touch #where { bottom: auto; top: 92px; width: 118px; } .touch #where button { width: 118px; height: 118px; border-width: 3px; box-shadow: 0 0 0 3px var(--chilli); } .touch #street { display: none; } .touch #speed { bottom: auto; top: 66px; } .touch #speed b { font-size: 50px; } .touch #rev { display: none; } .touch #toast { top: 24%; }
+.touch #keys { display: none; }
+
+#menu { position: fixed; inset: 0; display: flex; align-items: flex-end; padding: clamp(18px, 5vh, 56px) clamp(20px, 5vw, 72px); background: linear-gradient(78deg, rgb(35 27 22 / .88), rgb(35 27 22 / .5) 34%, transparent 62%); transition: opacity .3s; overflow: auto; touch-action: pan-y; }
+.play #menu { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+#card { max-width: 500px; margin-top: auto; }
+h1 { font: 400 clamp(56px, 9.2vw, 104px)/.88 var(--display); letter-spacing: 0; white-space: nowrap; }
+.title-ur { font-size: clamp(30px, 4.6vw, 50px); line-height: 1.35; color: var(--gold); text-align: left; }
+.strip { height: 20px; margin: 14px 0 16px; background: conic-gradient(from 45deg at 50% 50%, var(--gold) 25%, transparent 0) 0 0 / 20px 20px, linear-gradient(var(--chilli), var(--chilli)); background: radial-gradient(circle at 50% 50%, var(--cream) 0 2px, transparent 2.6px) 0 0 / 20px 20px, conic-gradient(from 45deg, var(--gold) 0 25%, var(--chilli) 0 50%, var(--gold) 0 75%, var(--teal) 0) 0 0 / 20px 20px; border-block: 3px solid var(--cream); max-width: 420px; }
+.nb { white-space: nowrap; }
+#lead { font-size: 19px; line-height: 1.4; text-wrap: pretty; }
+#go { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 18px; } #go button { min-height: 54px; padding: 8px 26px; border-radius: 10px; font-weight: 800; font-size: 19px; background: rgb(255 246 224 / .16); } #go button:hover { background: rgb(255 246 224 / .28); } #go .main { background: var(--chilli); } #go .main:hover { background: #df3329; } #go .main ~ .main { background: rgb(255 246 224 / .16); } #go .main[hidden] ~ .main { background: var(--chilli); }
+#opts { display: flex; flex-wrap: wrap; gap: 6px 22px; } #opts button { padding: 6px 0; min-height: 40px; border-bottom: 2px solid rgb(255 246 224 / .35); } #opts button:hover { border-color: var(--gold); } #opts b { color: var(--gold); font-weight: 700; margin-left: 4px; }
+#best { margin-top: 10px; font-weight: 700; } #best:empty { display: none; } #keys { margin-top: 12px; font-size: 15px; line-height: 1.45; color: rgb(255 246 224 / .82); }
+#load { display: none; margin-top: 20px; } #load i { display: block; height: 6px; border-radius: 3px; background: var(--gold); transform-origin: left; transform: scaleX(.04); transition: transform .25s; max-width: 420px; } #load span { display: block; margin-top: 8px; font-weight: 700; }
+.loading #load { display: block; } .loading #go, .loading #opts, .loading #keys, .loading #best { display: none; } .loading #menu { background: radial-gradient(120% 90% at 80% 10%, #8f3a1d, #3a241a 55%, var(--ink)); }
+
+#map { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(35 27 22 / .72); } #map > div { position: relative; width: min(92vw, 92vh); } #bigmap { width: 100%; height: auto; border-radius: 10px; border: 6px solid var(--cream); } #map button { position: absolute; right: 18px; top: 18px; background: var(--chilli); padding: 8px 18px; min-height: 44px; border-radius: 8px; font-weight: 800; }
+
+@media (max-width: 720px), (max-height: 560px) { #tools button { padding: 6px 11px; font-size: 15px; } #clock { font-size: 34px; } #lead { font-size: 17px; } #toast strong { font-size: 30px; } #toast .ur { font-size: 26px; } .touch #toast p { font-size: 15px; } #menu { background: linear-gradient(0deg, rgb(35 27 22 / .92), rgb(35 27 22 / .55) 60%, transparent); } }
+@media (max-height: 560px) { h1 { font-size: 52px; } .title-ur { font-size: 26px; } .strip { margin: 8px 0; } #go { margin: 12px 0 8px; } }
+@media (max-width: 560px) { #run { top: 72px; } .touch #where { top: 144px; } .touch #speed { top: 70px; } .touch #toast { top: 31%; } #tools { left: var(--pad); } #tools button { flex: 1; padding: 6px 4px; } #touch > div { gap: 10px; } #touch button { width: 70px; height: 70px; } #touch .gas { width: 84px; height: 84px; } #touch .horn { position: absolute; right: 100px; bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
