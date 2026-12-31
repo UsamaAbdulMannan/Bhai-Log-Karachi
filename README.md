@@ -2,7 +2,9 @@
 
 A 3D driving game through Karachi that runs in the browser. Take a rickshaw, a little hatchback, a 4x4 or a W-11 minibus from Sea View up through Clifton and Saddar to Mazar-e-Quaid, and back to the beach in time for chai.
 
-![Chalo Karachi](public/cover.jpg)
+**[Play it in your browser](https://usamaabdulmannan.github.io/Jeep-Game/)**
+
+[![Chalo Karachi](public/cover.jpg)](https://usamaabdulmannan.github.io/Jeep-Game/)
 
 ## Play
 
