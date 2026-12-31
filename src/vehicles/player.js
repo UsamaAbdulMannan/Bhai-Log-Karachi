@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, smooth } from '../util.js';
-import { vehicleMaterial } from './skins.js'; import { bikeSkin } from './bikeskin.js'; import { AUTOS, auto, autoGlass, autoMaterial } from './autos.js'; import { HELMET_RED, makeHelmet } from './gear.js'; import { RIDES } from './physics.js';
+import { vehicleMaterial } from './skins.js'; import { bikeSkin } from './bikeskin.js'; import { AUTOS, auto, autoGlass, autoMaterial } from './autos.js'; import { HELMET_RED, makeHelmet } from './gear.js'; import { autoSkin } from './autoskin.js'; import { effects, neonGlow } from './tune.js'; import { RIDES } from './physics.js';
 import { figure, figureMaterial, SKINS } from '../people/figures.js'; import { Body, ROW, rideSpec } from '../people/body.js';
 
 const col = (h) => ({ value: new THREE.Color(h) }), X = new THREE.Vector3(1, 0, 0);
@@ -11,6 +11,11 @@ export class Player {
   set(key) {
     this.root.clear(); this.key = key; const k = (this.kept[key] ??= RIDES[key].bike ? this.bike(key) : this.car(key)); this.root.add(k.root); this.k = k; this.info = k.info; if (k.hat) k.hat.material.userData.paint.set(this.hatColour ?? HELMET_RED); return k;
   }
+  /** Fits a set of tuning parts so you can see them. Rim shapes must already be loaded. */
+  tune(set) {
+    const k = this.k, e = effects(set), V4 = (h) => { const c = new THREE.Color(h ?? '#000'); return [c.r, c.g, c.b, h ? 1 : 0]; }; k.rim.fin.value.set(...V4(e.fin)); k.rim.cal.value.set(...V4(e.cal)); k.low = e.low ?? 0; k.neon.visible = !!e.neon; if (e.neon) k.neon.material.color.set(e.neon);
+    if (k.wheels) for (const w of k.wheels) { const G = e.rim ? auto('rim-' + e.rim).body : w.own; w.o.geometry = G; e.rim ? w.o.scale.set(w.ww / 0.21, w.r / 0.33, w.r / 0.33) : w.o.scale.set(1, 1, 1); }
+  }
   paint(colour) { this.k.paint.set(colour); }
   hat(colour) { this.hatColour = colour; if (this.k.hat) this.k.hat.material.userData.paint.set(colour); }
   /** A loose helmet for trying on. */
@@ -20,19 +25,20 @@ export class Player {
   mesh(g, m) { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; }
   car(key) {
     const V = auto(key), S = AUTOS[key], m = autoMaterial(key, { hi: true, lamps: this.lamps, dust: 0.45 }), root = new THREE.Group(), hull = new THREE.Group(), pane = new THREE.Mesh(V.glass, autoGlass()); root.add(hull); pane.renderOrder = 1; hull.add(this.mesh(V.body, m), pane);
-    const wheels = V.info.wheels.map(([x, y, z, r]) => { const s = new THREE.Group(), o = this.mesh(V.wheel, m), f = new THREE.Group(); if (x < 0) f.rotation.y = Math.PI; f.add(o); s.add(f); s.position.set(x, y, z); root.add(s); return { s, o, side: Math.sign(x), x, y, z, r, front: z > 0 }; });
-    return { root, hull, wheels, paint: m.userData.paint, pane, eye: [-S.W * 0.2, S.H - (S.H > 1.7 ? 0.32 : 0.265), (S.seatZ ?? 0.12) + 0.02], info: { len: V.info.len, wid: V.info.wid, wheels: V.info.wheels.map(([x, , z, r]) => ({ x, z, r, w: 0.2, front: z > 0 })) } };
+    const rim = { fin: { value: new THREE.Vector4() }, cal: { value: new THREE.Vector4() } }, mw = vehicleMaterial(autoSkin(key, S, true), { hi: true, lamps: this.lamps, dust: 0.45, rim }), neon = neonGlow(S.W * 1.7, V.info.len * 1.18); root.add(neon);
+    const wheels = V.info.wheels.map(([x, y, z, r]) => { const s = new THREE.Group(), o = this.mesh(V.wheel, mw), f = new THREE.Group(); if (x < 0) f.rotation.y = Math.PI; f.add(o); s.add(f); s.position.set(x, y, z); root.add(s); return { s, o, own: V.wheel, ww: S.ww, side: Math.sign(x), x, y, z, r, front: z > 0 }; });
+    return { root, hull, wheels, rim, neon, low: 0, paint: m.userData.paint, pane, eye: [-S.W * 0.2, S.H - (S.H > 1.7 ? 0.32 : 0.265), (S.seatZ ?? 0.12) + 0.02], info: { len: V.info.len, wid: V.info.wid, wheels: V.info.wheels.map(([x, , z, r]) => ({ x, z, r, w: 0.2, front: z > 0 })) } };
   }
   bike(key) {
     const V = auto(key), fit = { grip: [0.322, 1.07, 0.212], seat: [0.915, -0.215], peg: [0.165, 0.4, -0.1], wide: [0.078, 0.098], ...V.info }, m = vehicleMaterial(bikeSkin(key, true), { hi: true, color: RIDES[key].color, lamps: this.lamps, dust: 0.55 }), root = new THREE.Group(), hull = new THREE.Group(), head = V.info.head, front = new THREE.Group(), inner = new THREE.Group(); root.add(hull); const stand = this.mesh(V.stand, m); hull.add(this.mesh(V.body, m), stand); front.position.set(...head); inner.position.set(...head.map((v) => -v)); front.add(inner); hull.add(front); inner.add(this.mesh(V.front, m));
-    const wf = this.mesh(V.wheelF, m), wr = this.mesh(V.wheelR, m); wf.position.set(0, V.info.front[1], V.info.front[0]); wr.position.set(0, V.info.rear[1], V.info.rear[0]); inner.add(wf); hull.add(wr);
+    const rim = { fin: { value: new THREE.Vector4() }, cal: { value: new THREE.Vector4() } }, mw = vehicleMaterial(bikeSkin(key, true), { hi: true, color: RIDES[key].color, lamps: this.lamps, dust: 0.55, rim }), neon = neonGlow(1.5, 2.6); root.add(neon); const wf = this.mesh(V.wheelF, mw), wr = this.mesh(V.wheelR, mw); wf.position.set(0, V.info.front[1], V.info.front[0]); wr.position.set(0, V.info.rear[1], V.info.rear[0]); inner.add(wf); hull.add(wr);
     const fig = figure('rider'), data = new Float32Array(ROW), bones = new THREE.DataTexture(data, 57, 1, THREE.RGBAFormat, THREE.FloatType), tint = { iA: col('#33241b'), iB: col('#15161a'), iS: col('#d3a483') }, [sm, dm] = figureMaterial(fig, { bones, tint }), rider = this.mesh(fig.lods[0], sm); rider.customDepthMaterial = dm; rider.frustumCulled = false; hull.add(rider);
     const hat = makeHelmet(this.lamps, this.hatColour), H = { body: hat.geometry, info: { y0: hat.userData.y0 } }, eye = fig.info.eye; hat.matrixAutoUpdate = false; hat.userData.seat = new THREE.Matrix4().makeTranslation(0, eye[1] + 0.012 - H.info.y0, eye[2] - 0.085); H.body.computeBoundingBox(); hat.userData.rest = new THREE.Matrix4().makeRotationY(0.5).setPosition(0, fit.seat[0] - 0.1 - H.body.boundingBox.min.y, fit.seat[1] + 0.02); hull.add(hat); if (this.dress) { tint.iA.value.set(this.dress[0]); tint.iB.value.set(this.dress[1]); }
-    return { root, hull, front, wf, wr, stand, rider, hat, fit, tint, paint: m.userData.paint, bones, data, body: new Body(fig.info.joints), axis: new THREE.Vector3(0, 0.918, -0.396).normalize(), head: new THREE.Vector3(...head), foot: 1, look: 0, tuck: 0, info: { len: V.info.len, wid: V.info.wid, bike: true, wheels: [{ x: 0, z: V.info.front[0], r: V.info.front[1], w: fit.wide[0], front: true }, { x: 0, z: V.info.rear[0], r: V.info.rear[1], w: fit.wide[1], front: false }] } };
+    return { root, hull, front, wf, wr, stand, rim, neon, low: 0, rider, hat, fit, tint, paint: m.userData.paint, bones, data, body: new Body(fig.info.joints), axis: new THREE.Vector3(0, 0.918, -0.396).normalize(), head: new THREE.Vector3(...head), foot: 1, look: 0, tuck: 0, info: { len: V.info.len, wid: V.info.wid, bike: true, wheels: [{ x: 0, z: V.info.front[0], r: V.info.front[1], w: fit.wide[0], front: true }, { x: 0, z: V.info.rear[0], r: V.info.rear[1], w: fit.wide[1], front: false }] } };
   }
   update(dt, car, t) {
     const k = this.k; k.root.position.set(car.x, car.y, car.z); k.root.rotation.set(0, car.yaw, 0);
-    if (k.wheels) { k.hull.rotation.set(car.pitch, 0, car.roll, 'YXZ'); k.hull.position.y = 0; k.wheels.forEach((w, i) => { const q = car.wheels[i], hy = -Math.sin(car.pitch) * w.z + Math.sin(car.roll) * w.x; w.s.position.y = w.y + hy + q.c; w.s.rotation.y = w.front ? car.steer : 0; w.o.rotation.x = q.spin * w.side; }); return; }
+    if (k.wheels) { k.hull.rotation.set(car.pitch, 0, car.roll, 'YXZ'); k.hull.position.y = -k.low; k.wheels.forEach((w, i) => { const q = car.wheels[i], hy = -Math.sin(car.pitch) * w.z + Math.sin(car.roll) * w.x; w.s.position.y = w.y + hy + q.c; w.s.rotation.y = w.front ? car.steer : 0; w.o.rotation.x = q.spin * w.side; }); return; }
     const F = k.fit.grip, [pgx, pgy, pgz] = k.fit.peg, v = Math.abs(car.speed), wob = Math.sin(t * 17) * car.wob * 0.16, lean = car.lean + wob, vib = car.held ? 0 : Math.sin(t * 61) * 0.0012; k.hull.rotation.set(car.pitch * 0.9, 0, lean, 'YXZ'); k.hull.position.y = vib;
     const st = car.steer * lerp(1, 0.7, smooth(4, 20, v)) + wob * 1.2; k.front.quaternion.setFromAxisAngle(k.axis, st); k.wf.rotation.x = car.wheels[0].spin; k.wr.rotation.x = car.wheels[1].spin;
     // rider: hands follow the bars, a foot goes down at rest, body tucks at speed and braces under braking

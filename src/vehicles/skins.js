@@ -113,7 +113,7 @@ const cache = {};
 export function skin(name, hi = false) { const k = name + (hi ? '+' : ''); if (cache[k]) return cache[k]; const [dims, paint] = SKINS[name], s = hi ? (LOW ? 1024 : 2048) : LOW ? 512 : 1024; return (cache[k] = paint(new Skin(dims, s)).build()); }
 
 /** One material for everything a vehicle is made of: paint, glass, chrome, rubber, lamps. */
-export function vehicleMaterial({ map, props }, { hi = false, color = '#ffffff', lamps, dust = 1, brakes = false } = {}) {
+export function vehicleMaterial({ map, props }, { hi = false, color = '#ffffff', lamps, dust = 1, brakes = false, rim } = {}) {
   const m = hi ? new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.06 }) : new THREE.MeshStandardMaterial(); m.map = map; m.envMapIntensity = 1.15; const paint = { value: new THREE.Color(color) }; m.userData.paint = paint.value;
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uProps: { value: props }, uPaint: paint, uHead: lamps.head, uTail: lamps.tail, uDust: { value: dust } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float ao; varying float vAo; varying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAo = ao; vObj = position;');
@@ -131,5 +131,6 @@ export function vehicleMaterial({ map, props }, { hi = false, color = '#ffffff',
     s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vAo; reflectedLight.indirectSpecular *= smoothstep(.05, .7, vAo);');
     s.fragmentShader = s.fragmentShader.replace('vBrakeV', brakes ? 'vBrake * 3.' : '0.'); if (brakes) { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float iBrake; varying float vBrake;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vBrake = iBrake;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying float vBrake;').replace('* uTail * vec3(3.2', '* max(uTail, vBrake * 3.) * vec3(3.2'); }
     if (hi) s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= smoothstep(.42, .2, pr.r) * (1. - step(.8, pr.g)) * (1. - dst) * smoothstep(.1, .6, vAo);'); };
-  m.customProgramCacheKey = () => (hi ? 'veh-hi' : brakes ? 'veh-b' : 'veh'); return m;
+  if (rim) { const old = m.onBeforeCompile; m.onBeforeCompile = (s) => { old(s); s.uniforms.uRim = rim.fin; s.uniforms.uCal = rim.cal; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform vec4 uRim, uCal;').replace('vec4 pr = texture2D(uProps, vMapUv);', `vec4 pr = texture2D(uProps, vMapUv); if (vMapUv.y > .954) { float ix = floor(vMapUv.x * 24.); if (uRim.a > .5 && (ix == 2. || ix == 3. || ix == 6.)) { diffuseColor.rgb = uRim.rgb; pr.r = .2; pr.g = .55; } if (uCal.a > .5 && (ix == 5. || ix == 13.)) { diffuseColor.rgb = uCal.rgb; pr.r = .3; pr.g = .1; } }`); }; }
+  m.customProgramCacheKey = () => (rim ? 'veh-rim' : hi ? 'veh-hi' : brakes ? 'veh-b' : 'veh'); return m;
 }

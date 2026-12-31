@@ -23,7 +23,7 @@ export const RIDE_ORDER = Object.keys(RIDES);
 
 export class Car {
   constructor(net, terrain, colliders) { this.net = net; this.terrain = terrain; this.col = colliders; this.set('cb150', { wheels: [], len: 2, wid: 0.8 }); this.place(0, 0, 0); }
-  set(key, model) { this.key = key; this.p = RIDES[key]; { const { top: t, acc } = this.p; this.rev = t / (1 - (t * 0.045 + t * t * 0.0012 + 0.25) / acc) ** (1 / 2.2); } /* where the pull runs out, so that drag settles it at exactly `top` */ this.wheels = model.wheels.map((w) => ({ ...w, c: 0, load: 0, spin: 0 })); this.len = model.len; this.wid = model.wid; }
+  set(key, model, p = RIDES[key]) { this.key = key; this.p = p; { const { top: t, acc } = this.p; this.rev = t / (1 - (t * 0.045 + t * t * 0.0012 + 0.25) / acc) ** (1 / 2.2); } /* where the pull runs out, so that drag settles it at exactly `top` */ this.wheels = model.wheels.map((w) => ({ ...w, c: 0, load: 0, spin: 0 })); this.len = model.len; this.wid = model.wid; }
   place(x, z, yaw) {
     Object.assign(this, { x, z, yaw, vx: 0, vz: 0, vy: 0, w: 0, pitch: 0, pv: 0, roll: 0, rv: 0, steer: 0, slip: 0, skid: 0, speed: 0, air: 0, thr: 0, wet: 0, sandy: 0, gear: 1, rpm: 0, impact: 0, ax: 0, al: 0, lean: 0, wob: 0, jolt: 0, held: 0, pool: 0, pit: 0, thump: 0, dusty: 0 });
     this.y = this.net.ground(x, z, 0.5) + 0.02;
