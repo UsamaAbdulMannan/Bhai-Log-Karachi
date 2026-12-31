@@ -29,12 +29,12 @@
     </nav>
     <div id="where"><button data-act="map" aria-label="Open the map"><canvas id="mini" width="400" height="400"></canvas></button><span id="street"></span></div>
     <div id="speed"><b>0</b><span>km/h</span><div id="rev"><i></i></div></div>
-    <div id="vit"><div class="bar hp"><i></i><span>Health</span></div><div class="bar en"><i></i><span>Energy</span></div><div id="cash">Rs <b>0</b></div></div>
+    <div id="vit"><div class="bar hp"><i></i><span>Health</span></div><div class="bar en"><i></i><span>Energy</span></div><div id="cash">Rs <b>0</b></div><button id="sprint" data-act="run"><kbd>Shift</kbd><span>Run</span></button></div>
     <button id="act" data-act="context" hidden></button>
     <div id="touch">
       <div id="steer" role="slider" aria-label="Steering" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i></i><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></div>
       <div id="pedals"><button data-act="horn" class="horn">Horn</button><button data-hold="brake" class="rev" aria-label="Reverse">Rev</button><button data-hold="hand" class="brake">Brake</button><button data-hold="gas" class="gas" aria-label="Accelerate">Race</button></div>
-      <div id="fists"><button data-act="punch" class="punch">Punch</button><button data-act="kick" class="kick">Kick</button><button data-hold="run" class="run">Run</button></div>
+      <div id="fists"><button data-act="punch" class="punch">Punch</button><button data-act="kick" class="kick">Kick</button><button data-act="run" class="run">Run</button></div>
     </div>
   </div>
 
@@ -56,7 +56,7 @@
       <div id="go"><button data-act="resume" class="main" hidden>Continue</button><button data-act="rally" class="main">Start rally</button><button data-act="free">Free ride</button></div>
       <div id="opts"><button data-act="time">Time <b></b></button><button data-act="weather">Weather <b></b></button><button data-act="music">Music <b></b></button><button data-act="sound">Sound <b></b></button></div>
       <p id="best"></p>
-      <p id="keys">W or ↑ to go, A and D or ← → to steer. <b>Space stops you dead.</b> ↓ or X reverses. <b>F gets you off</b>: then walk with the same keys, hold Shift to run, Z to punch, Y to kick, E to go into shops. <b>S changes the song</b>, H is the horn. M map, V camera, R recover, C bike or car, T time, B weather, N sound, Esc pause.</p>
+      <p id="keys">W or ↑ to go, A and D or ← → to steer. <b>Space stops you dead.</b> ↓ or X reverses. <b>F gets you off</b>: then walk with the same keys, tap or hold Shift to run, Z to punch, Y to kick, E to go into shops. <b>S changes the song</b>, H is the horn. M map, V camera, R recover, C bike or car, T time, B weather, N sound or music only, Esc pause.</p>
       <p id="credit">Roads and coast from real map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, at a quarter of true scale. A fan-made game: brands, parties and people shown are not connected with it.</p>
     </div>
   </main>

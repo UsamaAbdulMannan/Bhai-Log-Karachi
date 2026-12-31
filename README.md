@@ -21,11 +21,13 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | Weather | B | |
 | Horn | H | X |
 | **Get off or on** | **F** | |
-| On foot | WASD or arrows, Shift runs | Left stick, A runs |
+| Walk | WASD or arrows | Left stick |
+| **Run** | Tap **Shift** to switch on or off, or hold it | Hold A |
 | Punch, kick | Z, Y | |
 | Go into a shop, order | E, then 1 to 6 | |
 | Map, camera, recover | M, V, R | Back, Y, B |
-| Bike or car, time of day, sound | C, T, N | |
+| Bike or car, time of day | C, T | |
+| Sound: all, music only, off | N | |
 | Pause | Esc | Start |
 
 Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick and Run on foot, in portrait or landscape. Drag anywhere else to look around.
