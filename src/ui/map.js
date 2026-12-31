@@ -28,11 +28,13 @@ export class CityMap {
     for (const q of marks) { let [x, y] = M(q.x, q.z); const dx = x - n / 2, dy = y - n / 2, d = Math.hypot(dx, dy), R = n / 2 - 18; if (d > R) { x = n / 2 + (dx / d) * R; y = n / 2 + (dy / d) * R; } g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = q.c; g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); }
     this._me(g, n / 2, n * 0.6, Math.PI, 17);
   }
+  /** Which spot in the city was tapped on the big map. */
+  where(e) { const b = this.big.getBoundingClientRect(), W = 3900; return [((e.clientX - b.left) / b.width) * W - 1690, ((e.clientY - b.top) / b.height) * W - 2110]; }
   drawBig(car, route, pins, cups) {
     const g = this.bg, n = this.big.width, W = 3900, ox = -1690, oz = -2110, k = n / W, M = (v) => (v - ox) * k, Mz = (v) => (v - oz) * k; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.base, T(ox), T(oz), W * K, W * K, 0, 0, n, n);
     if (route) { g.beginPath(); for (const p of route) g.lineTo(M(p[0]), Mz(p[1])); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 11; g.stroke(); g.strokeStyle = '#c8241c'; g.lineWidth = 6; g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (const [en, lat, lon] of MAP_LABELS) { const x = geoX(lon), z = geoZ(lat); g.font = `800 25px ${UR}`; g.lineWidth = 6; g.strokeStyle = 'rgba(255,250,238,.92)'; g.strokeText(en, M(x), Mz(z)); g.fillStyle = '#3b2c20'; g.fillText(en, M(x), Mz(z)); }
     for (const l of Object.values(LANDMARKS)) { if (['bagh', 'icon', 'dolmen'].includes(Object.keys(LANDMARKS).find((q) => LANDMARKS[q] === l))) continue; const x = M(l.pos[0]), y = Mz(l.pos[1]); g.fillStyle = '#0f6f68'; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.font = `700 17px ${UR}`; g.lineWidth = 5; g.strokeStyle = 'rgba(255,250,238,.92)'; const hb = l.name.startsWith('Habib'), right = l.pos[0] > 60 || hb; g.textAlign = right ? 'left' : 'right'; const tx = x + (right ? 24 : -24); const ty = hb ? y - 16 : y; g.strokeText(l.name, tx, ty); g.fillStyle = '#0f514c'; g.fillText(l.name, tx, ty); }
-    for (const c of cups) { g.beginPath(); g.arc(M(c.x), Mz(c.z), 6, 0, 7); g.fillStyle = '#8a3d14'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffe9a8'; g.stroke(); } for (const p of pins) this._pin(g, M(p.x), Mz(p.z), 14, p.n, p.on, p.done); this._me(g, M(car.x), Mz(car.z), car.yaw, 19);
+    for (const c of cups) { g.beginPath(); g.arc(M(c.x), Mz(c.z), 6, 0, 7); g.fillStyle = '#8a3d14'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffe9a8'; g.stroke(); } for (const p of pins) this._pin(g, M(p.x), Mz(p.z), car.yaw === null ? 24 : 14, p.n, p.on, p.done); if (car.yaw !== null) this._me(g, M(car.x), Mz(car.z), car.yaw, 19);
   }
 }

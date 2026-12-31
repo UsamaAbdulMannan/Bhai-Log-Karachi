@@ -51,6 +51,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Shahrah-e-Faisal**: CDC House, Folio3, ibex, FTC, Caesar's Tower, Port Way, Fortune Tower and more, near their true places. The road runs on to the National Highway and the FAST campus, over a much shorter distance than the real one.
 - **Traffic lights and traffic police** stand on the main roads only. Vehicles stop on red, and jumping a signal in front of an officer costs a Rs 200 challan.
 - **The uneven city**: Lyari, Korangi, SITE and similar areas have kachra kundis, litter, tarpaulin huts and dusty air. DHA, Clifton, Cantt and Shahrah-e-Faisal have flower beds, benches and smooth roads.
+- **Watch demo** plays a short tour by itself on the bike or car you picked: day, rain, sunset and night, famous places, and a stop to eat. Any key or tap ends it and hands you the controls. **Start at** lets you pick where to begin, from a list or anywhere on the map.
 - **Opening scene**: a moving comic cover with a man spitting gutka, a camel at Sea View, dacoits, Chhipa sahab and the Karachi police, drawn for the game by `tools/paint-opening.html` and `tools/draw-people.mjs`. It moves in layers while the city loads.
 - **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
