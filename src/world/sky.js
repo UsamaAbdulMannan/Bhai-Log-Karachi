@@ -106,7 +106,7 @@ export class Sky {
   }
   _apply(p) {
     const u = this.u, night = p.night > 0.9; u.uDir.value.copy(p.dir); u.uSun.value.copy(p.sun).multiplyScalar(p.glow); u.uTop.value.copy(p.top); u.uMid.value.copy(p.mid); u.uLow.value.copy(p.low); u.uCloud.value = p.cloud; u.uNight.value = p.night;
-    this.wu.uSea.value.copy(p.sea); this.wu.uFog.value.copy(p.fog); this.wu.uDens.value = p.dens; this.sun.color.copy(p.sun); this.sun.intensity = p.power; this.hemi.intensity = this.hemi0 = p.hemi; night ? this.hemi.color.set('#7284b4') : this.hemi.color.copy(p.mid).lerp(C('#fff2e2').multiplyScalar(Math.max(p.mid.r, p.mid.g, p.mid.b)), 0.42); this.hemi.groundColor.set(night ? '#4a3b30' : '#a08868'); this.scene.fog.color.copy(p.fog); this.scene.fog.density = p.dens; this.renderer.toneMappingExposure = p.exp; this.scene.environmentIntensity = p.env; this.now = p;
+    this.wu.uSea.value.copy(p.sea); this.wu.uFog.value.copy(p.fog); this.wu.uDens.value = p.dens; this.sun.color.copy(p.sun); this.sun.intensity = p.power; this.hemi.intensity = this.hemi0 = p.hemi; night ? this.hemi.color.set('#7284b4') : this.hemi.color.copy(p.mid).lerp(C('#fff2e2').multiplyScalar(Math.max(p.mid.r, p.mid.g, p.mid.b)), 0.42); this.hemi.groundColor.set(night ? '#4a3b30' : '#a08868'); this.scene.fog.color.copy(p.fog); this.scene.fog.density = this.dens = p.dens; this.renderer.toneMappingExposure = p.exp; this.scene.environmentIntensity = p.env; this.now = p;
   }
   _env(p) {
     const s = new THREE.Scene(), d = new THREE.Mesh(this.dome.geometry, this.dome.material), tm = this.renderer.toneMapping; s.add(d); this.renderer.toneMapping = THREE.NoToneMapping;

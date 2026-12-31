@@ -72,6 +72,7 @@ export class Traffic {
       const g = Math.min(see(px, car.y, pz, 1.2, car.wid), see(px + s * car.len * 0.35, car.y, pz + co * car.len * 0.35, 0.8, car.wid), see(px - s * car.len * 0.35, car.y, pz - co * car.len * 0.35, 0.8, car.wid)); if (g < gap) { gap = g; byPlayer = true; }
       for (const q of walkers) { const e = see(q.x, 0, q.z, 0.4, 0.9); if (e < gap) gap = e; }
       if (c.y < 2) for (const t of train) if (t.on && Math.abs(t.x - c.x) < 40 && Math.abs(t.z - c.z) < 40) for (const k of [-6, 0, 6]) gap = Math.min(gap, see(t.x + Math.sin(t.yaw) * k, 0, t.z + Math.cos(t.yaw) * k, 4, 5));
+      if (!c.turn && this.signals) { const h = this.signals.hold(c.road, c.dir, c.s) - c.len / 2; if (h < gap) { gap = Math.max(0, h) + 1.4; byPlayer = false; c.stuck = 0; } }
       let want = (c.turn ? 7.5 : c.road.speed) * c.base * this.calm * (1 - 0.62 * Math.min(1, (c.pool ?? 0) / 0.2)); if (gap < 1e8) want = Math.min(want, Math.max(0, (gap - 1.6) * 0.95)); c.v = want < c.v ? Math.max(want, c.v - dt * 11) : Math.min(want, c.v + dt * 3.2); c.slow = want < c.v - 0.12 || c.v < 0.35 ? 0.3 : Math.max(0, (c.slow ?? 0) - dt); if (c.v < 0.4) c.stuck += dt; else c.stuck = Math.max(0, c.stuck - dt * 2); if (c.stuck > 7) c.stuck = 0;
       c.honk -= dt; if (byPlayer && c.v < 1.5 && c.stuck > 1.2 && c.honk < 0 && gap < 6) { c.honk = this.rng.range(2.5, 7); onHonk?.(c); }
       // knocked aside, then drift back to the lane

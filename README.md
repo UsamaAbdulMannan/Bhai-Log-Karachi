@@ -48,7 +48,9 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **People** walk, chat, smoke, spit gutka and shout at you if you hit them. Punch someone and he may well hit back. Knock a bike hard and its riders come off.
 - **Muhammad Ali Society**: Yunus Tabba Circle, Systems Limited in Sumya Business Avenue, Marina Executive Tower with Paysys Labs on the sixth floor (take the lift), and some twenty of the real shops around them.
 - **Shahrah-e-Faisal**: CDC House, Folio3, ibex, FTC, Caesar's Tower, Port Way, Fortune Tower and more, near their true places. The road runs on to the National Highway and the FAST campus, over a much shorter distance than the real one.
-- **Opening scene**: a moving comic cover with Mazar-e-Quaid, dacoits, Chhipa sahab and the Karachi police, drawn for the game by `tools/paint-opening.html`. It moves in layers while the city loads.
+- **Traffic lights and traffic police** stand on the main roads only. Vehicles stop on red, and jumping a signal in front of an officer costs a Rs 200 challan.
+- **The uneven city**: Lyari, Korangi, SITE and similar areas have kachra kundis, litter, tarpaulin huts and dusty air. DHA, Clifton, Cantt and Shahrah-e-Faisal have flower beds, benches and smooth roads.
+- **Opening scene**: a moving comic cover with a man spitting gutka, a camel at Sea View, dacoits, Chhipa sahab and the Karachi police, drawn for the game by `tools/paint-opening.html` and `tools/draw-people.mjs`. It moves in layers while the city loads.
 - **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
 - **Money and shops**: you start with Rs 10,000, and rally stops, chai cups and bundles lost on the road add to it. Every shop is open, with real shelves full of its own goods. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay.

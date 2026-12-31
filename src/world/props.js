@@ -43,7 +43,7 @@ function lampGeo(double) {
   const head = new Geo(); for (const s of double ? [-1, 1] : [1]) { g.add(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6, 1, true), mat4(s * 1.15, 9.15, 0, 0, 0, -s * 1.35), c); g.box(s * 2.4, 9.32, 0, 1, 0.16, 0.34, 0, c); head.box(s * 2.4, 9.24, 0, 0.86, 0.09, 0.28, 0, rgb('#ffffff'), 0, { faces: 'fblrd' }); }
   return [g.build(), head.build()];
 }
-function camelGeo() {
+export function camelGeo() {
   const g = new Geo(), c = rgb('#c79a62'), d = rgb('#a87d4b'), S = (x, y, z, a, b, e, col = c, rx = 0) => g.add(new THREE.SphereGeometry(1, 10, 7), mat4(x, y, z, 0, rx, 0, a, b, e), col);
   S(0, 1.75, 0, 0.5, 0.58, 1.15); S(0, 2.25, -0.05, 0.3, 0.5, 0.5); S(0, 1.8, 0.95, 0.34, 0.42, 0.5);
   g.add(new THREE.CylinderGeometry(0.15, 0.24, 1.1, 8), mat4(0, 1.95, 1.55, 0, 1.05), c); g.add(new THREE.CylinderGeometry(0.13, 0.16, 1.1, 8), mat4(0, 2.65, 2.02, 0, 0.12), c);
