@@ -9,8 +9,8 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 ## Play
 
 - **Rally**: twelve timed checkpoints. Follow the red line on the map. Your best time is saved for each ride.
-- **Pick a maker, then a model**: Honda (CB 150F, CG 125, CD 70, Civic RS, City, HR-V), Suzuki (GD 110S, Alto, Cultus, Swift, Every), Toyota (Corolla, Yaris, Fortuner, Hilux Revo), BYD (Atto 3, Seal, Shark 6) and Haval (Jolion, H6). Every one is sold in Pakistan, and each reaches the top speed it is listed with. Press C to change while playing.
-- **Cars traced from the makers' own photos**: each car is a set of lines measured off official pictures (`src/data/autos/`), sculpted and painted by code. No photo or logo file is used. The same cars fill the traffic.
+- **Pick a maker, then a model**: Honda (CB 150F, CG 150, CB 125F, CG 125, Pridor, CD 70, Civic RS, City, HR-V), Suzuki (GD 110S, GS 150, GR 150, Alto, Cultus, Swift, Every), Toyota (Corolla, Yaris, Fortuner, Hilux Revo), BYD (Atto 3, Seal, Shark 6) and Haval (Jolion, H6). Every one is sold in Pakistan, and each reaches the top speed it is listed with. Press C to change while playing.
+- **Traced from the makers' own photos**: each car and bike is a set of lines measured off official pictures (`src/data/autos/`, `src/data/bikes/`), sculpted and painted by code. No photo or logo file is used. The same cars fill the traffic.
 - **Free ride**: no clock. Find the landmarks, ride on the beach, and collect 24 hidden cups of chai.
 
 | | Keyboard | Gamepad |
@@ -69,7 +69,7 @@ npm run build    # writes the site to docs/
 | `src/ui/` | Maps, input, sound and radio |
 | `tools/build-map.mjs` | Turns OpenStreetMap data into `src/data/karachi.json` |
 | `src/data/autos/`, `src/vehicles/autobody.js`, `src/vehicles/autoskin.js` | The traced cars: outlines, body shape and paint |
-| `tools/build-autos.mjs`, `tools/build-vehicles.mjs`, `tools/build-gear.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |
+| `tools/build-autos.mjs`, `tools/build-bikes.mjs`, `tools/build-vehicles.mjs`, `tools/build-gear.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |
 | `tools/paint-ads.html`, `tools/paint-faces.html`, `tools/compose.html` | Paint the billboards, posters and faces; compose the songs (dev server only) |
 | `test/autopilot.js` | Drives the whole rally without rendering, for testing changes |
 

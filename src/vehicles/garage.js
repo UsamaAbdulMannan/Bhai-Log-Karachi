@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import INDEX from '../data/vehicles.json';
 import { asset, LOW } from '../world/textures.js';
-import { isAuto, loadAuto } from './autos.js';
+import { loadAuto } from './autos.js';
 
 const bins = {}, cache = {}, load = async (f) => (bins[f] ??= await (await fetch(asset(f))).arrayBuffer());
-/** Everything that drives itself. Your own rides come in separate files, fetched when chosen. */
-export const loadGarage = () => Promise.all([load('vehicles.bin'), loadAuto('helmet'), ...STREET.map((k) => loadAuto(k + '-lo'))]);
+/** Everything that drives itself. Your own ride comes in its own file, fetched when chosen. */
+export const loadGarage = () => Promise.all([load('vehicles.bin'), loadAuto('helmet'), ...[...STREET, ...STREET_BIKES].map((k) => loadAuto(k + '-lo'))]);
+export const STREET_BIKES = ['cd70', 'cg125', 'cb150', ...(LOW ? [] : ['gd110', 'cb125f'])];
 /** Real models that also turn up in traffic. Phones carry fewer kinds. */
 export const STREET = ['corolla', 'alto', 'city', 'cultus', 'civic', 'swift', 'every', 'yaris', 'revo', 'fortuner', ...(LOW ? [] : ['hrv', 'h6', 'jolion', 'atto3'])];
-export const loadRide = (name) => (isAuto(name) ? loadAuto(name) : load(INDEX[name].file));
+export const loadRide = (name) => loadAuto(name);
 /** Geometry groups of a sculpted model: { body, wheel?, front?, ... } plus its measurements. */
 export function vehicle(name) {
   if (cache[name]) return cache[name]; const e = INDEX[name], bin = bins[e.file], out = { info: e.info };

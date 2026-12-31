@@ -6,7 +6,7 @@ import { autoSkin, glassMaterial } from './autoskin.js';
 import { vehicleMaterial } from './skins.js';
 
 const BUILT = import.meta.glob('../data/autos/built/*.json', { eager: true, import: 'default' }), INDEX = Object.assign({}, ...Object.values(BUILT)), bins = {}, cache = {};
-export const isAuto = (name) => name in AUTOS;
+export const isAuto = (name) => name in INDEX;
 export const loadAuto = async (key) => { const f = INDEX[key].file; bins[f] ??= await (await fetch(asset(f))).arrayBuffer(); };
 /** Geometry groups { body, glass, wheel } and measurements. key is a name, or name-lo for the light version. */
 export function auto(key) {
