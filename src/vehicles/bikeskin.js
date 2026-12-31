@@ -1,7 +1,7 @@
 // Paint sheets for the traced bikes: tank and panel graphics drawn at the pixels they have in the makers' side photos.
 import * as THREE from 'three';
 import { makeCanvas } from '../util.js'; import { LOW, UR } from '../world/textures.js';
-import { BIKES } from '../data/bikes/index.js'; import { BOX, PLATE, toMetres } from '../data/bikes/kit.js'; import { round } from './autobody.js'; import { paintSwatches } from './autoskin.js';
+import { BIKES } from '../data/bikes/index.js'; import { BOX, PLATE, toMetres } from '../data/bikes/kit.js'; import { round } from './autobody.js'; import { LAMPUV } from '../data/bikes/lamps.js'; import { lampArt } from './lampart.js'; import { paintSwatches } from './autoskin.js';
 
 const cache = {}, NO = { cb150: ['KHI', '2026'], cb125f: ['KLG', '1259'], cg150: ['KMD', '1503'], cg125: ['KDG', '1250'], cd70: ['KBN', '7070'], pridor: ['KFP', '1004'], gd110: ['KGD', '1105'], gs150: ['KGS', '1507'], gr150: ['KGR', '1508'] };
 /** The maker's wing, as a few feathers. */
@@ -18,6 +18,7 @@ export function bikeSkin(name, hi) {
     for (const g of [C, R]) g.restore();
   }
   { const [u0, v0, u1, v1] = PLATE.map((v) => v * s), w = u1 - u0, H = v1 - v0; for (const [g, bg, ink] of [[C, '#ece9df', '#15181c'], [R, 'rgb(130,0,0)', 'rgb(130,0,0)']]) { g.fillStyle = bg; g.fillRect(u0, v0, w, H); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${H * 0.36}px ${UR}`; g.fillText(NO[name][0], u0 + w / 2, v0 + H * 0.26); g.font = `800 ${H * 0.52}px ${UR}`; g.fillText(NO[name][1], u0 + w / 2, v0 + H * 0.7); } C.strokeStyle = '#23262b'; C.lineWidth = H * 0.05; C.strokeRect(u0, v0, w, H); }
+  if (!hi) { const [u0, v0, u1, v1] = LAMPUV.map((v) => Math.round(v * s)), w = u1 - u0, H = v1 - v0; C.drawImage(lampArt(name)[0], u0, v0, w, H); R.fillStyle = 'rgb(50,120,0)'; R.fillRect(u0, v0, w, H); L.fillStyle = '#fff'; L.fillRect(u0, v0, w, H); }
   paintSwatches(C, R, L, s); if (S.wheel.gold) { C.fillStyle = S.wheel.gold; C.fillRect((19 / 24) * s, 0.955 * s, s / 24, s); } if (name === 'cg150') { C.fillStyle = '#a58a5c'; C.fillRect((19 / 24) * s, 0.955 * s, s / 24, s); C.fillStyle = '#d5d8da'; C.fillRect((14 / 24) * s, 0.955 * s, s / 24, s); }
   const a = R.getImageData(0, 0, s, s), l = L.getImageData(0, 0, s, s).data; for (let i = 0; i < l.length; i += 4) a.data[i + 3] = l[i]; const map = new THREE.CanvasTexture(C.canvas); map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = LOW ? 2 : 8; const props = new THREE.DataTexture(new Uint8Array(a.data.buffer), s, s); props.generateMipmaps = true; props.minFilter = THREE.LinearMipmapLinearFilter; props.magFilter = THREE.LinearFilter; props.needsUpdate = true; return (cache[key] = { map, props });
 }
