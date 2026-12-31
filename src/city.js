@@ -10,7 +10,7 @@ import { PLACES, AREAS } from './places.js';
   const t1 = split(155, 151, 1277, -836), t2 = split(155, t1, 1229, -756), f1 = split(109, 54, 1405, -670), circle = N.push([1338, -729, 11]) - 1;
   E.push([150, t1, 0, 'Ghazi Salahuddin Road', [[1207, -934], [1243, -884]]], [t1, circle, 1, 'Ghazi Salahuddin Road', [[1297, -800], [1318, -764]]], [circle, f1, 1, 'Fatima Jinnah Road', [[1360, -711], [1384, -690]]], [t2, circle, 0, 'Johar Road', [[1264, -749], [1301, -739]]]);
   const mid = N.push([1802, -792]) - 1, end = N.push([2104, -706, 11]) - 1; E.push([108, mid, 1, 'Shahrah-e-Faisal', [[1692, -797], [1748, -800]]], [mid, end, 1, 'National Highway', [[1862, -776], [1924, -755], [1986, -735], [2046, -718]]]);
-  AREAS.push(['Muhammad Ali Society', 24.8745, 67.0885, 'house', [66, 42], 7, 0.96], ['Shah Faisal Colony', 24.8755, 67.1045, 'low', [78, 46], 7, 0.94], ['Malir', 24.8795, 67.1135, 'low', [80, 48], 7, 0.86]); MAP.areas.push([1330, -748, 0.504], [1735, -720, 0.05], [1985, -790, -0.32]);
+  AREAS.push(['Muhammad Ali Society', 24.8745, 67.0885, 'house', [66, 42], 7, 0.96], ['Shah Faisal Colony', 24.8755, 67.1045, 'low', [78, 46], 7, 0.94], ['Malir', 24.8795, 67.1135, 'low', [80, 48], 7, 0.86], ['KDA Scheme 1', 24.8868, 67.0862, 'house', [92, 58], 8, 0.95]); MAP.areas.push([1330, -748, 0.504], [1735, -720, 0.05], [1985, -790, -0.32], [1268, -1075, 1.184]);
 }
 export const { HALF, LIMIT, K } = MAP;
 export const SEA = -1.6; // sea level; the city sits at y = 0

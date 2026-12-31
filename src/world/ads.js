@@ -30,7 +30,7 @@ export class Ads {
       colliders.circle(x, z, 0.3, 9);
     }
     const party = (x, z) => (Math.abs(Math.floor(x / 230) * 7 + Math.floor(z / 230) * 13) + 2) % 5;
-    for (const ch of city.chunks.values()) for (const o of ch.lots) {
+    for (const ch of city.chunks.values()) for (const o of ch.lots) { if (o.clean) continue; // no chalking on masjids and schools
       const s = Math.sin(o.yaw), c = Math.cos(o.yaw), hw = o.w / 2, hd = o.d / 2, at = (lx, lz) => [o.x + lx * c + lz * s, o.z - lx * s + lz * c], rd = makeRng(o.seed ^ 0x5bd1);
       if (o.ad) { const w = Math.min(o.w * 0.8, 11), y = o.H + 1.9 + w / 4; for (const [lz, a] of [[hd - 0.72, 0], [hd - 0.98, Math.PI]]) { const [x, z] = at(0, lz), [k, rect] = next(); cell(x, z)[k].add(x, y, z, w, w / 2, o.yaw + a, rect); this.count.boards++; } }
       // painted walls: only where someone on a road can read them
