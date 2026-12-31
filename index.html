@@ -14,6 +14,7 @@
   <meta name="theme-color" content="#231b16" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="preload" as="image" href="./title/mazar.webp" type="image/webp" fetchpriority="high" />
   <link rel="manifest" href="./app.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
 </head>
@@ -45,11 +46,13 @@
 
   <div id="map" hidden><div><canvas id="bigmap" width="1400" height="1400"></canvas><button data-act="map">Close map</button><small>Map data © OpenStreetMap contributors</small></div></div>
 
+  <!-- Opening scene: Mazar-e-Quaid at dusk, painted by tools/paint-title.html. Every movement here runs without the main thread, so it stays smooth while the city loads. -->
+  <div id="dusk" aria-hidden="true"><div><img class="sky" src="./title/sky.webp" alt="" /><div class="clouds"><img src="./title/clouds.webp" alt="" /></div><div class="flock"><svg viewBox="-12 -8 24 12" style="left:0px;top:0px;--d:0s;--s:1"><path d="M-11-2Q-5-8 0 0 5-8 11-2 5-5 0 2-5-5-11-2Z"/></svg><svg viewBox="-12 -8 24 12" style="left:34px;top:16px;--d:-0.31s;--s:0.9"><path d="M-11-2Q-5-8 0 0 5-8 11-2 5-5 0 2-5-5-11-2Z"/></svg><svg viewBox="-12 -8 24 12" style="left:58px;top:-4px;--d:-0.62s;--s:0.8"><path d="M-11-2Q-5-8 0 0 5-8 11-2 5-5 0 2-5-5-11-2Z"/></svg><svg viewBox="-12 -8 24 12" style="left:72px;top:30px;--d:-0.17s;--s:0.95"><path d="M-11-2Q-5-8 0 0 5-8 11-2 5-5 0 2-5-5-11-2Z"/></svg><svg viewBox="-12 -8 24 12" style="left:104px;top:12px;--d:-0.45s;--s:0.75"><path d="M-11-2Q-5-8 0 0 5-8 11-2 5-5 0 2-5-5-11-2Z"/></svg><svg viewBox="-12 -8 24 12" style="left:30px;top:44px;--d:-0.55s;--s:0.7"><path d="M-11-2Q-5-8 0 0 5-8 11-2 5-5 0 2-5-5-11-2Z"/></svg><svg viewBox="-12 -8 24 12" style="left:128px;top:40px;--d:-0.25s;--s:0.8"><path d="M-11-2Q-5-8 0 0 5-8 11-2 5-5 0 2-5-5-11-2Z"/></svg></div><div class="near"><div class="pool"><img src="./title/water0.webp" alt="" /><img src="./title/water1.webp" alt="" /><img src="./title/water2.webp" alt="" /><img src="./title/water3.webp" alt="" /></div><div class="jets"><b style="top:71.41%;--k:2.198;--d:-0.00s"><img src="./title/spray.webp" alt="" /><img src="./title/spray.webp" alt="" /></b><b style="top:72.44%;--k:2.482;--d:-0.37s"><img src="./title/spray.webp" alt="" /><img src="./title/spray.webp" alt="" /></b><b style="top:73.95%;--k:2.903;--d:-0.74s"><img src="./title/spray.webp" alt="" /><img src="./title/spray.webp" alt="" /></b><b style="top:76.38%;--k:3.579;--d:-1.11s"><img src="./title/spray.webp" alt="" /><img src="./title/spray.webp" alt="" /></b><b style="top:80.81%;--k:4.809;--d:-1.48s"><img src="./title/spray.webp" alt="" /><img src="./title/spray.webp" alt="" /></b></div><img class="mazar" src="./title/mazar.webp" alt="" /></div></div></div>
+
   <main id="menu">
     <div id="card">
       <p class="ur title-ur" lang="ur" dir="rtl">چلو کراچی</p>
       <h1>Chalo Karachi</h1>
-      <div class="strip" aria-hidden="true"></div>
       <p id="by">Developed by: <b>Usama Abdul Mannan</b></p>
       <div id="load"><i></i><span>Laying the roads</span></div>
       <div id="brands" role="group" aria-label="Choose a maker"></div>

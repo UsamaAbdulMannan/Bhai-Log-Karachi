@@ -1,4 +1,4 @@
-import { Y, smallShop } from './interior.js'; import { garage, market } from './bigrooms.js';
+import { Y, smallShop } from './interior.js'; import { diner, garage, market } from './bigrooms.js';
 import * as THREE from 'three';
 import { clamp, makeCanvas, makeRng } from '../util.js';
 import { LOW, SHOPS, canvasTex } from './textures.js';
@@ -6,6 +6,7 @@ import { LOW, SHOPS, canvasTex } from './textures.js';
 // name, Urdu, price, health, energy, colour of the thing in your hand, and its shape
 const CHAI = ['Doodh patti chai', 'دودھ پتی', 80, 6, 25, '#b9763f', 'cup'], PEPSI = ['Pepsi', 'پیپسی', 100, 4, 30, '#0c4fa8', 'can'], WATER = ['Water bottle', 'پانی', 60, 4, 22, '#9fd0e8', 'bottle'];
 const FOOD = {
+  'Kababjees Fried Chicken': [['2 piece combo', 'دو پیس کومبو', 650, 40, 30, '#c07a24', 'plate'], ['Arabic broast, quarter', 'عربی بروسٹ', 850, 52, 30, '#b8701f', 'plate'], ['Injected chicken burger', 'چکن برگر', 790, 46, 28, '#d69a4e', 'plate'], ['Spicy chicken tenders', 'اسپائسی ٹینڈرز', 1190, 60, 34, '#c4561c', 'plate'], ['Fish and chips', 'فش اینڈ چپس', 950, 50, 28, '#d9a64a', 'plate'], ['Loaded fries', 'لوڈڈ فرائز', 590, 28, 30, '#f0c24a', 'plate'], ['Ice cream shake', 'آئس کریم شیک', 450, 14, 40, '#f2b8c8', 'cup'], PEPSI],
   'Burns Road Nihari': [['Nihari with naan', 'نہاری نان', 450, 45, 30, '#9c4a1c', 'plate'], ['Maghaz nihari', 'مغز نہاری', 600, 55, 30, '#8a3c18', 'plate'], ['Lassi', 'لسی', 180, 12, 35, '#f2ecd8', 'glass'], WATER, CHAI],
   'Biryani House': [['Chicken biryani', 'چکن بریانی', 350, 40, 35, '#e39a2c', 'plate'], ['Beef biryani', 'بیف بریانی', 400, 45, 35, '#cf7d22', 'plate'], ['Raita', 'رائتہ', 60, 6, 8, '#f0efe2', 'cup'], PEPSI, CHAI],
   'Kabab Corner': [['Seekh kabab', 'سیخ کباب', 380, 38, 22, '#7a3b1a', 'plate'], ['Paratha roll', 'پراٹھا رول', 280, 30, 25, '#d6a052', 'plate'], ['Chicken tikka', 'چکن تکہ', 420, 42, 24, '#b8481c', 'plate'], PEPSI, WATER],
@@ -60,7 +61,7 @@ export class Shops {
   }
   menu(d) { return FOOD[d.name] ?? (d.kind === 'pharmacy' ? MEDS : OTHER[d.name] ?? GOODS); }
   /** Rooms are built the first time you walk in; the last few are kept. */
-  open(d) { const id = d.key && d.kind !== 'tuning' ? d.key : d.name; let r = this.rooms.get(id); if (!r) { r = this.finish(d, d.kind === 'market' ? market(d.key) : d.kind === 'tuning' ? garage(d) : smallShop(d, this.crowd, this.menu(d))); if (this.rooms.size > 3) { const [k, old] = this.rooms.entries().next().value; old.free(); this.rooms.delete(k); } } else this.rooms.delete(id); this.rooms.set(id, r); for (const q of this.rooms.values()) q.mesh.visible = q === r; this.group.visible = true; this.now = r; return r; }
+  open(d) { const id = d.kind === 'market' ? d.key : d.name; let r = this.rooms.get(id); if (!r) { r = this.finish(d, d.kind === 'market' ? market(d.key) : d.kind === 'tuning' ? garage(d) : d.key === 'kabab' ? diner(d, this.menu(d)) : smallShop(d, this.crowd, this.menu(d))); if (this.rooms.size > 3) { const [k, old] = this.rooms.entries().next().value; old.free(); this.rooms.delete(k); } } else this.rooms.delete(id); this.rooms.set(id, r); for (const q of this.rooms.values()) q.mesh.visible = q === r; this.group.visible = true; this.now = r; return r; }
   close() { this.group.visible = false; this.now = null; }
   tick(dt, t) { if (this.now) for (const f of this.now.fans) f.rotation.y = t * 5; }
 

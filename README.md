@@ -46,9 +46,11 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **University Road** is dug up down the middle for the BRT Red Line, with barriers, diggers and half-built stations.
 - **Weather**: clear, cloudy, light rain, heavy rain, dust storm and fog. Only heavy rain floods the streets.
 - **People** walk, chat, smoke, spit gutka and shout at you if you hit them. Punch someone and he may well hit back. Knock a bike hard and its riders come off.
+- **Opening scene**: Mazar-e-Quaid at dusk, painted for the game by `tools/paint-title.html` and moved in layers while the city loads.
+- **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
 - **Money and shops**: you start with Rs 10,000, and rally stops, chai cups and bundles lost on the road add to it. Every shop is open, with real shelves full of its own goods. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay.
-- **Imtiaz and Chase Up**: walk the aisles, fill your trolley and pay at the tills. Leaving without paying brings the police.
+- **Imtiaz, Chase Up and Kifayah**: walk the aisles, fill your trolley and pay at the tills. Leaving without paying brings the police.
 - **Tuning garages**: drive in and fit an engine stage, exhaust, brakes, tyres, rims, rim colour, suspension, neon or a pressure horn. Try any part on your own ride first; each one changes how it looks, sounds or drives.
 - **Lights and lamps**: vehicle lights are off by day and on from the evening, brake lights always work, and at night the street lights work on some stretches and are dead on others.
 - **Dacoits** in masks ride CG 125s and rob people at gunpoint, sometimes you. Hand over the cash, fight back or get away. Knock their bike down to take the money back.
