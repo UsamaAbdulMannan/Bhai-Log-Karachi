@@ -77,6 +77,8 @@ export class Props {
   constructor(net, terrain, city, colliders, mats) {
     const cityMat = mats.city;
     this.net = net; this.group = new THREE.Group(); const G = this.group, rng = makeRng(21), q = {};
+    /** Whole stretches share one supply: 1 works, 2 flickers, 0 is dead. */
+    const lr = makeRng(5150), power = (r, s) => { const k = r.id * 131 + Math.floor(s / 95) * 37, h = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, up = r.smart ? 0.98 : r.poor ? 0.34 : r.brt ? 0.5 : 0.62; if (h > up) return 0; return lr.chance(r.smart ? 0.985 : 0.88) ? 1 : lr.chance(r.smart ? 0 : 0.45) ? 2 : 0; };
     const palms = [], dates = [], neems = [[], []], lampD = [], lampS = [], pools = [], poles = [], wires = [], carts = [], tables = [], camels = [], boats = [], people = [];
     const clear = (x, z, r) => !colliders.hits(x, z, r, r, 0);
     const tree = (x, z, kind, s) => { const it = { x, z, y: Math.min(0, terrain.height(x, z)), ry: rng() * 6.3, s, color: '#fff' }; (kind === 'palm' ? palms : kind === 'date' ? dates : neems[rng.int(0, 1)]).push(it); };
@@ -97,10 +99,10 @@ export class Props {
         if (r.median) {
           if (!crossed(p.x, p.z)) {
             if (r.barrier && i % 3) { /* concrete barrier here */ } else
-            if (i % 3 === 0) { lampD.push({ x: p.x, z: p.z, ry, y: 0.1 }); for (const k of [-5, 5]) pools.push({ x: p.x + p.tz * k, z: p.z - p.tx * k, ry }); colliders.circle(p.x, p.z, 0.28, 9); }
+            if (i % 3 === 0) { { const on = power(r, s); lampD.push({ x: p.x, z: p.z, ry, y: 0.1, on }); if (on) for (const k of [-5, 5]) pools.push({ x: p.x + p.tz * k, z: p.z - p.tx * k, ry }); } colliders.circle(p.x, p.z, 0.28, 9); }
             else if (rng.chance(0.62) && !(net.inNode(p.x, p.z, 75)?.ring)) { tree(p.x, p.z, z_sea(p.z) ? 'palm' : rng.chance(0.65) ? 'date' : 'neem', rng.range(0.55, 0.85)); colliders.circle(p.x, p.z, 0.32, 9); }
           }
-        } else if (i % 2 === 0) { const l = (r.hw + 0.7) * (i % 4 ? 1 : -1), x = p.x + p.tz * l, z = p.z - p.tx * l; if (!crossed(x, z) && !net.inNode(x, z)) { lampS.push({ x, z, ry: ry + (l > 0 ? Math.PI : 0), y: 0.1 }); pools.push({ x: p.x + p.tz * l * 0.45, z: p.z - p.tx * l * 0.45, ry }); colliders.circle(x, z, 0.25, 9); } }
+        } else if (i % 2 === 0) { const l = (r.hw + 0.7) * (i % 4 ? 1 : -1), x = p.x + p.tz * l, z = p.z - p.tx * l; if (!crossed(x, z) && !net.inNode(x, z)) { const on = power(r, s); lampS.push({ x, z, ry: ry + (l > 0 ? Math.PI : 0), y: 0.1, on }); if (on) pools.push({ x: p.x + p.tz * l * 0.45, z: p.z - p.tx * l * 0.45, ry }); colliders.circle(x, z, 0.25, 9); } }
         for (const sd of [-1, 1]) {
           const l = (r.hw + r.walk - 1) * sd, x = p.x + p.tz * l, z = p.z - p.tx * l; if (crossed(x, z) || net.inNode(x, z)) continue;
           if (rng.chance(0.2)) { tree(x, z, z_sea(z) ? 'palm' : 'neem', rng.range(0.6, 0.95)); colliders.circle(x, z, 0.32, 9); }
@@ -123,8 +125,9 @@ export class Props {
     for (let i = 0; i < 6000; i++) { const x = i < 5200 ? rng.range(-1620, 1620) : rng.range(640, 1620), z = i < 5200 ? rng.range(-1620, 1500) : rng.range(-2060, -1620); if (!net.buildable(x, z, 2) || net.query(x, z, false, null, q).e < 1.6 || net.nearRail(x, z, 8) || net.inNode(x, z, 6) || !clear(x, z, 1.4)) continue; tree(x, z, rng.chance(0.82) ? 'neem' : 'date', rng.range(0.55, 1.05)); colliders.circle(x, z, 0.35, 9); }
 
     for (const [[trunk, crown], m, list] of [[palmGeo(9), mats.frond, palms], [palmGeo(7, true), mats.frond, dates], [neemGeo(1), mats.leaf, neems[0]], [neemGeo(6), mats.leaf, neems[1]]]) { scatter(G, trunk, cityMat, list); scatter(G, crown, m, list); }
-    const lampMat = new THREE.MeshStandardMaterial({ color: '#fff7e0', emissive: '#ffc27a', emissiveIntensity: 0 }); this.lampMat = lampMat;
-    for (const [d, list] of [[true, lampD], [false, lampS]]) { const [a, b] = lampGeo(d); scatter(G, a, cityMat, list); scatter(G, b, lampMat, list, { shadow: false, far: LOW ? 260 : 700 }); }
+    const lampMat = new THREE.MeshStandardMaterial({ color: '#fff7e0', emissive: '#ffc27a', emissiveIntensity: 0 }); this.lampMat = lampMat; const dead = new THREE.MeshStandardMaterial({ color: '#8f948f', roughness: 0.4 }), tired = (this.tiredMat = lampMat.clone());
+    for (const [d, list] of [[true, lampD], [false, lampS]]) { const [a, b] = lampGeo(d); scatter(G, a, cityMat, list); const far = LOW ? 260 : 700; scatter(G, b, lampMat, list.filter((q) => q.on === 1), { shadow: false, far }); scatter(G, b, dead, list.filter((q) => !q.on), { shadow: false, far: 200 }); scatter(G, b, tired, list.filter((q) => q.on === 2), { shadow: false, far }); }
+    this._glow([...lampS.map((q) => [q, [1]]), ...lampD.map((q) => [q, [-1, 1]])]);
     const pole = new Geo(); pole.add(new THREE.CylinderGeometry(0.1, 0.16, 7.6, 7, 1, true), mat4(0, 3.8, 0), rgb('#8b857b')); pole.box(0, 7, 0, 1.7, 0.1, 0.1, 0, rgb('#6e675d')); pole.box(0.2, 5.4, 0.16, 0.42, 0.62, 0.3, 0, rgb('#7f8a86')); scatter(G, pole.build(), cityMat, poles, { far: LOW ? 120 : 230 });
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); G.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: '#1b1917', transparent: true, opacity: 0.75 })));
     const small = { far: LOW ? 90 : 170 }; scatter(G, cartGeo(), cityMat, carts, small); scatter(G, tableGeo(), cityMat, tables, small); scatter(G, camelGeo(), cityMat, camels, small); scatter(G, boatGeo(), cityMat, boats);
@@ -170,9 +173,23 @@ export class Props {
     this.train = { m: new THREE.InstancedMesh(g.build(), mat, 9), s: 300, r: net.rail, cars: Array.from({ length: 9 }, () => ({ x: 0, z: 0, yaw: 0 })) }; this.train.m.castShadow = true; this.train.m.frustumCulled = false; this.group.add(this.train.m);
   }
 
-  night(n) { this.lampMat.emissiveIntensity = n * 9; this.poolMat.opacity = n > 0.9 ? 0.33 : n > 0 ? 0.05 : 0; this.pools.visible = n > 0; this.signMat.emissiveIntensity = n * 0.5; }
+  night(n) { this.n = n; this.lampMat.emissiveIntensity = n > 0.9 ? 9 : n > 0 ? 5 : 0; this.poolMat.opacity = n > 0.9 ? 0.4 : n > 0 ? 0.07 : 0; this.pools.visible = this.halo.visible = n > 0; this.halo.material.opacity = n > 0.9 ? 0.55 : 0.3; for (const l of this.real) l.visible = n > 0; this.signMat.emissiveIntensity = n * 0.5; }
+  /** A soft halo round every working lamp, and a couple of true lights that follow you from lamp to lamp. */
+  _glow(list) {
+    const pos = [], [c, g] = makeCanvas(64, 64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,232,190,1)'); q.addColorStop(0.18, 'rgba(255,205,140,.55)'); q.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); this.heads = [];
+    for (const [p, sides] of list) if (p.on) { for (const s of sides) if (p.on === 1) pos.push(p.x + Math.cos(p.ry) * s * 2.4, 9.25, p.z - Math.sin(p.ry) * s * 2.4); this.heads.push({ x: p.x + (sides.length > 1 ? 0 : Math.cos(p.ry) * 3.4), z: p.z - (sides.length > 1 ? 0 : Math.sin(p.ry) * 3.4), weak: p.on === 2 }); }
+    const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); this.halo = new THREE.Points(b, new THREE.PointsMaterial({ map: canvasTex(c, false), size: 3.4, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, fog: false })); this.halo.renderOrder = 7; this.halo.visible = false; this.group.add(this.halo);
+    this.real = Array.from({ length: LOW ? 0 : 2 }, () => { const l = new THREE.SpotLight('#ffc98c', 0, 42, 1.12, 0.95, 1.15); l.visible = false; this.group.add(l, l.target); return l; }); this.pickT = 0; this.near = [];
+  }
+  /** Lights up whatever stands under the nearest working lamps. */
+  _follow(dt, t, x, z) {
+    if (!this.n) return; const fl = Math.sin(t * 31) * Math.sin(t * 13.7) * Math.sin(t * 3.1) > -0.12 ? 1 : 0.08; this.tiredMat.emissiveIntensity = (this.n > 0.9 ? 9 : 5) * fl; if (!this.real.length) return;
+    this.pickT -= dt; if (this.pickT < 0) { this.pickT = 0.2; const L = []; for (const h of this.heads) { const dx = h.x - x, dz = h.z - z; if (Math.abs(dx) < 48 && Math.abs(dz) < 48) { const d = Math.hypot(dx, dz); if (d < 48) L.push([d, h]); } } this.near = L.sort((a, b) => a[0] - b[0]).slice(0, this.real.length).map((q) => q[1]); }
+    this.real.forEach((l, i) => { const h = this.near[i]; if (!h) { l.intensity = 0; return; } const d = Math.hypot(h.x - x, h.z - z), k = Math.max(0, Math.min(1, (46 - d) / 20)); l.position.set(h.x, 9.1, h.z); l.target.position.set(h.x, 0, h.z); l.target.updateMatrixWorld(); l.intensity = (this.n > 0.9 ? 48 : 12) * k * (h.weak ? fl : 1); });
+  }
 
   update(dt, t, cx, cz, speed) {
+    this._follow(dt, t, cx, cz);
     if (!this.cull) { this.cull = []; this.group.traverse((o) => { if (o.userData.far) this.cull.push(o); }); this.ci = 0; } for (const o of this.cull) o.visible = Math.hypot(o.userData.c.x - cx, o.userData.c.z - cz) < o.userData.far + 60;
     const o = (this._o ??= new THREE.Object3D()); o.scale.setScalar(1);
     this.kites.forEach((k, i) => { k.a += k.v * dt; o.position.set(cx + k.ox + Math.sin(k.a) * k.r, k.h + Math.sin(k.a * 2.3) * 3, cz + k.oz + Math.cos(k.a) * k.r); const s = Math.sign(k.v); o.rotation.set(0, k.a + s * Math.PI / 2, -s * 0.35, 'YXZ'); o.updateMatrix(); this.km.setMatrixAt(i, o.matrix); }); this.km.instanceMatrix.needsUpdate = true; o.rotation.order = 'XYZ';
