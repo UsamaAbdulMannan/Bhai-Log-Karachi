@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Chalo Karachi | a 3D driving game</title>
+  <meta name="description" content="Drive a rickshaw, a W-11 or a 4x4 across Karachi, from Sea View to Mazar-e-Quaid. Free, in your browser." />
+  <meta property="og:title" content="Chalo Karachi" />
+  <meta property="og:description" content="A 3D driving game through Karachi, in your browser." />
+  <meta property="og:image" content="./cover.jpg" />
+  <meta name="theme-color" content="#231b16" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script type="module" crossorigin src="./assets/index-d5ztrt68.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-TrBj-93z.css">
+</head>
+<body class="loading">
+  <canvas id="c" aria-label="Game view"></canvas>
+
+  <div id="hud" aria-hidden="true">
+    <div id="run"><div id="clock">0:00.0</div><div id="count"></div></div>
+    <div id="marker"><b></b><i></i></div>
+    <div id="toast" role="status"><span class="ur" lang="ur" dir="rtl"></span><strong></strong><p></p></div>
+    <nav id="tools">
+      <button data-act="map">Map</button><button data-act="camera">Camera</button><button data-act="recover">Recover</button><button data-act="pause" aria-label="Pause">II</button>
+    </nav>
+    <div id="where"><button data-act="map" aria-label="Open the map"><canvas id="mini" width="400" height="400"></canvas></button><span id="street"></span></div>
+    <div id="speed"><b>0</b><span>km/h</span><div id="rev"><i></i></div></div>
+    <div id="touch">
+      <div><button data-hold="l" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" /></svg></button><button data-hold="r" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" /></svg></button></div>
+      <div><button data-act="horn" class="horn">Horn</button><button data-hold="brake" class="brake" aria-label="Brake and reverse">Brake</button><button data-hold="gas" class="gas" aria-label="Accelerate">Go</button></div>
+    </div>
+  </div>
+
+  <div id="map" hidden><div><canvas id="bigmap" width="1200" height="1200"></canvas><button data-act="map">Close map</button></div></div>
+
+  <main id="menu">
+    <div id="card">
+      <p class="ur title-ur" lang="ur" dir="rtl">چلو کراچی</p>
+      <h1>Chalo Karachi</h1>
+      <div class="strip" aria-hidden="true"></div>
+      <p id="lead">Twelve checkpoints from Sea View to <span class="nb">Mazar-e-Quaid</span> and back. Follow the red line, or ignore it and go looking for chai.</p>
+      <div id="load"><i></i><span>Laying the roads</span></div>
+      <div id="go"><button data-act="resume" class="main" hidden>Continue</button><button data-act="rally" class="main">Start rally</button><button data-act="free">Free drive</button></div>
+      <div id="opts"><button data-act="ride">Ride <b></b></button><button data-act="time">Time <b></b></button><button data-act="sound">Sound <b></b></button></div>
+      <p id="best"></p>
+      <p id="keys">Drive with WASD or the arrow keys. Space is the handbrake and H is the horn. M map, V camera, R recover, C ride, T time of day, N sound, Esc pause. Drag to look around.</p>
+    </div>
+  </main>
+</body>
+</html>
