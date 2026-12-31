@@ -46,7 +46,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **University Road** is dug up down the middle for the BRT Red Line, with barriers, diggers and half-built stations.
 - **Weather**: clear, cloudy, light rain, heavy rain, dust storm and fog. Only heavy rain floods the streets.
 - **People** walk, chat, smoke, spit gutka and shout at you if you hit them. Punch someone and he may well hit back. Knock a bike hard and its riders come off.
-- **Opening scene**: Mazar-e-Quaid at dusk, painted for the game by `tools/paint-title.html` and moved in layers while the city loads.
+- **Opening scene**: a moving comic cover with Mazar-e-Quaid, dacoits, Chhipa sahab and the Karachi police, drawn for the game by `tools/paint-opening.html`. It moves in layers while the city loads.
 - **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
 - **Money and shops**: you start with Rs 10,000, and rally stops, chai cups and bundles lost on the road add to it. Every shop is open, with real shelves full of its own goods. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay.
