@@ -1,26 +1,27 @@
 import * as THREE from 'three';
-import { NODES, EDGES, DISTRICTS, LANDMARKS, RAIL, LIMIT, VIEWS } from '../city.js';
+import { NODES, EDGES, DISTRICTS, LANDMARKS, RAILS, LIMIT, VIEWS } from '../city.js';
 import { clamp, smooth } from '../util.js';
+import { beachness } from './terrain.js';
 
 const TYPES = {
   major: { hw: 12.5, walk: 4.5, median: 1.4, lanes: [4.1, 8.0], speed: 14 },
   second: { hw: 7, walk: 3, median: 0, lanes: [3.4], speed: 11 },
 };
-const CELL = 40;
+const CELL = 40, key = (x, z) => (Math.floor(x / CELL) + 512) * 1024 + Math.floor(z / CELL) + 512;
 
 export class Network {
   constructor(terrain) {
-    this.terrain = terrain;
-    this.roads = []; this.nodes = {}; this.hash = new Map(); this.fly = [];
-    for (const [id, [x, z, o]] of Object.entries(NODES))
-      this.nodes[id] = { id, x, z, ring: o?.ring ?? 0, edges: [], r: 0 };
-    for (const [name, a, b, type, mid, fly] of EDGES) this._edge(name, a, b, type, mid, fly);
-    for (const n of Object.values(this.nodes)) {
+    this.terrain = terrain; this.roads = []; this.hash = new Map(); this.fhash = new Map(); this.rhash = new Map(); this.fly = [];
+    this.nodes = NODES.map(([x, z, ring], id) => ({ id, x, z, ring: ring ?? 0, edges: [], r: 0 }));
+    for (const [a, b, major, name, mid, fly] of EDGES) this._edge(name, a, b, major ? 'major' : 'second', mid, fly && { from: fly[0], to: fly[1], ramp: fly[2], h: fly[3], over: fly[4] });
+    for (const n of this.nodes) {
       const w = Math.max(...n.edges.map((e) => e.hw));
       n.r = n.ring ? n.ring + 15 : w * (n.edges.length > 1 ? 1.32 : 1.15);
     }
-    this.rail = this._path(RAIL.map(([x, z]) => new THREE.Vector3(x, 0, z)), 6);
+    this.rails = RAILS.map((r) => this._path(r.map(([x, z]) => new THREE.Vector3(x, 0, z)), 6)); this.rail = this.rails[0];
+    for (const r of this.rails) for (let i = 0; i < r.n; i++) { const k = key(r.x[i], r.z[i]); let a = this.rhash.get(k); if (!a) this.rhash.set(k, (a = [])); a.push(r.x[i], r.z[i]); }
     this._minor();
+    const smooth_ = new Set(['DHA', 'Clifton', 'Bath Island', 'Port']); for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; r.rough = !smooth_.has(D.name); r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); }
     this.out = { road: null, i: 0, lat: 0, s: 0, e: 1e9 };
   }
 
@@ -38,8 +39,9 @@ export class Network {
   _register(r) {
     r.id = this.roads.length; this.roads.push(r);
     for (let i = 0; i < r.n; i++) {
-      const k = Math.floor(r.x[i] / CELL) * 4096 + Math.floor(r.z[i] / CELL);
+      const k = key(r.x[i], r.z[i]);
       let a = this.hash.get(k); if (!a) this.hash.set(k, (a = [])); a.push(r, i);
+      if (r.fly) { a = this.fhash.get(k); if (!a) this.fhash.set(k, (a = [])); a.push(r, i); }
     }
   }
   _edge(name, a, b, type, mid, fly) {
@@ -58,10 +60,10 @@ export class Network {
 
   // Side streets: a rotated grid per district, kept only where it fits.
   _minor() {
-    this.districts = DISTRICTS.map(([x, z, ang, style, [w, d], st, density], id) => ({ id, x, z, ang, style, w, d, st, density, c: Math.cos(ang), s: Math.sin(ang) }));
+    this.districts = DISTRICTS.map(([x, z, ang, style, [w, d], st, density, name], id) => ({ id, name, x, z, ang, style, w, d, st, density, c: Math.cos(ang), s: Math.sin(ang) }));
     const minors = [];
     for (const D of this.districts) {
-      const R = 620;
+      if (D.style === 'port') continue; const R = 640;
       for (const axis of [0, 1]) {
         const pitch = axis ? D.d + D.st : D.w + D.st;
         for (let k = -Math.floor(R / pitch); k <= R / pitch; k++) {
@@ -100,9 +102,7 @@ export class Network {
   }
   /** On land, clear of the shore, landmarks and the port. */
   buildable(x, z, pad = 0) {
-    const d = this.terrain.shore(x, z);
-    if (d < (z > 800 && x > -230 ? 122 : 26)) return false;
-    if (x < -800 && z > -60) return false;
+    if (this.terrain.shore(x, z) < (beachness(x, z) > 0.3 ? 116 : 24)) return false;
     for (const l of Object.values(LANDMARKS)) if ((x - l.pos[0]) ** 2 + (z - l.pos[1]) ** 2 < (l.r + pad) ** 2) return false;
     return true;
   }
@@ -115,17 +115,16 @@ export class Network {
     return false;
   }
   nearRail(x, z, w) {
-    const r = this.rail;
-    for (let i = 0; i < r.n; i++) if ((x - r.x[i]) ** 2 + (z - r.z[i]) ** 2 < w * w) return true;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = this.rhash.get(key(x + i * CELL, z + j * CELL)); if (a) for (let k = 0; k < a.length; k += 2) if ((x - a[k]) ** 2 + (z - a[k + 1]) ** 2 < w * w) return true; }
     return false;
   }
 
   /** Closest road; `e` is distance to its edge, negative when on it. */
   query(x, z, majorsOnly = false, skip = null, out = this.out) {
     out.road = null; out.e = 1e9;
-    const ci = Math.floor(x / CELL), cj = Math.floor(z / CELL);
+    const ci = Math.floor(x / CELL) + 512, cj = Math.floor(z / CELL) + 512;
     for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) {
-      const a = this.hash.get(i * 4096 + j); if (!a) continue;
+      const a = this.hash.get(i * 1024 + j); if (!a) continue;
       for (let k = 0; k < a.length; k += 2) {
         const r = a[k], m = a[k + 1];
         if (r === skip || (majorsOnly && r.type === 'minor')) continue;
@@ -137,24 +136,13 @@ export class Network {
     }
     return out;
   }
+  /** The raised road at a point, if any (rest of a flyover road reports h = 0). */
   flyAt(x, z) {
-    for (const r of this.fly) {
-      const f = this._f ?? (this._f = {});
-      const i0 = Math.floor(r.fly.from / r.step), i1 = Math.ceil(r.fly.to / r.step);
-      // the three flyovers are straight enough to project onto their chord first
-      const ax = r.x[i0], az = r.z[i0], bx = r.x[i1], bz = r.z[i1], L2 = (bx - ax) ** 2 + (bz - az) ** 2;
-      const t = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2;
-      if (t < -0.02 || t > 1.02) continue;
-      const cx = x - ax - t * (bx - ax), cz = z - az - t * (bz - az);
-      if (cx * cx + cz * cz > 1600) continue;
-      let best = 1e9, m = 0; const g = Math.round(i0 + t * (i1 - i0));
-      for (let i = Math.max(0, g - 6); i <= Math.min(r.n - 1, g + 6); i++) { const d = (x - r.x[i]) ** 2 + (z - r.z[i]) ** 2; if (d < best) { best = d; m = i; } }
-      const dx = x - r.x[m], dz = z - r.z[m];
-      f.road = r; f.lat = dx * r.tz[m] - dz * r.tx[m]; f.s = m * r.step + dx * r.tx[m] + dz * r.tz[m]; f.i = m;
-      f.h = this._deck(r, f.s);
-      return f;
-    }
-    return null;
+    const f = this._f ?? (this._f = {}); let best = 30 * 30, r = null, m = 0;
+    if (!this.fhash.size) return null;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = this.fhash.get(key(x + i * CELL, z + j * CELL)); if (a) for (let k = 0; k < a.length; k += 2) { const q = a[k], n = a[k + 1], d = (x - q.x[n]) ** 2 + (z - q.z[n]) ** 2; if (d < best) { best = d; r = q; m = n; } } }
+    if (!r) return null; const dx = x - r.x[m], dz = z - r.z[m];
+    f.road = r; f.lat = dx * r.tz[m] - dz * r.tx[m]; f.s = m * r.step + dx * r.tx[m] + dz * r.tz[m]; f.i = m; f.h = this._deck(r, f.s); return f;
   }
 
   /** Height of whatever a wheel at (x,z) would rest on, given its rough current height. */
@@ -162,6 +150,7 @@ export class Network {
     const f = this.flyAt(x, z);
     if (f && f.h > 0.01 && Math.abs(f.lat) < f.road.hw + 0.6 && y > f.h - 1.7) return f.h;
     let h = this.terrain.height(x, z);
+    if (this.holes && h > -0.05) { const a = this.holes.get(`${Math.floor(x / 8)},${Math.floor(z / 8)}`); if (a) for (const q of a) { const d = ((x - q.x) ** 2 + (z - q.z) ** 2) / (q.r * q.r); if (d < 1) return h - q.d * (1 - d * d); } }
     if (h > -0.05 && h < 0.05) {
       const q = this.query(x, z, true, null, this._g ?? (this._g = {}));
       if (q.road && q.e > 0 && q.e < q.road.walk && !(q.road.h[q.i] > 0.01)) {
@@ -172,7 +161,8 @@ export class Network {
     return h;
   }
   inNode(x, z, pad = 0) {
-    for (const n of this._nl ?? (this._nl = Object.values(this.nodes))) if ((x - n.x) ** 2 + (z - n.z) ** 2 < (n.r + pad) ** 2) return n;
+    if (!this.nhash) { this.nhash = new Map(); for (const n of this.nodes) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = `${Math.floor(n.x / 100) + i},${Math.floor(n.z / 100) + j}`; let a = this.nhash.get(q); if (!a) this.nhash.set(q, (a = [])); a.push(n); } }
+    const a = this.nhash.get(`${Math.floor(x / 100)},${Math.floor(z / 100)}`); if (a) for (const n of a) if ((x - n.x) ** 2 + (z - n.z) ** 2 < (n.r + pad) ** 2) return n;
     return null;
   }
 
@@ -221,7 +211,7 @@ export class Network {
   }
   /** Bend a route clockwise round each monument instead of straight through it. */
   _around(pts, x0, z0) {
-    for (const n of Object.values(this.nodes)) {
+    for (const n of this.nodes) {
       if (!n.ring) continue; const R = n.ring + 8, inside = (p) => Math.hypot(p[0] - n.x, p[1] - n.z) < R; let i = pts.findIndex(inside); if (i < 0) continue; let j = i; while (j + 1 < pts.length && inside(pts[j + 1])) j++;
       if (j === pts.length - 1) continue;
       const p = i ? pts[i - 1] : [x0, z0], q = pts[j + 1], a = Math.atan2(p[1] - n.z, p[0] - n.x); let b = Math.atan2(q[1] - n.z, q[0] - n.x); while (b < a + 0.1) b += Math.PI * 2;

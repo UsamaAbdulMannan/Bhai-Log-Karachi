@@ -3,32 +3,31 @@ import { LIMIT, SEA } from '../city.js';
 
 const G = 9.8;
 export const RIDES = {
-  rickshaw: { label: 'Rickshaw', color: '#0f8f86', top: 26, acc: 5.4, brake: 11, grip: 9.2, rear: 0.97, steer: 0.62, a: 1.1, b: 0.8, track: 0.56, k: 95, d: 11, mass: 0.6, sand: 0.72, voice: 'rickshaw', horn: 'beep', lean: 1.1 },
-  hatch: { label: 'Little hatchback', color: '#d8322a', top: 36, acc: 6.4, brake: 13, grip: 10.5, rear: 1.0, steer: 0.56, a: 1.1, b: 1.1, track: 0.66, k: 90, d: 12, mass: 1, sand: 0.66, voice: 'car', horn: 'car', lean: 1 },
-  pickup: { label: '4x4 pickup', color: '#22333b', top: 41, acc: 7.6, brake: 13, grip: 10.8, rear: 1.0, steer: 0.54, a: 1.62, b: 1.6, track: 0.84, k: 62, d: 9, mass: 1.7, sand: 0.94, voice: 'diesel', horn: 'car', lean: 1.15 },
-  bus: { label: 'W-11 minibus', color: '#c4141f', top: 30, acc: 4.6, brake: 9.5, grip: 8.8, rear: 1.05, steer: 0.52, a: 2.3, b: 2.2, track: 1, k: 58, d: 8.5, mass: 4, sand: 0.7, voice: 'bus', horn: 'musical', lean: 1.5 },
+  cb150: { label: 'Bike', short: 'bike', bike: true, color: '#b01016', top: 34, acc: 6.4, back: 1.9, brake: 13, grip: 11.4, rear: 1.18, steer: 0.62, a: 0.66, b: 0.66, k: 110, d: 13, mass: 0.42, sand: 0.72, voice: 'single', horn: 'bike', lean: 0.8 },
+  civic: { label: 'Car', short: 'car', color: '#cdd1d3', top: 50, acc: 7.4, back: 9, brake: 14, grip: 11.6, rear: 1.04, steer: 0.55, a: 1.42, b: 1.315, k: 82, d: 11.5, mass: 1.35, sand: 0.6, voice: 'four', horn: 'car', lean: 0.9 },
 };
-export const RIDE_ORDER = ['rickshaw', 'hatch', 'pickup', 'bus'];
+export const RIDE_ORDER = ['cb150', 'civic'];
 
 export class Car {
-  constructor(net, terrain, colliders) { this.net = net; this.terrain = terrain; this.col = colliders; this.set('rickshaw', { wheels: [], len: 3, wid: 1.4 }); this.place(0, 0, 0); this.hits = []; }
+  constructor(net, terrain, colliders) { this.net = net; this.terrain = terrain; this.col = colliders; this.set('cb150', { wheels: [], len: 2, wid: 0.8 }); this.place(0, 0, 0); }
   set(key, model) { this.key = key; this.p = RIDES[key]; this.wheels = model.wheels.map((w) => ({ ...w, c: 0, load: 0, spin: 0 })); this.len = model.len; this.wid = model.wid; }
   place(x, z, yaw) {
-    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, vy: 0, w: 0, pitch: 0, pv: 0, roll: 0, rv: 0, steer: 0, slip: 0, skid: 0, speed: 0, air: 0, thr: 0, wet: 0, sandy: 0, gear: 1, rpm: 0, impact: 0, ax: 0, al: 0 });
+    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, vy: 0, w: 0, pitch: 0, pv: 0, roll: 0, rv: 0, steer: 0, slip: 0, skid: 0, speed: 0, air: 0, thr: 0, wet: 0, sandy: 0, gear: 1, rpm: 0, impact: 0, ax: 0, al: 0, lean: 0, wob: 0, jolt: 0, held: 0, pool: 0 });
     this.y = this.net.ground(x, z, 0.5) + 0.02;
   }
 
   step(dt, inp) {
     const p = this.p, s = Math.sin(this.yaw), c = Math.cos(this.yaw); // forward (s, c), left (c, -s)
     let vf = this.vx * s + this.vz * c, vl = this.vx * c - this.vz * s; const av = Math.abs(vf), sg = vf < -0.2 ? -1 : 1;
-    const reverse = inp.throttle < 0 && vf < 1; const target = inp.steer * p.steer * lerp(1, 0.2, smooth(4, 34, av));
+    if (inp.hand) { this._stop(dt, inp); if (this.held) return; vf = this.vx * s + this.vz * c; vl = this.vx * c - this.vz * s; } else this.held = 0;
+    const reverse = inp.throttle < 0 && vf < 1; const target = inp.steer * p.steer * lerp(1, p.bike ? 0.13 : 0.2, smooth(3, p.bike ? 26 : 34, av));
     this.steer += clamp(target - this.steer, -dt * 3.1, dt * 3.1) * (Math.abs(target) < Math.abs(this.steer) ? 1.5 : 1);
 
     // suspension: each wheel is a spring on heave, pitch and roll
     let fy = 0, mp = 0, mr = 0, down = 0, gSum = 0, n = this.wheels.length, gf = 0, gr = 0, nf = 0, nr = 0;
     const sp = Math.sin(this.pitch), sr = Math.sin(this.roll);
     for (const w of this.wheels) {
-      const wx = this.x + w.x * c + w.z * s, wz = this.z - w.x * s + w.z * c, g = this.net.ground(wx, wz, this.y + 0.3); w.g = g;
+      const wx = this.x + w.x * c + w.z * s, wz = this.z - w.x * s + w.z * c, g = this.net.ground(wx, wz, this.y + 0.3); if (w.g !== undefined && g < w.g - 0.022 && av > 3) this.jolt = Math.max(this.jolt, Math.min(1, (w.g - g) * av * 0.75)); w.g = g;
       const hy = this.y - sp * w.z + sr * w.x, comp = g - hy + 0.09, vel = this.vy - this.pv * w.z + this.rv * w.x;
       let f = 0; if (comp > 0) { f = (p.k * comp + (comp > 0.24 ? (comp - 0.24) * 500 : 0) - p.d * vel) / n; if (f < 0) f = 0; down++; } w.c = clamp(comp - 0.09, -0.13, 0.17); w.load = f;
       fy += f; mp -= f * w.z; mr += f * w.x; gSum += g; if (w.z > 0) { gf += g; nf++; } else { gr += g; nr++; }
@@ -45,17 +44,17 @@ export class Car {
 
     // surface
     const shore = this.terrain.shore(this.x, this.z), onSand = mean < -0.02 || (this.z > 860 && shore < 104 && shore > -20 && this.net.query(this.x, this.z, true).e > 1); this.sandy = damp(this.sandy, onSand ? 1 : 0, 6, dt); this.wet = clamp((SEA + 0.12 - this.y) / 0.9, 0, 1);
-    const mu = p.grip * lerp(1, p.sand, this.sandy) * (1 - this.wet * 0.4) * contact;
+    const mu = p.grip * lerp(1, p.sand, this.sandy) * (1 - this.wet * 0.4) * (1 - (this.rainy ?? 0) * 0.15) * contact;
 
     // longitudinal
     let fx = 0; const top = p.top * lerp(1, 0.55 + p.sand * 0.35, this.sandy);
-    if (inp.throttle > 0) fx = vf < -0.5 ? p.brake : p.acc * inp.throttle * Math.max(0, 1 - (Math.max(vf, 0) / top) ** 2.2) * (vf < 7 ? 1.12 : 1); else if (inp.throttle < 0) fx = reverse ? -p.acc * 0.62 * Math.max(0, 1 + vf / 8) : -p.brake * -inp.throttle;
-    if (inp.hand) fx -= Math.sign(vf) * Math.min(av * 4, 6.5); fx = clamp(fx, -mu, mu);
-    fx -= vf * 0.045 + vf * av * 0.0012 + Math.sign(vf) * Math.min(av, 1) * (0.25 + this.sandy * 1.3 * (1.3 - p.sand)); fx -= this.wet * vf * 1.7;
+    if (inp.throttle > 0) fx = vf < -0.5 ? p.brake : p.acc * inp.throttle * Math.max(0, 1 - (Math.max(vf, 0) / top) ** 2.2) * (vf < 7 ? 1.12 : 1); else if (inp.throttle < 0) fx = reverse ? -Math.min(p.acc, 4) * 0.7 * Math.max(0, 1 + vf / p.back) : -p.brake * -inp.throttle;
+    if (inp.hand) fx = 0; fx = clamp(fx, -mu * 1.25, mu);
+    fx -= vf * 0.045 + vf * av * 0.0012 + Math.sign(vf) * Math.min(av, 1) * (0.25 + this.sandy * 1.3 * (1.3 - p.sand)); fx -= this.wet * vf * 1.7 + this.pool * vf * 3.4 * contact;
     if (nf && nr) fx -= G * clamp((gf / nf - gr / nr) / (p.a + p.b), -0.5, 0.5) * contact;
 
     // lateral: linear tyres with a friction limit front and rear
-    const u = Math.max(av, 2.4), C = 72, sf = Math.atan2(vl + this.w * p.a, u) - this.steer * sg, sl = Math.atan2(vl - this.w * p.b, u); const rearMu = mu * p.rear * (inp.hand ? 0.42 : 1) * (1 - 0.18 * Math.max(0, inp.throttle) * smooth(3, 12, av) * smooth(0.35, 0.6, Math.abs(this.steer) / p.steer));
+    const u = Math.max(av, 2.4), C = 72, sf = Math.atan2(vl + this.w * p.a, u) - this.steer * sg, sl = Math.atan2(vl - this.w * p.b, u); const rearMu = mu * p.rear * (1 - 0.18 * Math.max(0, inp.throttle) * smooth(3, 12, av) * smooth(0.35, 0.6, Math.abs(this.steer) / p.steer));
     const L = p.a + p.b, wf = p.b / L, wr = p.a / L; const Ff = clamp(-C * sf * wf * contact, -mu * wf, mu * wf), Fr = clamp(-C * sl * wr * contact, -rearMu * wr, rearMu * wr), fl = Ff * Math.cos(this.steer) + Fr;
     const kz = L * L * 0.27; this.w += ((Ff * p.a - Fr * p.b) / kz) * dt; this.w -= this.w * dt * (contact ? 0.6 : 0.1);
     // slow speeds follow the steering geometry exactly
@@ -65,10 +64,15 @@ export class Car {
     this.vx = vf * s + vl * c; this.vz = vf * c - vl * s; this.x += this.vx * dt; this.z += this.vz * dt; this.yaw = wrapAngle(this.yaw + this.w * dt);
     this.slip = Math.max(Math.abs(sl), Math.abs(sf) * 0.8) * smooth(3, 7, av); this.skid = contact * clamp((this.slip - 0.13) * 5, 0, 1) + (inp.hand && av > 4 ? 0.35 * contact : 0); this.speed = vf; this.thr = inp.throttle;
     this._walls(dt); this._limits(dt); this._gears(dt);
+    if (p.bike) { this.roll = 0; this.rv = 0; const hold = av < 0.7 ? 0.075 : 0; this.lean = damp(this.lean, hold ? -hold : -Math.atan2(this.w * vf * 1.08, G) * smooth(1, 5, av), 8.5, dt); this.wob *= Math.exp(-dt * 1.7); }
+  }
+  /** Space bar: everything stops, now. No creeping forwards or backwards while it is held. */
+  _stop(dt) {
+    const v = Math.hypot(this.vx, this.vz), k = v > 0.25 ? Math.max(0, v - 58 * dt) / v : 0; this.vx *= k; this.vz *= k; this.w *= Math.exp(-dt * 16); this.skid = this.air ? 0 : smooth(1.5, 9, v); this.ax = damp(this.ax, v > 0.5 ? -15 : 0, 12, dt); if (k === 0) { this.vx = this.vz = this.w = 0; this.speed = 0; this.held = 1; this.thr = 0; this.al = 0; this.steer = damp(this.steer, 0, 3, dt); this.pitch = damp(this.pitch, 0, 9, dt); this.pv = 0; this.y = damp(this.y, this.net.ground(this.x, this.z, this.y + 0.3), 12, dt); this.vy = 0; if (this.p.bike) this.lean = damp(this.lean, -0.075, 7, dt); this._walls(dt); this._gears(dt); }
   }
 
   _gears(dt) {
-    const v = Math.abs(this.speed), top = this.p.top, N = this.key === 'rickshaw' ? 4 : 5, marks = [0, 0.16, 0.33, 0.54, 0.77, 1.1]; let g = this.gear; if (g < N && v > top * marks[g] * 1.04) g++; else if (g > 1 && v < top * marks[g - 1] * 0.82) g--; this.gear = g;
+    const v = Math.abs(this.speed), top = this.p.top, N = 5, marks = [0, 0.16, 0.33, 0.54, 0.77, 1.1]; let g = this.gear; const g0 = g; if (g < N && v > top * marks[g] * 1.04) g++; else if (g > 1 && v < top * marks[g - 1] * 0.82) g--; this.gear = g; if (g !== g0) this.shift = 1; this.shift = Math.max(0, (this.shift ?? 0) - dt * 5);
     const lo = g > 1 ? marks[g - 1] * 0.6 : 0, hi = marks[g] * 1.05, r = clamp((v / top - lo) / (hi - lo), 0, 1); this.rpm = damp(this.rpm, clamp(0.16 + r * 0.8 + Math.max(0, this.thr) * 0.08 + (this.air > 0.15 ? 0.2 : 0), 0, 1), 9, dt);
   }
 
@@ -79,7 +83,7 @@ export class Car {
     const kz = this.len * this.len * 0.16, rn = rz * nx - rx * nz, j = (-(1 + bounce) * vn / (1 + (rn * rn) / kz)) * share; this.vx += nx * j; this.vz += nz * j; this.w += (rn * j) / kz * 0.8;
     const tx = -nz, tz = nx, vt = vx * tx + vz * tz, jt = clamp(-vt * 0.25, -j * 0.3, j * 0.3); this.vx += tx * jt; this.vz += tz * jt; this.impact = Math.max(this.impact, -vn); return -vn;
   }
-  circles() { const r = this.wid / 2, n = this.len > 5 ? 4 : 3, out = this._c ?? (this._c = []); out.length = 0; const s = Math.sin(this.yaw), c = Math.cos(this.yaw), h = this.len / 2 - r; for (let i = 0; i < n; i++) { const t = -h + (2 * h * i) / (n - 1); out.push({ x: this.x + s * t, z: this.z + c * t, r }); } return out; }
+  circles() { const r = this.p.bike ? 0.36 : this.wid / 2, n = 3, out = this._c ?? (this._c = []); out.length = 0; const s = Math.sin(this.yaw), c = Math.cos(this.yaw), h = this.len / 2 - r; for (let i = 0; i < n; i++) { const t = -h + (2 * h * i) / (n - 1); out.push({ x: this.x + s * t, z: this.z + c * t, r }); } return out; }
 
   _walls() {
     const y = this.y;

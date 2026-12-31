@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Chalo Karachi | a 3D driving game</title>
-  <meta name="description" content="Drive a rickshaw, a W-11 or a 4x4 across Karachi, from Sea View to Mazar-e-Quaid. Free, in your browser." />
+  <title>Chalo Karachi | ride through the real map of Karachi</title>
+  <meta name="description" content="Ride a bike or drive a car through Karachi in 3D, on real roads from Sea View to Mazar-e-Quaid. Free, in your browser, on phone or computer." />
   <meta property="og:title" content="Chalo Karachi" />
-  <meta property="og:description" content="A 3D driving game through Karachi, in your browser." />
+  <meta property="og:description" content="Ride a bike or drive a car through Karachi in 3D, in your browser." />
   <meta property="og:url" content="https://usamaabdulmannan.github.io/Jeep-Game/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://usamaabdulmannan.github.io/Jeep-Game/cover.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#231b16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
 </head>
 <body class="loading">
@@ -21,30 +23,41 @@
     <div id="run"><div id="clock">0:00.0</div><div id="count"></div></div>
     <div id="marker"><b></b><i></i></div>
     <div id="toast" role="status"><span class="ur" lang="ur" dir="rtl"></span><strong></strong><p></p></div>
+    <div id="song" role="status"></div>
     <nav id="tools">
-      <button data-act="map">Map</button><button data-act="camera">Camera</button><button data-act="recover">Recover</button><button data-act="pause" aria-label="Pause">II</button>
+      <button data-act="map">Map</button><button data-act="camera">Camera</button><button data-act="recover">Recover</button><button data-act="weather" aria-label="Change the weather">&#9730;&#xFE0E;</button><button data-act="music" aria-label="Next song">♪</button><button data-act="pause" aria-label="Pause">II</button>
     </nav>
     <div id="where"><button data-act="map" aria-label="Open the map"><canvas id="mini" width="400" height="400"></canvas></button><span id="street"></span></div>
     <div id="speed"><b>0</b><span>km/h</span><div id="rev"><i></i></div></div>
+    <div id="vit"><div class="bar hp"><i></i><span>Health</span></div><div class="bar en"><i></i><span>Energy</span></div><div id="cash">Rs <b>0</b></div></div>
+    <button id="act" data-act="context" hidden></button>
     <div id="touch">
-      <div><button data-hold="l" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" /></svg></button><button data-hold="r" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" /></svg></button></div>
-      <div><button data-act="horn" class="horn">Horn</button><button data-hold="brake" class="brake" aria-label="Brake and reverse">Brake</button><button data-hold="gas" class="gas" aria-label="Accelerate">Go</button></div>
+      <div id="steer" role="slider" aria-label="Steering" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i></i><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></div>
+      <div id="pedals"><button data-act="horn" class="horn">Horn</button><button data-hold="brake" class="rev" aria-label="Reverse">Rev</button><button data-hold="hand" class="brake">Brake</button><button data-hold="gas" class="gas" aria-label="Accelerate">Race</button></div>
+      <div id="fists"><button data-act="punch" class="punch">Punch</button><button data-act="kick" class="kick">Kick</button><button data-hold="run" class="run">Run</button></div>
     </div>
   </div>
 
-  <div id="map" hidden><div><canvas id="bigmap" width="1200" height="1200"></canvas><button data-act="map">Close map</button></div></div>
+  <div id="order" hidden><div><header><span class="ur" lang="ur" dir="rtl"></span><strong></strong><em>Rs <b></b></em></header><ol></ol><footer></footer><button data-act="closemenu">Done</button></div></div>
+  <div id="fade"></div>
+
+  <div id="map" hidden><div><canvas id="bigmap" width="1400" height="1400"></canvas><button data-act="map">Close map</button><small>Map data © OpenStreetMap contributors</small></div></div>
 
   <main id="menu">
     <div id="card">
       <p class="ur title-ur" lang="ur" dir="rtl">چلو کراچی</p>
       <h1>Chalo Karachi</h1>
       <div class="strip" aria-hidden="true"></div>
-      <p id="lead">Twelve checkpoints from Sea View to <span class="nb">Mazar-e-Quaid</span> and back. Follow the red line, or ignore it and go looking for chai.</p>
       <div id="load"><i></i><span>Laying the roads</span></div>
-      <div id="go"><button data-act="resume" class="main" hidden>Continue</button><button data-act="rally" class="main">Start rally</button><button data-act="free">Free drive</button></div>
-      <div id="opts"><button data-act="ride">Ride <b></b></button><button data-act="time">Time <b></b></button><button data-act="sound">Sound <b></b></button></div>
+      <div id="rides" role="group" aria-label="Choose your ride">
+        <button data-ride="cb150" aria-pressed="true"><b>Bike</b></button>
+        <button data-ride="civic" aria-pressed="false"><b>Car</b></button>
+      </div>
+      <div id="go"><button data-act="resume" class="main" hidden>Continue</button><button data-act="rally" class="main">Start rally</button><button data-act="free">Free ride</button></div>
+      <div id="opts"><button data-act="time">Time <b></b></button><button data-act="weather">Weather <b></b></button><button data-act="music">Music <b></b></button><button data-act="sound">Sound <b></b></button></div>
       <p id="best"></p>
-      <p id="keys">Drive with WASD or the arrow keys. Space is the handbrake and H is the horn. M map, V camera, R recover, C ride, T time of day, N sound, Esc pause. Drag to look around.</p>
+      <p id="keys">W or ↑ to go, A and D or ← → to steer. <b>Space stops you dead.</b> ↓ or X reverses. <b>F gets you off</b>: then walk with the same keys, hold Shift to run, Z to punch, Y to kick, E to go into shops. <b>S changes the song</b>, H is the horn. M map, V camera, R recover, C bike or car, T time, B weather, N sound, Esc pause.</p>
+      <p id="credit">Roads and coast from real map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, at a quarter of true scale. A fan-made game: brands, parties and people shown are not connected with it.</p>
     </div>
   </main>
   <script type="module" src="/src/main.js"></script>

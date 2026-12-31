@@ -23,16 +23,16 @@ function peacock(g, x, y, r) {
 }
 function vines(g, x, y, w, h, c, rng) { for (let i = 0; i < (w * h) / 2600; i++) leaf(g, x + rng() * w, y + rng() * h, rng.range(7, 15), rng() * 6.3, rng.pick([c[2], c[3], c[1], '#58b84c'])); }
 
-export function artTexture() {
+export function artTexture(route = 'W-11', bodyCol = '#c4141f') {
   const S = 1024, [c, g] = makeCanvas(S, S), rng = makeRng(31), text = (s, x, y, size, col, st, max, f = DISPLAY) => { g.font = `400 ${size}px ${f}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * 0.17; g.strokeStyle = st; g.strokeText(s, x, y, max); g.fillStyle = col; g.fillText(s, x, y, max); };
   const panel = (x, y, w, h, bg, p, fn, s = 16) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = bg; g.fillRect(x, y, w, h); vines(g, x + s, y + s, w - 2 * s, h - 2 * s, p, rng); fn?.(); border(g, x, y, w, h, p, s); g.restore(); };
   // A: bus side
-  panel(0, 0, 1024, 256, '#c4141f', PALS[1], () => { for (let i = 0; i < 6; i++) flower(g, 90 + i * 169, 128 + (i % 2 ? 34 : -34), 58, PALS[(i % 2) * 2]); for (const [x, s] of [[256, 'W-11'], [768, 'کراچی']]) { g.fillStyle = '#ffe14d'; g.beginPath(); g.ellipse(x, 128, 122, 62, 0, 0, 7); g.fill(); g.strokeStyle = '#0b63b0'; g.lineWidth = 8; g.stroke(); text(s, x, 134, 84, '#c4141f', '#fff', 210); } });
+  panel(0, 0, 1024, 256, bodyCol, PALS[1], () => { for (let i = 0; i < 6; i++) flower(g, 90 + i * 169, 128 + (i % 2 ? 34 : -34), 58, PALS[(i % 2) * 2]); for (const [x, s] of [[256, route], [768, 'کراچی']]) { g.fillStyle = '#ffe14d'; g.beginPath(); g.ellipse(x, 128, 122, 62, 0, 0, 7); g.fill(); g.strokeStyle = '#0b63b0'; g.lineWidth = 8; g.stroke(); text(s, x, 134, 84, '#c4141f', '#fff', 210); } });
   // B: truck side, framed scenes
   for (let i = 0; i < 4; i++) panel(i * 256, 256, 256, 256, ['#0b63b0', '#118a5a', '#e8318a', '#e3222b'][i], PALS[i % 3], () => { const x = i * 256 + 128, y = 384; if (i % 2 === 0) { g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(x, y, 92, 0, 7); g.fill(); peacock(g, x, y + 46, 88); } else { g.fillStyle = '#8fd3ee'; g.fillRect(x - 88, y - 78, 176, 156); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x - 88, y + 20); g.lineTo(x - 40, y - 52); g.lineTo(x, y + 4); g.lineTo(x + 42, y - 40); g.lineTo(x + 88, y + 20); g.fill(); g.fillStyle = '#2f9e52'; g.fillRect(x - 88, y + 16, 176, 26); g.fillStyle = '#1b86b8'; g.fillRect(x - 88, y + 42, 176, 36); flower(g, x - 62, y + 60, 22, PALS[0]); flower(g, x + 62, y + 60, 22, PALS[2]); } });
   // C: rear panel and crown
   panel(0, 512, 512, 256, '#0b63b0', PALS[0], () => { flower(g, 70, 588, 46, PALS[0]); flower(g, 442, 588, 46, PALS[0]); flower(g, 70, 700, 40, PALS[2]); flower(g, 442, 700, 40, PALS[2]); g.fillStyle = '#ffe14d'; g.fillRect(112, 566, 288, 84); text('دیکھ مگر پیار سے', 256, 606, 54, '#c4141f', '#fff', 276); text('HORN PLEASE', 256, 702, 48, '#fff', '#e3222b', 290); });
-  panel(512, 512, 512, 256, '#118a5a', PALS[0], () => { peacock(g, 590, 700, 100); peacock(g, 946, 700, 100); g.fillStyle = '#e3222b'; g.beginPath(); g.ellipse(768, 640, 110, 78, 0, 0, 7); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 9; g.stroke(); text('W-11', 768, 646, 92, '#fff', '#0b63b0', 190); });
+  panel(512, 512, 512, 256, '#118a5a', PALS[0], () => { peacock(g, 590, 700, 100); peacock(g, 946, 700, 100); g.fillStyle = '#e3222b'; g.beginPath(); g.ellipse(768, 640, 110, 78, 0, 0, 7); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 9; g.stroke(); text(route, 768, 646, 92, '#fff', '#0b63b0', 190); });
   // D: rickshaw panels and a loose floral field
   panel(0, 768, 512, 256, '#0f7f86', PALS[0], () => { flower(g, 88, 896, 66, PALS[0]); flower(g, 424, 896, 66, PALS[0]); g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(256, 896, 112, 66, 0, 0, 7); g.fill(); text('چلو کراچی', 256, 902, 62, '#c4141f', '#fff', 200); });
   panel(512, 768, 512, 256, '#e8318a', PALS[2], () => { for (let i = 0; i < 4; i++) flower(g, 590 + i * 119, 896 + (i % 2 ? 24 : -24), 56, PALS[(i % 2)]); });
@@ -177,6 +177,6 @@ export function vehicleMaterials() {
     paint: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.12 }), aiPaint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0.15 }),
     trim: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide }), glass: new THREE.MeshStandardMaterial({ color: '#10181d', roughness: 0.06, metalness: 0.4, envMapIntensity: 1.6, side: THREE.DoubleSide }),
     art: new THREE.MeshStandardMaterial({ map: art, roughness: 0.42, metalness: 0.05, emissiveMap: art, emissive: '#ffffff', emissiveIntensity: 0, side: THREE.DoubleSide }),
-    head: new THREE.MeshStandardMaterial({ color: '#f4f4ee', roughness: 0.2, emissive: '#fff0cf', emissiveIntensity: 0.15 }), tail: new THREE.MeshStandardMaterial({ color: '#8e1414', roughness: 0.3, emissive: '#ff1a10', emissiveIntensity: 0.1 }),
+    head: new THREE.MeshStandardMaterial({ color: '#c9ccc8', roughness: 0.55, emissive: '#fff0cf', emissiveIntensity: 0.15 }), tail: new THREE.MeshStandardMaterial({ color: '#8e1414', roughness: 0.3, emissive: '#ff1a10', emissiveIntensity: 0.1 }),
   };
 }

@@ -1,36 +1,41 @@
 import * as THREE from 'three';
-import { HALF, SEA, LAND, LANDMARKS, VIEWS } from '../city.js';
+import { HALF, SEA, SEA_MASK, LANDMARKS, VIEWS } from '../city.js';
 import { clamp, lerp, smooth, fbm, noise2, makeCanvas, makeRng } from '../util.js';
 
-const N = 450, STEP = (HALF * 2) / N, W = N + 1;
+const N = SEA_MASK.n - 1, STEP = SEA_MASK.step, W = N + 1;
 
-function polyDist(P, x, z) {
-  let d = 1e12, inside = false;
-  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-    const [ax, az] = P[i], [bx, bz] = P[j], ex = bx - ax, ez = bz - az;
-    const t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez), 0, 1);
-    const dx = x - ax - ex * t, dz = z - az - ez * t; d = Math.min(d, dx * dx + dz * dz);
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
-  }
-  return inside ? Math.sqrt(d) : -Math.sqrt(d);
+/** Exact distance (in cells) to the nearest cell where mask === v. */
+function distance(mask, v) {
+  const INF = 1e9, D = new Float32Array(W * W), f = new Float32Array(W), d = new Float32Array(W), idx = new Int32Array(W), z = new Float32Array(W + 1);
+  for (let i = 0; i < D.length; i++) D[i] = mask[i] === v ? 0 : INF;
+  const line = (get, set) => {
+    for (let q = 0; q < W; q++) f[q] = get(q); let k = 0; idx[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < W; q++) { let s; do { const p = idx[k]; s = (f[q] + q * q - f[p] - p * p) / (2 * q - 2 * p); } while (s <= z[k] && --k >= 0); idx[++k] = q; z[k] = s; z[k + 1] = INF; }
+    k = 0; for (let q = 0; q < W; q++) { while (z[k + 1] < q) k++; d[q] = (q - idx[k]) ** 2 + f[idx[k]]; } for (let q = 0; q < W; q++) set(q, d[q]);
+  };
+  for (let x = 0; x < W; x++) line((q) => D[q * W + x], (q, a) => (D[q * W + x] = a));
+  for (let y = 0; y < W; y++) line((q) => D[y * W + q], (q, a) => (D[y * W + q] = a));
+  for (let i = 0; i < D.length; i++) D[i] = Math.sqrt(D[i]); return D;
 }
-export const beachness = (x, z) => smooth(760, 930, z) * smooth(-330, -120, x);
+/** 1 along the open-sea beach from Clifton to Sea View. */
+export const beachness = (x, z) => smooth(1080, 1180, z) * smooth(-780, -690, x) * (1 - smooth(640, 800, x));
 
 export class Terrain {
   constructor() {
-    this.sd = new Float32Array(W * W); this.h = new Float32Array(W * W);
+    const mask = new Uint8Array(W * W); { let i = 0, v = 0; for (const run of SEA_MASK.rle) { if (v) mask.fill(1, i, i + run); i += run; v ^= 1; } }
+    const toSea = distance(mask, 1), toLand = distance(mask, 0); let sd = new Float32Array(W * W);
+    for (let i = 0; i < sd.length; i++) sd[i] = mask[i] ? 0.5 - toLand[i] : toSea[i] - 0.5;
+    for (let k = 0; k < 2; k++) { const o = new Float32Array(sd); for (let j = 1; j < N; j++) for (let i = 1; i < N; i++) { const q = j * W + i; o[q] = (sd[q] * 4 + (sd[q - 1] + sd[q + 1] + sd[q - W] + sd[q + W]) * 2 + sd[q - W - 1] + sd[q - W + 1] + sd[q + W - 1] + sd[q + W + 1]) / 16; } sd = o; }
+    this.sd = sd; this.h = new Float32Array(W * W); const flat = Object.values(LANDMARKS);
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
-      const x = i * STEP - HALF, z = j * STEP - HALF;
-      let d = -1e9; for (const P of LAND) d = Math.max(d, polyDist(P, x, z));
-      d += (noise2(x * 0.02, z * 0.02) - 0.5) * 7;
-      this.sd[j * W + i] = d;
-      const b = beachness(x, z), w = lerp(9, 76, b);
-      let h;
+      const x = i * STEP - HALF, z = j * STEP - HALF, b = beachness(x, z), d = (sd[j * W + i] = sd[j * W + i] * STEP + (noise2(x * 0.02, z * 0.02) - 0.5) * 6 * b + 18 * b);
+      const w = lerp(9, 76, b); let h;
       if (d >= w) h = 0;
       else if (d > 0) { const t = d / w; h = SEA * (1 - t) * (1 - t * 0.35) + b * Math.sin(t * Math.PI) * (noise2(x * 0.05, z * 0.09) - 0.4) * 0.9; }
       else h = SEA + Math.max(d * lerp(0.35, 0.05, b), -7);
+      if (d < w) for (const l of flat) { const k = 1 - smooth(l.r - 6, l.r + 16, Math.hypot(x - l.pos[0], z - l.pos[1])); if (k > 0) { h *= 1 - k; } }
       if (d > 60) {
-        const north = smooth(-1290, -1720, z), nw = smooth(-1230, -1650, x) * smooth(-300, -520, z);
+        const north = smooth(-1660, -2060, z), nw = smooth(-1660, -2050, x) * smooth(-300, -620, z);
         const k = Math.max(north, nw); if (k > 0) h += k * (26 + 120 * fbm(x * 0.0042, z * 0.0042, 5) ** 1.6);
       }
       this.h[j * W + i] = h;
@@ -53,7 +58,7 @@ export class Terrain {
       const x = ((i + 0.5) / S) * HALF * 2 - HALF, z = ((j + 0.5) / S) * HALF * 2 - HALF;
       const d = this.shore(x, z), b = beachness(x, z), h = d > 60 ? this.height(x, z) : 0, n = fbm(x * 0.03, z * 0.03, 3);
       let r = lerp(158, 176, n), gg = lerp(145, 160, n), bb = lerp(126, 138, n);
-      if (b > 0) { const k = b * smooth(112, 88, d + n * 10); r = lerp(r, 214, k); gg = lerp(gg, 188, k); bb = lerp(bb, 146, k); }
+      if (b > 0) { const k = b * smooth(108, 84, d + n * 10); r = lerp(r, 214, k); gg = lerp(gg, 188, k); bb = lerp(bb, 146, k); }
       if (d < 26 && b < 0.99) { const k = (1 - b) * smooth(30, 10, d + n * 14); r = lerp(r, 104, k); gg = lerp(gg, 104, k); bb = lerp(bb, 82, k); }
       const wet = smooth(15, 1, d); r *= 1 - wet * 0.36; gg *= 1 - wet * 0.34; bb *= 1 - wet * 0.26;
       if (h > 0.5) { const k = clamp(h / 12, 0, 1), m = 0.82 + n * 0.36; r = lerp(r, 172 * m, k); gg = lerp(gg, 146 * m, k); bb = lerp(bb, 114 * m, k); }
@@ -70,15 +75,14 @@ export class Terrain {
     g.lineCap = 'butt'; for (const [q, x, z, w] of VIEWS) { const l = LANDMARKS[q]; g.strokeStyle = l.park ? 'rgba(104,128,66,.9)' : 'rgba(186,172,150,.9)'; g.lineWidth = w * 1.9 * k; g.beginPath(); g.moveTo(T(l.pos[0]), T(l.pos[1])); g.lineTo(T(x), T(z)); g.stroke(); }
     // dusty open plots, and dry verges along the railway
     const rng = makeRng(5);
-    for (let i = 0; i < 260; i++) { const x = rng.range(-1300, 1300), z = rng.range(-1250, 900); if (this.shore(x, z) > 40) blob(x, z, rng.range(12, 46), rng.chance(0.25) ? '120,130,82' : '190,166,128', 0.35); }
-    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(122,108,90,.9)'; g.lineWidth = 15 * k; g.beginPath();
-    net.rail.x.forEach((x, i) => g.lineTo(T(x), T(net.rail.z[i]))); g.stroke();
+    for (let i = 0; i < 420; i++) { const x = rng.range(-1640, 1640), z = rng.range(-1640, 1500); if (this.shore(x, z) > 40) blob(x, z, rng.range(12, 46), rng.chance(0.25) ? '120,130,82' : '190,166,128', 0.35); }
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(122,108,90,.9)'; g.lineWidth = 15 * k; for (const r of net.rails) { g.beginPath(); r.x.forEach((x, i) => g.lineTo(T(x), T(r.z[i]))); g.stroke(); }
     this.canvas = c;
     return c;
   }
 
   mesh(material) {
-    const group = new THREE.Group(), C = 15;
+    const group = new THREE.Group(), C = 14, fp = [], fn = [], fi = [];
     for (let cj = 0; cj < N; cj += C) for (let ci = 0; ci < N; ci += C) {
       let flat = true;
       for (let j = cj; j <= cj + C && flat; j++) for (let i = ci; i <= ci + C; i++) if (this.h[j * W + i] !== 0) { flat = false; break; }
@@ -90,11 +94,13 @@ export class Terrain {
         nor.push(nx * k, 2 * STEP * k, nz * k);
         if (i < n && j < n) { const p = j * (n + 1) + i; idx.push(p, p + n + 1, p + 1, p + 1, p + n + 1, p + n + 2); }
       }
+      if (flat) { const b = fp.length / 3; fp.push(...pos); fn.push(...nor); fi.push(...idx.map((q) => q + b)); continue; }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
       const m = new THREE.Mesh(g, material); m.receiveShadow = true; group.add(m);
     }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(fn, 3)); g.setIndex(fi); const m = new THREE.Mesh(g, material); m.receiveShadow = true; group.add(m);
     return group;
   }
   /** Shore distance as a texture for the water shader. */

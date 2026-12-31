@@ -6,7 +6,7 @@ const V = 1 / 24; // texture v per metre
 /** All road surfaces, kerbs, medians, flyover structures and the railway. */
 export function buildRoads(net, mats, colliders) {
   const group = new THREE.Group();
-  const strips = { minor: new Strip(), second: new Strip(), major: new Strip(), plain: new Strip() };
+  const strips = {}; for (const k of ['minor', 'second', 'major', 'plain']) { strips[k] = new Strip(); strips[k + 'R'] = new Strip(); }
   const yOf = { minor: 0.03, second: 0.05, major: 0.06 };
   const chunks = new Map();
   const at = (x, z) => { const k = `${Math.floor(x / 300)},${Math.floor(z / 300)}`; let g = chunks.get(k); if (!g) chunks.set(k, (g = new Geo())); return g; };
@@ -18,7 +18,7 @@ export function buildRoads(net, mats, colliders) {
     // follow gentle curves with fewer segments
     const st = r.type === 'minor' ? r.n - 1 : r.fly ? 1 : 2, idx = [];
     for (let i = 0; i < r.n - 1; i += st) idx.push(i); idx.push(r.n - 1);
-    strips[r.type].ribbon(r, idx, y);
+    strips[r.type + (r.rough ? 'R' : '')].ribbon(r, idx, y);
     if (r.type === 'minor') continue;
 
     const P = (i, lat, h) => [r.x[i] + r.tz[i] * lat, h, r.z[i] - r.tx[i] * lat];
@@ -26,7 +26,9 @@ export function buildRoads(net, mats, colliders) {
     for (let i = 0; i < r.n - 1; i += step) {
       const j = i + 1, mx = (r.x[i] + r.x[j]) / 2, mz = (r.z[i] + r.z[j]) / 2, h0 = r.h[i], h1 = r.h[j], g = at(mx, mz), s0 = i * r.step / 8, s1 = j * r.step / 8;
       const lifted = h0 > 0.02 || h1 > 0.02;
-      if (r.median && !net.inNode(mx, mz, 1.5) && !lifted) {
+      if (r.median && r.barrier && !net.inNode(mx, mz, 1.5) && !lifted) { // concrete barriers, painted and scuffed, instead of a planted median
+        const w0 = 0.42, w1 = 0.13, h = 0.95, bc = rgb(Math.floor(i / 2) % 4 === 0 ? '#5f86a8' : '#c9c3b6'); g.quad(P(j, w0, 0), P(i, w0, 0), P(i, w1, h), P(j, w1, h), bc, L.PLAIN); g.quad(P(i, -w0, 0), P(j, -w0, 0), P(j, -w1, h), P(i, -w1, h), bc, L.PLAIN); g.quad(P(i, -w1, h), P(j, -w1, h), P(j, w1, h), P(i, w1, h), bc, L.PLAIN); if (i % 2 === 0) colliders.rect(mx, mz, 0.4, r.step + 0.1, Math.atan2(r.tx[i], r.tz[i]), 0.95);
+      } else if (r.median && !net.inNode(mx, mz, 1.5) && !lifted) {
         const w = r.median, k = 0.22;
         g.quad(P(j, w, 0), P(i, w, 0), P(i, w, k), P(j, w, k), kerbCol, L.KERB, [s1, 0, s0, 0.2]);
         g.quad(P(i, -w, 0), P(j, -w, 0), P(j, -w, k), P(i, -w, k), kerbCol, L.KERB, [s0, 0, s1, 0.2]);
@@ -55,8 +57,8 @@ export function buildRoads(net, mats, colliders) {
     }
   }
 
-  for (const n of Object.values(net.nodes)) {
-    strips.plain.disc(n.x, n.z, n.r, 0.075);
+  for (const n of net.nodes) {
+    strips[n.edges.filter((e) => e.rough).length * 2 >= n.edges.length ? 'plainR' : 'plain'].disc(n.x, n.z, n.r, 0.075);
     if (!n.ring) continue;
     const g = at(n.x, n.z), R = n.ring, K = 40;
     for (let i = 0; i < K; i++) {
@@ -67,7 +69,7 @@ export function buildRoads(net, mats, colliders) {
     colliders.circle(n.x, n.z, R, 30);
   }
 
-  railway(net, at);
+  for (const r of net.rails) railway(r, at);
 
   for (const [k, s] of Object.entries(strips)) for (const g of s.build()) {
     const m = new THREE.Mesh(g, mats.road[k]); m.receiveShadow = true; m.renderOrder = -1; group.add(m);
@@ -90,8 +92,8 @@ function flySection(g, r, i, j, P, h0, h1, s0, s1, conc) {
   if (!low) g.quad(P(i, w, h0 - 1), P(j, w, h1 - 1), P(j, -w, h1 - 1), P(i, -w, h0 - 1), conc, L.PLAIN);
 }
 
-function railway(net, at) {
-  const R = net.rail, steel = rgb('#7d7770'), wood = rgb('#6d5a48');
+function railway(R, at) {
+  const steel = rgb('#7d7770'), wood = rgb('#6d5a48');
   for (let i = 0; i < R.n - 1; i++) {
     const g = at(R.x[i], R.z[i]), P = (k, l, h) => [R.x[k] + R.tz[k] * l, h, R.z[k] - R.tx[k] * l];
     for (const o of [-2.4, 2.4]) for (const l of [o - 0.75, o + 0.75]) {

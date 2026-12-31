@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 export const TAU = Math.PI * 2;
+/** Phone vibration, once the player has touched the page. */
+export const buzz = (p) => { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); };
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -57,7 +59,7 @@ export function makeCanvas(w, h) {
 export const L = {
   PLAIN: 0, SANDSTONE: 1, APARTMENT: 2, PLASTER: 3, RIBBON: 4, GLASS: 5, FINS: 6,
   SHOPS_A: 7, SHOPS_B: 8, HOUSE: 9, ROOF: 10, WALL: 11, METAL: 12, KERB: 13, PAVER: 14, ADS: 15,
-  MARBLE: 16, GREEN: 17, STONE: 18,
+  MARBLE: 16, GREEN: 17, STONE: 18, TILE: 19,
 };
 
 /** Growable geometry with the vertex layout of the city material. */
@@ -118,13 +120,14 @@ export class Geo {
     }
   }
   build() {
-    const g = new THREE.BufferGeometry();
+    const g = new THREE.BufferGeometry(), n = this.count, nor = new Int8Array(n * 4), col = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { nor[i * 4 + k] = Math.round(this.n[i * 3 + k] * 127); col[i * 4 + k] = Math.min(255, Math.max(0, Math.round(this.c[i * 3 + k] * 255))); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); for (let i = 3; i < col.length; i += 4) col[i] = 255;
+    g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2));
     g.setAttribute('layer', new THREE.Float32BufferAttribute(this.l, 1));
-    g.setIndex(this.count > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
+    g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
     g.computeBoundingSphere();
     return g;
   }
