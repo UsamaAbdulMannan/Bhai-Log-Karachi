@@ -12,7 +12,8 @@ const CELL = 40, key = (x, z) => (Math.floor(x / CELL) + 512) * 1024 + Math.floo
 /** Thickness of the road surface: what you see and what you ride on. */
 export const SURF = 0.055;
 export class Network {
-  constructor(terrain) {
+  /** plan(net) runs once the main roads are down and returns plots that side streets must leave alone. */
+  constructor(terrain, plan) {
     this.terrain = terrain; this.roads = []; this.hash = new Map(); this.fhash = new Map(); this.rhash = new Map(); this.fly = [];
     this.nodes = NODES.map(([x, z, ring], id) => ({ id, x, z, ring: ring ?? 0, edges: [], r: 0 }));
     for (const [a, b, major, name, mid, fly] of EDGES) this._edge(name, a, b, major ? 'major' : 'second', mid, fly && { from: fly[0], to: fly[1], ramp: fly[2], h: fly[3], over: fly[4] });
@@ -22,8 +23,8 @@ export class Network {
     }
     this.rails = RAILS.map((r) => this._path(r.map(([x, z]) => new THREE.Vector3(x, 0, z)), 6)); this.rail = this.rails[0];
     for (const r of this.rails) for (let i = 0; i < r.n; i++) { const k = key(r.x[i], r.z[i]); let a = this.rhash.get(k); if (!a) this.rhash.set(k, (a = [])); a.push(r.x[i], r.z[i]); }
-    this._minor();
-    const SMART = new Set(['DHA', 'Clifton', 'Bath Island', 'Cantt', 'Civil Lines']), POOR = new Set(['Lyari', 'SITE', 'Korangi', 'Mehmoodabad', 'PIB Colony', 'Liaquatabad', 'Nazimabad', 'Keamari']), FINE = /Shahrah-e-Faisal|Khayaban|Marine Promenade|Sunset Boulevard|Zamzama|Saba Avenue|Club Road|Creek Avenue/; for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; /* smart: looked after, like DHA, Sea View, Cantt and Shahrah-e-Faisal. poor: hardly ever repaired. */ r.smart = SMART.has(D.name) || FINE.test(r.name); r.poor = !r.smart && POOR.has(D.name); r.rough = !r.smart && D.name !== 'Port'; r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); if (r.name === 'University Road' && r.type === 'major') { r.brt = r.barrier = r.rough = true; r.median = 3; r.lanes = [5.2, 8.9]; r.speed = 9; } }
+    this.keep = plan?.(this) ?? []; this._minor();
+    const SMART = new Set(['Muhammad Ali Society', 'DHA', 'Clifton', 'Bath Island', 'Cantt', 'Civil Lines']), POOR = new Set(['Shah Faisal Colony', 'Lyari', 'SITE', 'Korangi', 'Mehmoodabad', 'PIB Colony', 'Liaquatabad', 'Nazimabad', 'Keamari']), FINE = /Shahrah-e-Faisal|Khayaban|Marine Promenade|Sunset Boulevard|Zamzama|Saba Avenue|Club Road|Creek Avenue/; for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; /* smart: looked after, like DHA, Sea View, Cantt and Shahrah-e-Faisal. poor: hardly ever repaired. */ r.smart = SMART.has(D.name) || FINE.test(r.name); r.poor = !r.smart && POOR.has(D.name); r.rough = !r.smart && D.name !== 'Port'; r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); if (r.name === 'University Road' && r.type === 'major') { r.brt = r.barrier = r.rough = true; r.median = 3; r.lanes = [5.2, 8.9]; r.speed = 9; } }
     this.dust = new Map();
     this.out = { road: null, i: 0, lat: 0, s: 0, e: 1e9 };
   }
@@ -99,6 +100,7 @@ export class Network {
     if (!inBounds(x, z, -20) && !inBounds(x, z, 0)) return false;
     if (this.districtAt(x, z) !== D) return false;
     if (!this.buildable(x, z, 16)) return false;
+    for (const k of this.keep) { const dx = x - k.x, dz = z - k.z; if (dx * dx + dz * dz > 2500) continue; const s = Math.sin(k.yaw), c = Math.cos(k.yaw); if (Math.abs(dx * c - dz * s) < k.w / 2 + 6 && Math.abs(dx * s + dz * c) < k.d / 2 + 6) return false; }
     const f = this.flyAt(x, z);
     if (f && Math.abs(f.lat) < f.road.hw + 3 && f.h > 0.05 && f.h < 5) return false;
     return !this.nearRail(x, z, 13);

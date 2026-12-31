@@ -1,8 +1,9 @@
 // Real places, by latitude and longitude. tools/build-map.mjs snaps them onto the road network.
 // foot: how close a road may come; r: ground kept clear of ordinary buildings.
 /** The playable area: a square, plus an arm north-east that takes in Gulshan and University Road. */
-export const BOUNDS = { W: 1640, N: 2075, armX: 620 };
-export const inBounds = (x, z, pad = 0) => Math.abs(x) < BOUNDS.W + pad && z < BOUNDS.W + pad && z > -(x > BOUNDS.armX - pad ? BOUNDS.N : BOUNDS.W) - pad;
+/** E: the road east, past the airport side towards the National Highway and FAST. */
+export const BOUNDS = { W: 1640, N: 2075, armX: 620, E: { x: 2185, z0: -960, z1: -470 } };
+export const inBounds = (x, z, pad = 0) => (x > BOUNDS.W - 80 && x < BOUNDS.E.x + pad && z > BOUNDS.E.z0 - pad && z < BOUNDS.E.z1 + pad) || Math.abs(x) < BOUNDS.W + pad && z < BOUNDS.W + pad && z > -(x > BOUNDS.armX - pad ? BOUNDS.N : BOUNDS.W) - pad;
 export const PLACES = {
   tower: { name: 'Merewether Tower', ur: 'میری ویدر ٹاور', at: [24.8489, 66.9974], ring: 11, r: 14 },
   teen: { name: 'Teen Talwar', ur: 'تین تلوار', at: [24.8338, 67.0337], ring: 13, r: 14 },

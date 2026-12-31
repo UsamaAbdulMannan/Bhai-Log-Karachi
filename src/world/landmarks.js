@@ -165,6 +165,7 @@ function hedge(f, r, n) { const H = rgb('#6d8a45'); for (let i = 0; i < n; i++) 
 export function buildLandmarks(mat, colliders, net) {
   const group = new THREE.Group(), out = {};
   for (const [k, l] of Object.entries(LANDMARKS)) {
+    if (!build[k]) continue; // FAST is built in real.js
     const g = new Geo(), f = new Frame(g, l.pos[0], l.pos[1], l.yaw, colliders, 0, l.scale ?? 1); build[k](f);
     const m = new THREE.Mesh(g.build(), mat); m.castShadow = m.receiveShadow = true; group.add(m); out[k] = m;
   }

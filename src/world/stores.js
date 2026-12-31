@@ -4,7 +4,7 @@ import { geoX, geoZ } from '../city.js'; import { makeCanvas, makeRng } from '..
 
 const AT = [
   ['imtiaz', 24.9135, 67.0915], ['imtiaz', 24.8845, 67.0705], ['imtiaz', 24.808, 67.0605], ['chaseup', 24.872, 67.06], ['chaseup', 24.9045, 67.0745], ['chaseup', 24.862, 67.0215], ['kifayah', 24.8335, 67.0322], ['kifayah', 24.902, 67.0305],
-  ['kabab', 24.9095, 67.0835], ['kabab', 24.8225, 67.0315], ['kabab', 24.8755, 67.0615],
+  ['kabab', 24.8752, 67.0879], ['imtiaz', 24.8709, 67.0904], ['kabab', 24.9095, 67.0835], ['kabab', 24.8225, 67.0315], ['kabab', 24.8755, 67.0615],
   ['tune', 24.9105, 67.086, 'Gulshan Tuners', 'گلشن ٹیونرز'], ['tune', 24.8575, 67.0225, 'Saddar Auto Tuners', 'صدر آٹو ٹیونرز'], ['tune', 24.8135, 67.062, 'Khayaban Performance', 'خیابان پرفارمنس'], ['tune', 24.868, 67.0665, 'Tariq Road Tuners', 'طارق روڈ ٹیونرز'],
 ];
 const g3 = (en, ur, rs, hp, eg, c, sh) => [en, ur, rs, hp, eg, c, sh], g2 = (en, ur, rs, c, sh = 'box', does = {}) => [en, ur, rs, 0, 0, c, sh, does], wear = (en, ur, rs, type, A, B) => g2(en, ur, rs, A, 'box', { wear: [type, A, B] });

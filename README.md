@@ -46,6 +46,8 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **University Road** is dug up down the middle for the BRT Red Line, with barriers, diggers and half-built stations.
 - **Weather**: clear, cloudy, light rain, heavy rain, dust storm and fog. Only heavy rain floods the streets.
 - **People** walk, chat, smoke, spit gutka and shout at you if you hit them. Punch someone and he may well hit back. Knock a bike hard and its riders come off.
+- **Muhammad Ali Society**: Yunus Tabba Circle, Systems Limited in Sumya Business Avenue, Marina Executive Tower with Paysys Labs on the sixth floor (take the lift), and some twenty of the real shops around them.
+- **Shahrah-e-Faisal**: CDC House, Folio3, ibex, FTC, Caesar's Tower, Port Way, Fortune Tower and more, near their true places. The road runs on to the National Highway and the FAST campus, over a much shorter distance than the real one.
 - **Opening scene**: a moving comic cover with Mazar-e-Quaid, dacoits, Chhipa sahab and the Karachi police, drawn for the game by `tools/paint-opening.html`. It moves in layers while the city loads.
 - **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
