@@ -22,7 +22,7 @@
     window.heal = function () { try { if (+sessionStorage.healed > Date.now() - 120000) return false; sessionStorage.healed = Date.now(); } catch (e) { return false; } fetch(location.href, { cache: 'reload' }).catch(function () {}).then(function () { location.reload(); }); return true; };
     addEventListener('error', function (e) { var t = e.target && e.target.tagName; if (t === 'SCRIPT' || t === 'LINK') heal(); }, true);
   </script>
-  <script type="module" crossorigin src="./assets/index-DyxollkJ.js"></script>
+  <script type="module" crossorigin src="./assets/index-C2UXwnvA.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Cng5HG72.css">
 </head>
 <body class="loading">
