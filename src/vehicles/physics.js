@@ -3,14 +3,20 @@ import { SEA } from '../city.js'; import { BOUNDS } from '../places.js';
 
 const G = 9.8;
 /** `top` is the speed each one really reaches on the flat, in m/s; engine size sets both that and how hard it pulls. */
+const bike = (brand, label, cc, kmh, acc, o = {}) => ({ brand, label, short: label, cc: `${cc} cc`, bike: true, color: '#b01016', top: kmh / 3.6, acc, back: 1.9, brake: 11.5, grip: 10.8, rear: 1.16, steer: 0.64, a: 0.63, b: 0.62, k: 105, d: 12.4, mass: 0.38, sand: 0.7, voice: 'single', tone: 1, horn: 'bike', lean: 0.8, ...o });
+const auto = (brand, label, cc, kmh, acc, wb, o = {}) => ({ brand, label, short: label, cc: typeof cc === 'number' ? `${cc} cc` : cc, top: kmh / 3.6, acc, back: 9, brake: 13.6, grip: 11.4, rear: 1.04, steer: 0.55, a: wb / 2 + 0.05, b: wb / 2 - 0.05, k: 82, d: 11.5, mass: 1.25, sand: 0.62, voice: 'four', tone: 1, horn: 'car', lean: 0.95, ...o });
+const small = { steer: 0.6, k: 88, d: 12, mass: 0.95, lean: 0.9, brake: 13.2 }, tall = { grip: 10.6, k: 78, d: 11, mass: 1.6, sand: 0.74, lean: 1.2, steer: 0.54 }, truck = { grip: 10.2, k: 76, d: 10.6, mass: 2, sand: 0.84, lean: 1.3, steer: 0.52, brake: 12.6, tone: 0.72 }, ev = { voice: 'electric', tone: 1 };
+export const BRANDS = [['honda', 'Honda', 'ہونڈا'], ['suzuki', 'Suzuki', 'سوزوکی'], ['toyota', 'Toyota', 'ٹویوٹا'], ['byd', 'BYD', 'بی وائی ڈی'], ['haval', 'Haval', 'ہیول']];
 export const RIDES = {
-  cb150: { label: 'CB 150F', short: 'CB 150F', bike: true, color: '#b01016', top: 34, acc: 6.4, back: 1.9, brake: 13, grip: 11.4, rear: 1.18, steer: 0.62, a: 0.66, b: 0.66, k: 110, d: 13, mass: 0.42, sand: 0.72, voice: 'single', tone: 1, horn: 'bike', lean: 0.8 },
-  cg125: { label: 'CG 125', short: 'CG 125', bike: true, color: '#b01016', top: 30, acc: 5.3, back: 1.9, brake: 11.5, grip: 10.8, rear: 1.16, steer: 0.64, a: 0.62, b: 0.6, k: 105, d: 12, mass: 0.38, sand: 0.7, voice: 'single', tone: 0.82, horn: 'bike', lean: 0.8 },
-  gd110: { label: 'GD 110S', short: 'GD 110S', bike: true, color: '#474d55', top: 28, acc: 4.5, back: 1.9, brake: 11.8, grip: 11, rear: 1.17, steer: 0.64, a: 0.64, b: 0.61, k: 105, d: 12.5, mass: 0.38, sand: 0.7, voice: 'single', tone: 1.08, horn: 'bike', lean: 0.8 },
-  cd70: { label: 'CD 70', short: 'CD 70', bike: true, color: '#b01016', top: 23, acc: 3.4, back: 1.9, brake: 10.5, grip: 10.4, rear: 1.14, steer: 0.68, a: 0.6, b: 0.57, k: 100, d: 12, mass: 0.32, sand: 0.66, voice: 'single', tone: 1.28, horn: 'bike', lean: 0.8 },
-  civic: { label: 'Civic', short: 'Civic', color: '#cdd1d3', top: 43, acc: 7.4, back: 9, brake: 14, grip: 11.6, rear: 1.04, steer: 0.55, a: 1.42, b: 1.315, k: 82, d: 11.5, mass: 1.35, sand: 0.6, voice: 'four', tone: 1, horn: 'car', lean: 0.9 },
-  corolla: { label: 'Corolla', short: 'Corolla', color: '#23272d', top: 40, acc: 6.6, back: 9, brake: 13.4, grip: 11.2, rear: 1.04, steer: 0.55, a: 1.36, b: 1.34, k: 80, d: 11.2, mass: 1.3, sand: 0.62, voice: 'four', tone: 0.94, horn: 'car', lean: 1 },
-  swift: { label: 'Swift', short: 'Swift', color: '#a3161f', top: 38, acc: 6.7, back: 8.5, brake: 13.8, grip: 11.9, rear: 1.05, steer: 0.6, a: 1.22, b: 1.23, k: 88, d: 12, mass: 1.02, sand: 0.62, voice: 'four', tone: 1.1, horn: 'car', lean: 0.85 },
+  cb150: bike('honda', 'CB 150F', 150, 122, 6.4, { brake: 13, grip: 11.4, rear: 1.18, steer: 0.62, a: 0.66, b: 0.66, k: 110, d: 13, mass: 0.42, sand: 0.72 }),
+  cg125: bike('honda', 'CG 125', 125, 108, 5.3, { a: 0.62, b: 0.6, d: 12, tone: 0.82 }),
+  cd70: bike('honda', 'CD 70', 70, 83, 3.4, { brake: 10.5, grip: 10.4, rear: 1.14, steer: 0.68, a: 0.6, b: 0.57, k: 100, d: 12, mass: 0.32, sand: 0.66, tone: 1.28 }),
+  gd110: bike('suzuki', 'GD 110S', 110, 101, 4.5, { color: '#474d55', brake: 11.8, grip: 11, rear: 1.17, a: 0.64, b: 0.61, d: 12.5, tone: 1.08 }),
+  civic: auto('honda', 'Civic RS', 1498, 200, 7.8, 2.735, { brake: 14.2, grip: 11.8 }), city: auto('honda', 'City', 1199, 165, 5.6, 2.6, { tone: 1.05, mass: 1.1 }), hrv: auto('honda', 'HR-V', 1498, 170, 6.8, 2.61, { ...tall, mass: 1.4, grip: 11 }),
+  alto: auto('suzuki', 'Alto', 658, 140, 4.4, 2.46, { ...small, mass: 0.7, tone: 1.25, steer: 0.64 }), cultus: auto('suzuki', 'Cultus', 998, 150, 5, 2.425, { ...small, tone: 1.16 }), swift: auto('suzuki', 'Swift', 1197, 165, 6.4, 2.45, { ...small, grip: 11.9, rear: 1.05, tone: 1.1 }), every: auto('suzuki', 'Every', 658, 120, 3.9, 2.43, { ...small, mass: 0.95, grip: 9.8, lean: 1.3, tone: 1.2 }),
+  corolla: auto('toyota', 'Corolla', 1798, 190, 6.9, 2.7, { tone: 0.94, lean: 1 }), yaris: auto('toyota', 'Yaris', 1496, 175, 6, 2.55, { tone: 1.04, mass: 1.08 }), fortuner: auto('toyota', 'Fortuner', 2755, 180, 6.6, 2.745, truck), revo: auto('toyota', 'Hilux Revo', 2755, 175, 6.4, 3.085, truck),
+  atto3: auto('byd', 'Atto 3', 'Electric', 160, 7.2, 2.72, { ...tall, ...ev, mass: 1.7, grip: 11.2 }), seal: auto('byd', 'Seal', 'Electric', 180, 9.6, 2.92, { ...ev, mass: 2, grip: 12.2, brake: 14.4 }), shark6: auto('byd', 'Shark 6', 'Plug-in hybrid', 160, 8.4, 3.26, { ...truck, ...ev, mass: 2.6 }),
+  jolion: auto('haval', 'Jolion', 1497, 180, 6.4, 2.7, { ...tall, mass: 1.4 }), h6: auto('haval', 'H6', 1499, 190, 7.4, 2.738, tall),
 };
 export const RIDE_ORDER = Object.keys(RIDES);
 

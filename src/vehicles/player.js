@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, smooth } from '../util.js';
-import { vehicle } from './garage.js'; import { skin, vehicleMaterial } from './skins.js'; import { RIDES } from './physics.js';
+import { vehicle } from './garage.js'; import { skin, vehicleMaterial } from './skins.js'; import { AUTOS, auto, autoGlass, autoMaterial } from './autos.js'; import { HELMET_RED, makeHelmet } from './gear.js'; import { RIDES } from './physics.js';
 import { figure, figureMaterial, SKINS } from '../people/figures.js'; import { Body, ROW, rideSpec } from '../people/body.js';
 
 const col = (h) => ({ value: new THREE.Color(h) }), X = new THREE.Vector3(1, 0, 0);
@@ -9,25 +9,25 @@ export class Player {
   constructor(scene, lamps) { this.scene = scene; this.lamps = lamps; this.root = new THREE.Group(); scene.add(this.root); this.kept = {}; }
   /** The ride's file must already be loaded (see loadRide). */
   set(key) {
-    this.root.clear(); this.key = key; const k = (this.kept[key] ??= RIDES[key].bike ? this.bike(key) : this.car(key)); this.root.add(k.root); this.k = k; this.info = k.info; if (k.hat) k.hat.material.userData.paint.set(this.hatColour ?? '#101114'); return k;
+    this.root.clear(); this.key = key; const k = (this.kept[key] ??= RIDES[key].bike ? this.bike(key) : this.car(key)); this.root.add(k.root); this.k = k; this.info = k.info; if (k.hat) k.hat.material.userData.paint.set(this.hatColour ?? HELMET_RED); return k;
   }
   paint(colour) { this.k.paint.set(colour); }
   hat(colour) { this.hatColour = colour; if (this.k.hat) this.k.hat.material.userData.paint.set(colour); }
   /** A loose helmet for trying on. */
-  helmet(eye) { const H = vehicle('helmet'), o = this.mesh(H.body, vehicleMaterial(skin('helmet', true), { hi: true, color: '#101114', lamps: this.lamps, dust: 0 })); o.matrixAutoUpdate = false; o.userData.seat = new THREE.Matrix4().makeTranslation(0, eye[1] + 0.012 - H.info.y0, eye[2] - 0.085); this.scene.add(o); return o; }
+  helmet(eye) { const o = makeHelmet(this.lamps, this.hatColour), H = { info: { y0: o.userData.y0 } }; o.matrixAutoUpdate = false; o.userData.seat = new THREE.Matrix4().makeTranslation(0, eye[1] + 0.012 - H.info.y0, eye[2] - 0.085); this.scene.add(o); return o; }
   /** Clothes: shirt and trousers. */
   wear(a, b) { this.dress = [a, b]; for (const k of Object.values(this.kept)) if (k.tint) { k.tint.iA.value.set(a); k.tint.iB.value.set(b); } }
   mesh(g, m) { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; }
   car(key) {
-    const V = vehicle(key), m = vehicleMaterial(skin(key, true), { hi: true, color: RIDES[key].color, lamps: this.lamps, dust: 0.45 }), root = new THREE.Group(), hull = new THREE.Group(); root.add(hull); hull.add(this.mesh(V.body, m));
+    const V = auto(key), S = AUTOS[key], m = autoMaterial(key, { hi: true, lamps: this.lamps, dust: 0.45 }), root = new THREE.Group(), hull = new THREE.Group(), pane = new THREE.Mesh(V.glass, autoGlass()); root.add(hull); pane.renderOrder = 1; hull.add(this.mesh(V.body, m), pane);
     const wheels = V.info.wheels.map(([x, y, z, r]) => { const s = new THREE.Group(), o = this.mesh(V.wheel, m), f = new THREE.Group(); if (x < 0) f.rotation.y = Math.PI; f.add(o); s.add(f); s.position.set(x, y, z); root.add(s); return { s, o, side: Math.sign(x), x, y, z, r, front: z > 0 }; });
-    return { root, hull, wheels, paint: m.userData.paint, info: { len: V.info.len, wid: V.info.wid, wheels: V.info.wheels.map(([x, , z, r]) => ({ x, z, r, w: 0.2, front: z > 0 })) } };
+    return { root, hull, wheels, paint: m.userData.paint, pane, eye: [-S.W * 0.2, S.H - (S.H > 1.7 ? 0.32 : 0.265), (S.seatZ ?? 0.12) + 0.02], info: { len: V.info.len, wid: V.info.wid, wheels: V.info.wheels.map(([x, , z, r]) => ({ x, z, r, w: 0.2, front: z > 0 })) } };
   }
   bike(key) {
     const V = vehicle(key), fit = { grip: [0.322, 1.07, 0.212], seat: [0.915, -0.215], peg: [0.165, 0.4, -0.1], wide: [0.078, 0.098], ...V.info }, m = vehicleMaterial(skin(key, true), { hi: true, color: RIDES[key].color, lamps: this.lamps, dust: 0.8 }), root = new THREE.Group(), hull = new THREE.Group(), head = V.info.head, front = new THREE.Group(), inner = new THREE.Group(); root.add(hull); hull.add(this.mesh(V.body, m)); front.position.set(...head); inner.position.set(...head.map((v) => -v)); front.add(inner); hull.add(front); inner.add(this.mesh(V.front, m));
     const wf = this.mesh(V.wheelF, m), wr = this.mesh(V.wheelR, m); wf.position.set(0, V.info.front[1], V.info.front[0]); wr.position.set(0, V.info.rear[1], V.info.rear[0]); inner.add(wf); hull.add(wr);
     const fig = figure('rider'), data = new Float32Array(ROW), bones = new THREE.DataTexture(data, 57, 1, THREE.RGBAFormat, THREE.FloatType), tint = { iA: col('#33241b'), iB: col('#15161a'), iS: col('#d3a483') }, [sm, dm] = figureMaterial(fig, { bones, tint }), rider = this.mesh(fig.lods[0], sm); rider.customDepthMaterial = dm; rider.frustumCulled = false; hull.add(rider);
-    const H = vehicle('helmet'), hat = this.mesh(H.body, vehicleMaterial(skin('helmet', true), { hi: true, color: '#101114', lamps: this.lamps, dust: 0 })), eye = fig.info.eye; hat.matrixAutoUpdate = false; hat.userData.seat = new THREE.Matrix4().makeTranslation(0, eye[1] + 0.012 - H.info.y0, eye[2] - 0.085); H.body.computeBoundingBox(); hat.userData.rest = new THREE.Matrix4().makeRotationY(0.5).setPosition(0, fit.seat[0] - 0.1 - H.body.boundingBox.min.y, fit.seat[1] + 0.02); hull.add(hat); if (this.dress) { tint.iA.value.set(this.dress[0]); tint.iB.value.set(this.dress[1]); }
+    const hat = makeHelmet(this.lamps, this.hatColour), H = { body: hat.geometry, info: { y0: hat.userData.y0 } }, eye = fig.info.eye; hat.matrixAutoUpdate = false; hat.userData.seat = new THREE.Matrix4().makeTranslation(0, eye[1] + 0.012 - H.info.y0, eye[2] - 0.085); H.body.computeBoundingBox(); hat.userData.rest = new THREE.Matrix4().makeRotationY(0.5).setPosition(0, fit.seat[0] - 0.1 - H.body.boundingBox.min.y, fit.seat[1] + 0.02); hull.add(hat); if (this.dress) { tint.iA.value.set(this.dress[0]); tint.iB.value.set(this.dress[1]); }
     return { root, hull, front, wf, wr, rider, hat, fit, tint, paint: m.userData.paint, bones, data, body: new Body(fig.info.joints), axis: new THREE.Vector3(0, 0.918, -0.396).normalize(), head: new THREE.Vector3(...head), foot: 1, look: 0, tuck: 0, info: { len: V.info.len, wid: V.info.wid, bike: true, wheels: [{ x: 0, z: V.info.front[0], r: V.info.front[1], w: fit.wide[0], front: true }, { x: 0, z: V.info.rear[0], r: V.info.rear[1], w: fit.wide[1], front: false }] } };
   }
   update(dt, car, t) {

@@ -1,0 +1,46 @@
+// The shape of a car from lines traced over the maker's own photos. Used by tools/build-autos.mjs to sculpt it and by autoskin.js to paint it.
+// Metres throughout: x to the car's left, y up, z forward, with the origin on the ground half way between the axles.
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; }, smax = (a, b, k) => -smin(-a, -b, k);
+/** Smooth curve through [t, v] points that never overshoots. A third value of 1 marks a crease. */
+export function line(pts) {
+  const P = pts[0][0] > pts.at(-1)[0] ? pts.slice().reverse() : pts, n = P.length; if (n === 1) return () => P[0][1]; const d = [], mL = [], mR = []; for (let i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0] || 1e-6));
+  for (let i = 0; i < n; i++) { if (i === 0) mL.push(d[0]), mR.push(d[0]); else if (i === n - 1) mL.push(d[n - 2]), mR.push(d[n - 2]); else if (P[i][2]) mL.push(d[i - 1]), mR.push(d[i]); else { const q = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]); mL.push(q); mR.push(q); } }
+  return (t) => { if (t <= P[0][0]) return P[0][1]; if (t >= P[n - 1][0]) return P[n - 1][1]; let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (P[m][0] <= t) a = m; else b = m; } const h = P[b][0] - P[a][0], u = (t - P[a][0]) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * P[a][1] + (u3 - 2 * u2 + u) * h * mR[a] + (-2 * u3 + 3 * u2) * P[b][1] + (u3 - u2) * h * mL[b]; };
+}
+/** Signed distance to any closed outline, negative inside. */
+export function outline(P) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const f = (x, y) => { if (x < x0 - 0.08 || x > x1 + 0.08 || y < y0 - 0.08 || y > y1 + 0.08) return 0.08; let d = 1e9, s = 1; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const ex = P[j][0] - P[i][0], ey = P[j][1] - P[i][1], wx = x - P[i][0], wy = y - P[i][1], t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey || 1e-9), 0, 1), bx = wx - ex * t, by = wy - ey * t; d = Math.min(d, bx * bx + by * by); const a = y >= P[i][1], b = y < P[j][1], c = ex * wy > ey * wx; if ((a && b && c) || (!a && !b && !c)) s = -s; } return s * Math.sqrt(d); }; f.box = [x0, y0, x1, y1]; return f;
+}
+/** Round the corners of an outline by running a spline through it. Points with a third value of 1 stay sharp. */
+export function round(P, sub = 6) { const n = P.length, o = []; for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], d = P[(i + 2) % n], A = b[2] ? b : a, D = c[2] ? c : d; for (let k = 0; k < sub; k++) { const t = k / sub; o.push([0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - A[q]) * t + (2 * A[q] - 5 * b[q] + 4 * c[q] - D[q]) * t * t + (3 * b[q] - A[q] - 3 * c[q] + D[q]) * t * t * t))); } } return o; }
+export const open = (P, sub = 6) => { const n = P.length, o = []; for (let i = 0; i < n - 1; i++) { const b = P[i], c = P[i + 1], A = b[2] ? b : P[i - 1] ?? b, D = c[2] ? c : P[i + 2] ?? c; for (let k = 0; k < sub; k++) { const t = k / sub; o.push([0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - A[q]) * t + (2 * A[q] - 5 * b[q] + 4 * c[q] - D[q]) * t * t + (3 * b[q] - A[q] - 3 * c[q] + D[q]) * t * t * t))); } } o.push(P[n - 1].slice(0, 2)); return o; };
+
+const cache = new Map();
+/** Everything derived from one spec: the surface, and how to unroll its nose and tail. */
+export function autobody(S) {
+  if (cache.has(S)) return cache.get(S);
+  const hw = S.W / 2, [fa, ra] = [S.wb / 2, -S.wb / 2], z1 = S.nose.reduce((m, p) => Math.max(m, p[1]), -9), z0 = S.tail.reduce((m, p) => Math.min(m, p[1]), 9);
+  const nose = line(S.nose), tail = line(S.tail), deck = line(S.deck), roof = line(S.roof), plan = line(S.plan), sill = line(S.sill), cab = line(S.cab), beltW = S.cabZ ? line(S.cabZ) : () => 1, nR = S.nR ?? [0.3, 2.6], tR = S.tR ?? [0.22, 2.8], crown = S.crown ? line(S.crown) : () => 0.045, cP = S.crownP ?? 4;
+  // side panels: rows of [height (number or line along z), how far out, crease?]
+  const rows = S.rows.map(([y, dx, c]) => [Array.isArray(y) ? line(y) : () => y, Array.isArray(dx) ? line(dx) : () => dx, c]), ZS = 0.04, YS = 0.01, nz = Math.ceil((z1 - z0 + 0.4) / ZS) + 1, ny = Math.ceil((S.H + 0.2) / YS) + 1, T = new Float32Array(nz * ny); for (let i = 0; i < nz; i++) { const z = z0 - 0.2 + i * ZS, l = line(rows.map(([y, dx, c]) => [y(z), dx(z), c]).sort((a, b) => a[0] - b[0])); for (let j = 0; j < ny; j++) { const y = j * YS; T[i * ny + j] = l(y); } }
+  const sp = (t) => { const s = 1 - t, t2 = t * t, t3 = t2 * t; return [(s * s * s) / 6, (3 * t3 - 6 * t2 + 4) / 6, (-3 * t3 + 3 * t2 + 3 * t + 1) / 6, t3 / 6]; }, sec = (y, z) => { const a = clamp((z - z0 + 0.2) / ZS, 1, nz - 2.001), b = clamp(y / YS, 1, ny - 2.001), i = a | 0, j = b | 0, A = sp(a - i), Q = sp(b - j); let s = 0; for (let p = 0; p < 4; p++) { const r = (i + p - 1) * ny + j; s += A[p] * (T[r - 1] * Q[0] + T[r] * Q[1] + T[r + 1] * Q[2] + T[r + 2] * Q[3]); } return s; }; // smooth to the second order, so reflections flow
+  const slope = (f, z) => (f(z + 0.02) - f(z - 0.02)) / 0.04, wy = S.wr, ar = S.ar ?? S.wr + 0.075, ay = S.ay ?? wy, axles = [fa, ra], flare = S.flare ?? 0.012;
+  const side = (y, z) => plan(z) + sec(y, z) + flare * Math.exp(-(((Math.min(Math.hypot(y - ay, z - fa), Math.hypot(y - ay, z - ra)) - ar - 0.03) / 0.05) ** 2)) * (y < S.belt ? 1 : 0), front = (x, y) => nose(y) - nR[0] * (Math.abs(x) / hw) ** nR[1], back = (x, y) => tail(y) + tR[0] * (Math.abs(x) / hw) ** tR[1];
+  const gR = S.glassR ?? 0.15, mid = S.mid ?? -0.3, rz = S.roof.map((p) => p[0]), roofZ = S.roofZ ?? [Math.min(...rz) + 0.01, Math.max(...rz) - 0.01], rc = S.roofCrown ?? 0.035, cuts = (S.cuts ?? []).map(([end, P, d, r]) => [end, outline(P), d, r ?? 0.012]), [r1, r2, r3, kb] = S.radii ?? [0.07, 0.055, 0.09, 0.03];
+  const roofAt = (x, z) => { const zz = z + gR * x * x * (z > mid ? 1 : -1); return roof(zz) - rc * (Math.abs(x) / 0.6) ** 2.6; }, cabAt = (y, z) => cab(y) * beltW(z);
+  const shell = (x, y, z) => { const ax = Math.abs(x), W = side(y, z), q = ax / Math.max(0.2, plan(z)); let d = smax((y - deck(z) + crown(z) * q ** cP) / Math.hypot(1, slope(deck, z)), ax - W, S.shoulder ? S.shoulder : r1); d = smax(d, sill(z) - y, 0.035); d = smax(d, (z - front(x, y)) * 0.93, r2); d = smax(d, (back(x, y) - z) * 0.93, r2); if (!S.noCab) { const zz = z + gR * ax * ax * (z > mid ? 1 : -1); let c = smax((y - roofAt(x, z)) / Math.hypot(1, slope(roof, zz)), ax - cabAt(y, z), r3); c = Math.max(c, S.belt - 0.25 - y, z - roofZ[1], roofZ[0] - z); if (S.cabTail) c = smax(c, back(x, y) - z, 0.05); d = smin(d, c, kb); } return d; };
+  const f = (x, y, z) => { let d = shell(x, y, z); if (d > 0.12) return d; const ax = Math.abs(x); if (S.bed && z < S.bed[0] && y > S.bed[1] - 0.05) d = Math.max(d, -Math.max(ax - S.bed[3], S.bed[1] - y, S.bed[2] - z, z - S.bed[0] + 0.02)); for (const [end, g, dep, r] of cuts) { if (end === 'f' ? z < z1 - 0.75 : end === 'r' ? z > z0 + 0.75 : false) continue; const q = end === 's' ? g(z, y) : g(ax, y); if (q < r) d = Math.max(d, d + dep * sm(r, -r, q)); } for (const a of axles) { const e = Math.hypot(y - ay, z - a) - ar; if (e < 0.03) d = smax(d, -smax(e, side(y, z) - 0.36 - ax, 0.01), 0.01); } return d; };
+  // unrolled nose and tail: distance out from the middle, carrying on round the corner
+  const unF = (x, y, z) => Math.abs(x) + Math.max(0, nose(clamp(y, 0.05, S.H)) - z), unR = (x, y, z) => Math.abs(x) + Math.max(0, z - tail(clamp(y, 0.05, S.H)));
+  /** Traced points to unrolled ones: [x, y] seen from the front, or [z, y, 's'] seen from the side. */
+  const roll = (end) => (P) => P.map((p) => { const [a, y, k] = p, fr = end === 'f'; if (k === 's') return [side(y, a) + (fr ? nose(y) - a : a - tail(y)), y, p[3]]; const R = fr ? nR : tR; return [a + R[0] * (a / hw) ** R[1], y, k]; });
+  const B = { S, f, shell, side, front, back, roofAt, cabAt, nose, tail, deck, roof, plan, unF, unR, rollF: roll('f'), rollR: roll('r'), z0, z1, hw, fa, ra, wy, ar, ay, axles, zF: S.zF ?? fa + ar + 0.03, zR: S.zR ?? ra - ar - 0.03, sF: hw + (z1 - (S.zF ?? fa + ar + 0.03)) + 0.12, sR: hw + ((S.zR ?? ra - ar - 0.03) - z0) + 0.12 }; cache.set(S, B); return B;
+}
+/** Atlas layout, as fractions of the sheet. */
+export const AR = { side: [0, 0, 1, 0.3], top: [0, 0.3, 1, 0.49], front: [0, 0.49, 0.5, 0.81], rear: [0.5, 0.49, 1, 0.95], decal: [0, 0.82, 0.5, 0.95], hF: 1.08 };
+/** Where a point of the body sits on the sheet. */
+export function autoUV(B, reg, x, y, z) {
+  const r = AR[reg]; let a, b; if (reg === 'side') { a = (B.z1 + 0.02 - z) / (B.z1 - B.z0 + 0.04); b = 1 - y / (B.S.H + 0.02); } else if (reg === 'top') { a = (B.z1 + 0.02 - z) / (B.z1 - B.z0 + 0.04); b = Math.abs(x) / (B.hw + 0.02); } else if (reg === 'front') { a = B.unF(x, y, z) / B.sF; b = 1 - y / (B.S.hF ?? AR.hF); } else { a = B.unR(x, y, z) / B.sR; b = 1 - y / (B.S.H + 0.02); } return [mix(r[0], r[2], clamp(a, 0.0006, 0.9994)), mix(r[1], r[3], clamp(b, 0.001, 0.999))];
+}
