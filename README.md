@@ -35,7 +35,7 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | Sound: all, music only, off | N | |
 | Pause | Esc | Start |
 
-Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick, Run and Jump on foot, in portrait or landscape. Drag anywhere else to look around.
+Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick, Run and Jump on foot. The game plays in landscape only: held upright, it asks you to turn the phone. Drag anywhere else to look around.
 
 ## The city
 

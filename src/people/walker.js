@@ -16,7 +16,7 @@ export class Walker {
   strike(kick) { if (this.state !== 'move' || this.en < 4) return false; this.kind = kick ? 'kick' : this.combo++ % 2 ? 'punch' : 'jab'; this.state = 'act'; this.done = false; this.en = Math.max(0, this.en - (kick ? 7 : 4)); this.crowd.set(this.me, this.kind); this.me.fade = 0.55; return true; }
   /** Up and over: about a metre high, and you keep your speed. */
   jump() { if (this.state !== 'move' || this.air || this.en < 3) return false; this.air = true; this.vy = 4.9; this.en -= 3; this.crowd.set(this.me, 'jump'); this.me.fade = 0.4; return true; }
-  use(clipTime = 2.6) { this.state = 'use'; this.t = clipTime; this.crowd.set(this.me, 'smoke'); this.me.ph = 0.1; }
+  use(clip = 'sip', clipTime = 3) { this.state = 'use'; this.t = clipTime; this.crowd.set(this.me, clip); this.me.ph = 0.06; }
   hurt(d, vx, vz, down) { if (this.state === 'fall' || this.state === 'rise') return; this.hp = Math.max(0, this.hp - d); this.vx = vx; this.vz = vz; if (this.hp <= 0 || down) { this.state = 'fall'; this.t = 0; this.crowd.set(this.me, 'fall'); } else { this.state = 'hit'; this.crowd.set(this.me, 'hit'); this.me.fade = 0.5; } }
   update(dt, inp, camYaw, blocks, onHit) {
     const m = this.me, l = Math.hypot(inp.mx, inp.my), run = (this.running = inp.run && l > 0.3 && !this.puffed && this.state === 'move'); let sp = 0; if (this.en < 2) this.puffed = true; else if (this.en > 30) this.puffed = false;
@@ -30,7 +30,7 @@ export class Walker {
       if (this.terrain.shore(x, z) < -6 && this.net.ground(x, z, this.y + 0.3) < SEA + 0.4) { x = this.x; z = this.z; }
     }
     this.speed = dt ? Math.hypot(x - this.x, z - this.z) / dt : 0; this.x = x; this.z = z; const gy = (this.gy = this.room ? this.room.y : this.net.ground(x, z, this.y + 0.4)); this.landed = false; if (this.air) { this.vy -= 13 * dt; this.y += this.vy * dt; if (this.vy < 0 && this.y <= gy) { this.y = gy; this.air = false; this.landed = true; } } else this.y = this.room ? gy : damp(this.y, gy, 16, dt);
-    const g = Math.min(this.speed, 9), once = ONCE[m.clip]; m.ph += once ? dt / once : dt * (m.clip === 'walk' ? Math.max(0.35, g / 1.85) : m.clip === 'run' ? g / 3.7 : m.clip === 'smoke' ? 1 / 6 : 1 / 5.5); if (once) m.ph = Math.min(1, m.ph); else m.ph -= Math.floor(m.ph);
+    const g = Math.min(this.speed, 9), once = ONCE[m.clip]; m.ph += once ? dt / once : dt * (m.clip === 'walk' ? Math.max(0.35, g / 1.85) : m.clip === 'run' ? g / 3.7 : m.clip === 'sip' || m.clip === 'eat' ? 1 / 3.6 : 1 / 5.5); if (once) m.ph = Math.min(1, m.ph); else m.ph -= Math.floor(m.ph);
     const foot = m.clip === 'walk' || m.clip === 'run' ? Math.floor(m.ph * 2) : -1; this.stepped = foot >= 0 && foot !== this.lastFoot; this.lastFoot = foot;
   }
   draw(dt) { const m = this.me; let [a, b, t] = this.crowd.row(m); if (m.fade < 1) { m.fade += dt / 0.16; b = a; a = m.from; t = clamp(m.fade, 0, 1); } this.crowd.put(m.type, 2, this.x, this.y, this.z, this.yaw, m.s, m.A, m.B, m.S, a, b, t, 0, 0, m.look ?? 0); if (m.cut !== undefined) this.crowd.hair(m.type, m.cut, m.hc, a, b, t, this.x, this.y, this.z, this.yaw, m.s); }

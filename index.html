@@ -14,9 +14,11 @@
   <meta name="theme-color" content="#231b16" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./app.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
 </head>
 <body class="loading">
+  <div id="turn" role="dialog" aria-label="Turn your phone sideways"><i></i><span class="ur" lang="ur" dir="rtl">فون سیدھا نہیں، چوڑا پکڑیں</span><strong>Turn your phone sideways</strong><p>Chalo Karachi plays in landscape only. Tap here if it does not turn by itself.</p></div>
   <canvas id="c" aria-label="Game view"></canvas>
 
   <div id="hud" aria-hidden="true">
@@ -48,6 +50,7 @@
       <p class="ur title-ur" lang="ur" dir="rtl">چلو کراچی</p>
       <h1>Chalo Karachi</h1>
       <div class="strip" aria-hidden="true"></div>
+      <p id="by">Developed by: <b>Usama Abdul Mannan</b></p>
       <div id="load"><i></i><span>Laying the roads</span></div>
       <div id="rides" role="group" aria-label="Choose your ride">
         <button data-type="bike" aria-pressed="true"><b>Bike</b></button>
