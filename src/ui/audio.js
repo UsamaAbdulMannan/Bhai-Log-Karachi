@@ -1,10 +1,10 @@
-import { clamp, lerp, smooth } from '../util.js'; import { asset } from '../world/textures.js'; import SFX from '../data/sfx.json'; import { TRACKS, TUBE, PAD } from './music.js';
+import { clamp, lerp, smooth } from '../util.js'; import { asset } from '../world/textures.js'; import SFX from '../data/sfx.json'; import { TRACKS, PAD } from './music.js';
 
 /** Engines, horns, crows and the sea are synthesised; voices and crashes are CC0 recordings. */
 export class Sound {
   constructor() { /* every start is with sound: switching it off lasts only until the game is closed */ this.mode = localStorage.getItem('ck.sound') === 'm' ? 'music' : 'all'; const m = +(localStorage.getItem('ck.music') ?? 0); this.track = m >= 0 && m < TRACKS.length ? m : 0; this.songs = {}; this.mine = []; }
-  /** The radio's songs, those on YouTube, then your own. Track -1 is silence. */
-  get list() { return [...TRACKS, ...TUBE, ...this.mine]; }
+  /** The radio's songs, then your own. Track -1 is silence. */
+  get list() { return [...TRACKS, ...this.mine]; }
   /** Plays one song from the list; only the radio's own are remembered for next time. */
   pick(i) { this.track = i; if (i >= 0 && i < TRACKS.length) localStorage.setItem('ck.music', i); this.click(); this.music(); return this.song; }
   start() {
@@ -21,14 +21,14 @@ export class Sound {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = dull ? 900 : 2400; bp.type = 'peaking'; bp.frequency.value = cyl === 1 ? 260 : 190; bp.gain.value = 5; bp.Q.value = 0.9; g.gain.value = 0; s.connect(f).connect(bp).connect(g).connect(this.fx); s.start(0, Math.random() * 0.2); return { s, f, g, cyl };
   }
   /** Everything, music only, or silence. */
-  setMode(m) { this.mode = m; this.tube?.volume(m === 'off' ? 0 : 55); localStorage.setItem('ck.sound', { all: '1', music: 'm', off: '0' }[m]); if (this.ctx) { const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(m === 'off' ? 0 : 0.85, t, 0.05); this.fx.gain.setTargetAtTime(m === 'all' ? 1 : 0, t, 0.05); } }
+  setMode(m) { this.mode = m; localStorage.setItem('ck.sound', { all: '1', music: 'm', off: '0' }[m]); if (this.ctx) { const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(m === 'off' ? 0 : 0.85, t, 0.05); this.fx.gain.setTargetAtTime(m === 'all' ? 1 : 0, t, 0.05); } }
   toggle() { this.setMode({ all: 'music', music: 'off', off: 'all' }[this.mode]); }
   get modeName() { return { all: 'On', music: 'Music only', off: 'Off' }[this.mode]; }
   get song() { return this.list[this.track] ?? { name: 'Music off', ur: '' }; }
   /** Asking for a song always means wanting to hear one. The first press while muted just brings the music back. */
   nextTrack() { if (this.mode === 'off') { this.setMode('music'); if (this.track >= 0) return this.pick(this.track); } return this.pick(this.track + 1 < this.list.length ? this.track + 1 : -1); }
   async music() {
-    if (!this.ctx) return; const i = this.track, tok = (this.tok = (this.tok ?? 0) + 1), c = this.ctx; if (this.cur) { const { s, g } = this.cur; g.gain.setTargetAtTime(0, c.currentTime, 0.18); setTimeout(() => { try { s.stop(); } catch { /* already stopped */ } }, 900); this.cur = null; } const T = this.list[i]; this.tube?.stop(); if (!T) return; if (T.yt) { this.tube?.play(T); return; }
+    if (!this.ctx) return; const i = this.track, tok = (this.tok = (this.tok ?? 0) + 1), c = this.ctx; if (this.cur) { const { s, g } = this.cur; g.gain.setTargetAtTime(0, c.currentTime, 0.18); setTimeout(() => { try { s.stop(); } catch { /* already stopped */ } }, 900); this.cur = null; } const T = this.list[i]; if (!T) return;
     if (T.blob) { // streamed from the file rather than unpacked whole, so a long song costs no memory
       const url = URL.createObjectURL(T.blob), el = new Audio(url), g = c.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(0.9, c.currentTime, 0.3); c.createMediaElementSource(el).connect(g).connect(this.mus); el.loop = this.mine.length < 2; el.onended = () => { if (tok === this.tok) { const k = this.mine.indexOf(T); this.pick(this.list.indexOf(this.mine[(k + 1) % this.mine.length])); } };
       this.cur = { g, s: { stop() { el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); URL.revokeObjectURL(url); } } }; el.onerror = () => this.bad?.(T); el.play().catch((e) => { if (tok === this.tok && e.name !== 'AbortError') this.bad?.(T); }); return;
