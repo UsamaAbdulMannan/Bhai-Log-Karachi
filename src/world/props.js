@@ -100,12 +100,12 @@ export class Props {
           if (!crossed(p.x, p.z)) {
             if (r.barrier && i % 3) { /* concrete barrier here */ } else
             if (i % 3 === 0) { { const on = power(r, s); lampD.push({ x: p.x, z: p.z, ry, y: 0.1, on }); if (on) for (const k of [-5, 5]) pools.push({ x: p.x + p.tz * k, z: p.z - p.tx * k, ry }); } colliders.circle(p.x, p.z, 0.28, 9); }
-            else if (rng.chance(0.62) && !(net.inNode(p.x, p.z, 75)?.ring)) { tree(p.x, p.z, z_sea(p.z) ? 'palm' : rng.chance(0.65) ? 'date' : 'neem', rng.range(0.55, 0.85)); colliders.circle(p.x, p.z, 0.32, 9); }
+            else if (net.planted(r, s) && rng.chance(0.62) && !(net.inNode(p.x, p.z, 75)?.ring)) { tree(p.x, p.z, z_sea(p.z) ? 'palm' : rng.chance(0.65) ? 'date' : 'neem', rng.range(0.55, 0.85)); colliders.circle(p.x, p.z, 0.32, 9); }
           }
         } else if (i % 2 === 0) { const l = (r.hw + 0.7) * (i % 4 ? 1 : -1), x = p.x + p.tz * l, z = p.z - p.tx * l; if (!crossed(x, z) && !net.inNode(x, z)) { const on = power(r, s); lampS.push({ x, z, ry: ry + (l > 0 ? Math.PI : 0), y: 0.1, on }); if (on) pools.push({ x: p.x + p.tz * l * 0.45, z: p.z - p.tx * l * 0.45, ry }); colliders.circle(x, z, 0.25, 9); } }
         for (const sd of [-1, 1]) {
           const l = (r.hw + r.walk - 1) * sd, x = p.x + p.tz * l, z = p.z - p.tx * l; if (crossed(x, z) || net.inNode(x, z)) continue;
-          if (rng.chance(0.2)) { tree(x, z, z_sea(z) ? 'palm' : 'neem', rng.range(0.6, 0.95)); colliders.circle(x, z, 0.32, 9); }
+          if (rng.chance(r.green ? 0.1 : r.smart ? 0.05 : 0.025)) { tree(x, z, z_sea(z) ? 'palm' : 'neem', rng.range(0.6, 0.95)); colliders.circle(x, z, 0.32, 9); }
           else if (rng.chance(0.1)) { carts.push({ x, z, ry: ry + Math.PI / 2 }); colliders.circle(x, z, 0.95, 2); }
           if (rng.chance(r.rough ? 0.62 : 0.34)) { const o = l + sd * 0.4 - sd * rng() * 1.4; people.push({ x: p.x + p.tz * o, z: p.z - p.tx * o, tx: p.tx, tz: p.tz, clean: !r.rough, across: !r.barrier && s > r.a.r + 14 && s < r.L - r.b.r - 14 ? [p.tz * sd, -p.tx * sd, Math.abs(o) * 2] : null }); }
         }
@@ -122,7 +122,7 @@ export class Props {
     for (let i = 0; i < 9000 && neems[0].length < 2600; i++) { const x = rng.range(-1640, 1640), z = rng.range(-700, 1400), d = terrain.shore(x, z); if (d > -13 && d < 11 && beachness(x, z) < 0.1 && net.query(x, z, true, null, q).e > 8 && ((x > -1000 && x < -200) || x > 800 || x < -1450)) neems[i % 2].push({ x, z, y: -3.4, ry: rng() * 6, s: rng.range(0.5, 0.8) }); }
     for (let i = 0; i < 34; i++) { const a = [[-1330, 200], [-1190, 330], [-1060, 160], [-940, 300], [-1400, 420]][i % 5]; boats.push({ x: a[0] + rng.range(-40, 40), z: a[1] + rng.range(-46, 46), y: -1.5, ry: rng.range(-0.5, 0.5) + (i % 2 ? 0 : 3.1), s: rng.range(0.8, 1.3) }); }
     // empty plots get trees and parked carts
-    for (let i = 0; i < 6000; i++) { const x = i < 5200 ? rng.range(-1620, 1620) : rng.range(640, 1620), z = i < 5200 ? rng.range(-1620, 1500) : rng.range(-2060, -1620); if (!net.buildable(x, z, 2) || net.query(x, z, false, null, q).e < 1.6 || net.nearRail(x, z, 8) || net.inNode(x, z, 6) || !clear(x, z, 1.4)) continue; tree(x, z, rng.chance(0.82) ? 'neem' : 'date', rng.range(0.55, 1.05)); colliders.circle(x, z, 0.35, 9); }
+    for (let i = 0; i < 6000; i++) { const x = i < 5200 ? rng.range(-1620, 1620) : rng.range(640, 1620), z = i < 5200 ? rng.range(-1620, 1500) : rng.range(-2060, -1620); if (!net.buildable(x, z, 2) || net.query(x, z, false, null, q).e < 1.6 || net.nearRail(x, z, 8) || net.inNode(x, z, 6) || !clear(x, z, 1.4) || rng.chance(0.74)) continue; tree(x, z, rng.chance(0.82) ? 'neem' : 'date', rng.range(0.55, 1.05)); colliders.circle(x, z, 0.35, 9); }
 
     for (const [[trunk, crown], m, list] of [[palmGeo(9), mats.frond, palms], [palmGeo(7, true), mats.frond, dates], [neemGeo(1), mats.leaf, neems[0]], [neemGeo(6), mats.leaf, neems[1]]]) { scatter(G, trunk, cityMat, list); scatter(G, crown, m, list); }
     const lampMat = new THREE.MeshStandardMaterial({ color: '#fff7e0', emissive: '#ffc27a', emissiveIntensity: 0 }); this.lampMat = lampMat; const dead = new THREE.MeshStandardMaterial({ color: '#8f948f', roughness: 0.4 }), tired = (this.tiredMat = lampMat.clone());

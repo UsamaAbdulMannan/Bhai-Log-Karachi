@@ -10,7 +10,7 @@ export function buildRoads(net, mats, colliders) {
   const yOf = { minor: 0.045, second: 0.05, major: 0.055 };
   const chunks = new Map();
   const at = (x, z) => { const k = `${Math.floor(x / 300)},${Math.floor(z / 300)}`; let g = chunks.get(k); if (!g) chunks.set(k, (g = new Geo())); return g; };
-  const kerbCol = rgb('#ffffff'), pave = rgb('#d8cfc2'), conc = rgb('#b9b2a6'), soil = rgb('#8f9a62');
+  const kerbCol = rgb('#ffffff'), pave = rgb('#d8cfc2'), conc = rgb('#b9b2a6'), soil = rgb('#8f9a62'), bare = rgb('#cdbfa4');
   const gap = {}, onOther = (r, x, z, pad) => { const q = net.query(x, z, false, r, gap); return !!q.road && q.e < pad; };
 
   for (const r of net.roads) {
@@ -32,7 +32,7 @@ export function buildRoads(net, mats, colliders) {
         const w = r.median, k = 0.22;
         g.quad(P(j, w, 0), P(i, w, 0), P(i, w, k), P(j, w, k), kerbCol, L.KERB, [s1, 0, s0, 0.2]);
         g.quad(P(i, -w, 0), P(j, -w, 0), P(j, -w, k), P(i, -w, k), kerbCol, L.KERB, [s0, 0, s1, 0.2]);
-        g.quad(P(i, -w, k), P(j, -w, k), P(j, w, k), P(i, w, k), soil, L.GREEN);
+        if (net.planted(r, i * r.step)) g.quad(P(i, -w, k), P(j, -w, k), P(j, w, k), P(i, w, k), soil, L.GREEN); else g.quad(P(i, -w, k), P(j, -w, k), P(j, w, k), P(i, w, k), bare, L.PAVER);
       }
       if (lifted) { flySection(g, r, i, j, P, h0, h1, s0, s1, conc); continue; }
       for (const sd of [1, -1]) {
@@ -64,7 +64,7 @@ export function buildRoads(net, mats, colliders) {
     for (let i = 0; i < K; i++) {
       const a = (i / K) * Math.PI * 2, b = ((i + 1) / K) * Math.PI * 2, c0 = [n.x + Math.cos(a) * R, n.z + Math.sin(a) * R], c1 = [n.x + Math.cos(b) * R, n.z + Math.sin(b) * R], u = (i / K) * 8;
       g.quad([c1[0], 0, c1[1]], [c0[0], 0, c0[1]], [c0[0], 0.4, c0[1]], [c1[0], 0.4, c1[1]], kerbCol, L.KERB, [u, 0, u + 0.2, 0.2]);
-      g.quad([c1[0], 0.4, c1[1]], [c0[0], 0.4, c0[1]], [n.x, 0.4, n.z], [n.x, 0.4, n.z], soil, L.GREEN, [0, 0, 1, 1]);
+      g.quad([c1[0], 0.4, c1[1]], [c0[0], 0.4, c0[1]], [n.x, 0.4, n.z], [n.x, 0.4, n.z], n.x < -900 ? bare : soil, n.x < -900 ? L.PAVER : L.GREEN, [0, 0, 1, 1]);
     }
     colliders.circle(n.x, n.z, R, 30);
   }

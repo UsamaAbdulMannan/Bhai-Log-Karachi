@@ -24,7 +24,7 @@ export class Network {
     this.rails = RAILS.map((r) => this._path(r.map(([x, z]) => new THREE.Vector3(x, 0, z)), 6)); this.rail = this.rails[0];
     for (const r of this.rails) for (let i = 0; i < r.n; i++) { const k = key(r.x[i], r.z[i]); let a = this.rhash.get(k); if (!a) this.rhash.set(k, (a = [])); a.push(r.x[i], r.z[i]); }
     this.keep = plan?.(this) ?? []; this._minor();
-    const SMART = new Set(['KDA Scheme 1', 'Karsaz', 'Muhammad Ali Society', 'DHA', 'Clifton', 'Bath Island', 'Cantt', 'Civil Lines']), POOR = new Set(['Dalmia', 'Shah Faisal Colony', 'Lyari', 'SITE', 'Korangi', 'Mehmoodabad', 'PIB Colony', 'Liaquatabad', 'Nazimabad', 'Keamari', 'Malir']), FINE = /Shahrah-e-Faisal|Khayaban|Marine Promenade|Sunset Boulevard|Zamzama|Saba Avenue|Club Road|Creek Avenue|Chundrigar|Ghazi Salahuddin|Fatima Jinnah Road|Johar Road/; this.poor = POOR; for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; /* smart: looked after, like DHA, Sea View, Cantt and Shahrah-e-Faisal. poor: hardly ever repaired. */ r.smart = SMART.has(D.name) || FINE.test(r.name); r.poor = !r.smart && POOR.has(D.name); r.rough = !r.smart && D.name !== 'Port'; r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); if (r.name === 'University Road' && r.type === 'major') { r.brt = r.barrier = r.rough = true; r.median = 3; r.lanes = [5.2, 8.9]; r.speed = 9; } }
+    const SMART = new Set(['KDA Scheme 1', 'Karsaz', 'Muhammad Ali Society', 'DHA', 'Clifton', 'Bath Island', 'Cantt', 'Civil Lines']), POOR = new Set(['Dalmia', 'Shah Faisal Colony', 'Lyari', 'SITE', 'Korangi', 'Mehmoodabad', 'PIB Colony', 'Liaquatabad', 'Nazimabad', 'Keamari', 'Malir']), FINE = /Shahrah-e-Faisal|Khayaban|Marine Promenade|Sunset Boulevard|Zamzama|Saba Avenue|Club Road|Creek Avenue|Chundrigar|Ghazi Salahuddin|Fatima Jinnah Road|Johar Road/; this.poor = POOR; for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; /* smart: looked after, like DHA, Sea View, Cantt and Shahrah-e-Faisal. poor: hardly ever repaired. */ r.smart = SMART.has(D.name) || FINE.test(r.name); /* few of Karachi's roads are planted, and those only in places */ r.green = /^(Shahrah-e-Faisal|Marine Promenade|Khayaban-e-Hafiz|Club Road|Sunset Boulevard)$/.test(r.name); r.poor = !r.smart && POOR.has(D.name); r.rough = !r.smart && D.name !== 'Port'; r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); if (r.name === 'University Road' && r.type === 'major') { r.brt = r.barrier = r.rough = true; r.median = 3; r.lanes = [5.2, 8.9]; r.speed = 9; } }
     this.dust = new Map();
     this.out = { road: null, i: 0, lat: 0, s: 0, e: 1e9 };
   }
@@ -40,6 +40,8 @@ export class Network {
     }
     return r;
   }
+  /** Whether the median here is looked after and planted, rather than bare concrete and dust. */
+  planted(r, s) { return !!r.green && Math.abs(Math.sin((r.id * 31 + Math.floor(s / 120)) * 12.9898) * 43758.5453) % 1 < 0.5; }
   _register(r) {
     r.id = this.roads.length; this.roads.push(r);
     for (let i = 0; i < r.n; i++) {

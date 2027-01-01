@@ -33,7 +33,7 @@ export const CHECKPOINTS = [
   { place: 'empress', name: 'Empress Market', ur: 'ایمپریس مارکیٹ', note: 'Saddar’s clock tower. Spices, dry fruit, and no parking since 1889.' },
   { place: 'kmc', name: 'KMC Building', ur: 'کے ایم سی بلڈنگ', note: 'The old city hall and its clock tower, opened in 1932.' },
   { place: 'tower', name: 'Merewether Tower', ur: 'میری ویدر ٹاور', note: 'Known simply as “Tower” to every bus conductor in the city.' },
-  { place: 'hbl', name: 'I.I. Chundrigar Road', ur: 'آئی آئی چندریگر روڈ', note: 'Pakistan’s Wall Street, under Habib Bank Plaza.' },
+  { place: 'hbl', name: 'I.I. Chundrigar Road', ur: 'آئی آئی چندریگر روڈ', note: 'Pakistan’s Wall Street, under HBL Plaza.' },
   { place: 'frere', name: 'Frere Hall', ur: 'فریئر ہال', note: 'A Venetian-Gothic hall from 1865. Sadequain painted its ceiling.' },
   { place: 'tooba', name: 'Masjid-e-Tooba', ur: 'مسجدِ طوبیٰ', note: 'One huge dome and not a single pillar holding it up.' },
   { place: 'teen', name: 'Teen Talwar', ur: 'تین تلوار', note: 'Three marble swords for Unity, Faith and Discipline.' },

@@ -41,7 +41,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 ## The city
 
 - **Roads and coast** come from OpenStreetMap at a quarter of true scale: about 40 km of main roads and 30 km of secondary roads. Lanes, shops and ordinary buildings are invented.
-- **Landmarks**: Mazar-e-Quaid, Teen Talwar, Do Talwar, Frere Hall, Empress Market, the KMC Building, Merewether Tower, Habib Bank Plaza, Mohatta Palace, Abdullah Shah Ghazi's shrine, Masjid-e-Tooba, the National Stadium and more. They are simplified models.
+- **Landmarks**: Mazar-e-Quaid, Teen Talwar, Do Talwar, Frere Hall, Empress Market, the KMC Building, Merewether Tower, HBL Plaza, Mohatta Palace, Abdullah Shah Ghazi's shrine, Masjid-e-Tooba, the National Stadium and more. They are simplified models, each with its name on it, and a pop-up in the corner tells you when one is near and when you have reached it.
 - **Roads outside Clifton and DHA** have potholes, cracks, patches and gutka stains. Hit a deep one fast and it costs you speed and knocks a bike off line. The worst stretches are dusty, with less grip, until it rains.
 - **University Road** is dug up down the middle for the BRT Red Line, with barriers, diggers and half-built stations.
 - **Weather**: clear, cloudy, light rain, heavy rain, dust storm and fog. Only heavy rain floods the streets.
