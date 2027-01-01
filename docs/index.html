@@ -23,8 +23,8 @@
     window.heal = function () { try { if (+sessionStorage.healed > Date.now() - 120000) return false; sessionStorage.healed = Date.now(); } catch (e) { return false; } fetch(location.href, { cache: 'reload' }).catch(function () {}).then(function () { location.reload(); }); return true; };
     addEventListener('error', function (e) { var t = e.target && e.target.tagName; if (t === 'SCRIPT' || t === 'LINK') heal(); }, true);
   </script>
-  <script type="module" crossorigin src="./assets/index--WFzoW5k.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-yCgUOrzS.css">
+  <script type="module" crossorigin src="./assets/index-OqfanTCs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-OTYEdqbE.css">
 </head>
 <body class="loading">
   <div id="turn" role="dialog" aria-label="Turn your phone sideways"><i></i><span class="ur" lang="ur" dir="rtl">فون سیدھا نہیں، چوڑا پکڑیں</span><strong>Turn your phone sideways</strong><p>Bhai Log Karachi plays in landscape only. Tap here if it does not turn by itself.</p></div>

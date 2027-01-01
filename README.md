@@ -112,6 +112,7 @@ npm run build    # writes the site to docs/
 | `src/data/autos/`, `src/vehicles/autobody.js`, `src/vehicles/autoskin.js` | The traced cars: outlines, body shape and paint |
 | `tools/build-autos.mjs`, `tools/build-bikes.mjs`, `tools/build-vehicles.mjs`, `tools/build-gear.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |
 | `tools/paint-ads.html`, `tools/paint-faces.html`, `tools/compose.html` | Paint the billboards, posters and faces; compose the songs (dev server only) |
+| `tools/film.mjs` | Films "Watch demo" frame by frame into an .mp4, with the game's own sound |
 | `tools/opening.html` | Makes the sound of the opening pictures, `public/title/opening.mp3` (dev server only) |
 | `test/sweep.js` | Goes through every ride, shop, place, job and kind of weather looking for errors |
 | `src/missions.js`, `src/story.js` | The missions, their scenes and screens; the steps they are made of |
