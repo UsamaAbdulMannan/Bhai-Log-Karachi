@@ -14,11 +14,11 @@ export function buildRoads(net, mats, colliders) {
   const gap = {}, onOther = (r, x, z, pad) => { const q = net.query(x, z, false, r, gap); return !!q.road && q.e < pad; };
 
   for (const r of net.roads) {
-    const y = yOf[r.type];
+    const kind = r.carfree ? 'minor' : r.type, y = yOf[kind];
     // follow gentle curves with fewer segments
     const st = r.type === 'minor' ? r.n - 1 : r.fly ? 1 : 2, idx = [];
     for (let i = 0; i < r.n - 1; i += st) idx.push(i); idx.push(r.n - 1);
-    strips[r.type + (r.rough ? 'R' : '')].ribbon(r, idx, y);
+    strips[kind + (r.rough ? 'R' : '')].ribbon(r, idx, y);
     if (r.type === 'minor') continue;
 
     const P = (i, lat, h) => [r.x[i] + r.tz[i] * lat, h, r.z[i] - r.tx[i] * lat];

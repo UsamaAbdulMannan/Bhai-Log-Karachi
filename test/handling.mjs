@@ -2,7 +2,7 @@
 import { pathToFileURL } from 'node:url'; import path from 'node:path'; import fs from 'node:fs';
 const file = process.argv[2] && process.argv[2] !== '-' ? path.resolve(process.argv[2]) : path.resolve('src/vehicles/physics.js');
 // JSON modules need an attribute in Node, so the track uses a copy of the source with stubs for the map
-const dir = fs.mkdtempSync(path.join(process.env.TEMP || '/tmp', 'hand-')); fs.writeFileSync(path.join(dir, 'city.js'), 'export const SEA = -1.6;'); fs.writeFileSync(path.join(dir, 'places.js'), 'export const BOUNDS = { W: 1e7, N: 1e7, armX: 1e7 };'); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
+const dir = fs.mkdtempSync(path.join(process.env.TEMP || '/tmp', 'hand-')); fs.writeFileSync(path.join(dir, 'city.js'), 'export const SEA = -1.6;'); fs.writeFileSync(path.join(dir, 'places.js'), 'export const inside = () => [1e7, 0, 0];'); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
 fs.writeFileSync(path.join(dir, 'util.js'), `export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,l,dt)=>a+(b-a)*(1-Math.exp(-l*dt)),smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);},wrapAngle=(a)=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};`);
 fs.writeFileSync(path.join(dir, 'physics.js'), fs.readFileSync(file, 'utf8').replace("'../util.js'", "'./util.js'").replace("'../city.js'", "'./city.js'").replace("'../places.js'", "'./places.js'"));
 const { Car, RIDES } = await import(pathToFileURL(path.join(dir, 'physics.js')).href); fs.rmSync(dir, { recursive: true, force: true });

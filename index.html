@@ -48,9 +48,10 @@
   </div>
 
   <div id="order" hidden><div><header><span class="ur" lang="ur" dir="rtl"></span><strong></strong><em>Rs <b></b></em></header><ol></ol><footer></footer><button data-act="closemenu">Done</button></div></div>
+  <div id="songs" role="dialog" aria-label="Songs" hidden><div><strong>Songs</strong><ol></ol><footer role="status"></footer><button class="add">Add your own songs</button><p>Choose song files from this phone or computer. They stay on this device and are never uploaded.</p><button class="done">Done</button><input type="file" accept="audio/*,.mp3,.m4a" multiple hidden /></div></div>
   <div id="fade"></div>
 
-  <div id="map" hidden><div><canvas id="bigmap" width="1400" height="1400"></canvas><button data-act="map">Close map</button><small>Map data © OpenStreetMap contributors</small></div><aside id="places"></aside></div>
+  <div id="map" hidden><div><canvas id="bigmap" width="1400" height="1400"></canvas><button data-act="map">Close map</button><span id="zoom"><button id="nearer" aria-label="Zoom in">+</button><button id="wider" aria-label="Zoom out">&minus;</button></span><small>Map data © OpenStreetMap contributors</small></div><aside id="places"></aside></div>
   <div id="demo" aria-hidden="true"><i></i><i></i><div></div><small></small></div>
 
   <!-- Opening scene in the manner of a comic cover, painted by tools/paint-opening.html. Every movement here runs without the main thread, so it stays smooth while the city loads. -->

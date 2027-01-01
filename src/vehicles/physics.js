@@ -1,5 +1,5 @@
 import { clamp, damp, lerp, smooth, wrapAngle } from '../util.js';
-import { SEA } from '../city.js'; import { BOUNDS } from '../places.js';
+import { SEA } from '../city.js'; import { inside } from '../places.js';
 
 const G = 9.8;
 /** `top` is the speed each one really reaches on the flat, in m/s; engine size sets both that and how hard it pulls. */
@@ -144,7 +144,7 @@ export class Car {
     }
   }
   _limits(dt) {
-    const B = BOUNDS, e = B.W - 12, E = B.E ?? { x: 0, z0: 1e9, z1: -1e9 }, east = this.x > e - 40 && this.z > E.z0 - 8 && this.z < E.z1 + 8, arm = this.x > B.armX + 12, n = -(arm ? B.N : B.W) + 12, push = (k, over) => { this[k] -= over * 3 * dt + this[k] * dt; }; this.edge = (east ? this.x > E.x - 37 : Math.abs(this.x) > e - 25) || this.z > e - 25 || this.z < n + 25; if (east) { if (this.x > E.x - 12) push('vx', this.x - E.x + 12); if (this.x > e) { if (this.z < E.z0 + 8) push('vz', this.z - E.z0 - 8); if (this.z > E.z1 - 8) push('vz', this.z - E.z1 + 8); } } else if (Math.abs(this.x) > e) push('vx', this.x - Math.sign(this.x) * e); if (this.z > e) push('vz', this.z - e); if (this.z < n) { if (!arm && this.z < -B.W - 6) push('vx', this.x - B.armX - 12); else push('vz', this.z - n); }
+    const [deep, nx, nz] = inside(this.x, this.z); this.edge = deep < 37; if (deep < 12) { const over = 12 - deep, out = -(this.vx * nx + this.vz * nz); this.vx += nx * (over * 3 * dt + Math.max(0, out) * Math.min(1, dt * 2.5)); this.vz += nz * (over * 3 * dt + Math.max(0, out) * Math.min(1, dt * 2.5)); }
     const d = this.terrain.shore(this.x, this.z); this.sunk = d < -14 && this.y < SEA - 0.55;
   }
 }

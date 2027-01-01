@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HALF } from '../city.js';
+import { SPAN, X0, Z0 } from '../city.js';
 import { WATER_GLSL } from './weather.js';
 import { cityTextureArray, dustTexture, roadTextures, gritAtlas, detailTexture, canvasTex, photoTex, leafTexture, frondTexture, LOW } from './textures.js';
 
@@ -58,7 +58,7 @@ export async function makeMaterials(groundCanvas, tick) {
   ground.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uWet: U.wet, uDetail: detail, uGa: gA, uGs: gS, uGl: gL, uGn: gN });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vW;')
-      .replace('#include <uv_vertex>', '').replace('#include <begin_vertex>', `#include <begin_vertex>\n vW = (modelMatrix * vec4(position, 1.)).xyz; vMapUv = vW.xz / ${(HALF * 2).toFixed(1)} + .5;`);
+      .replace('#include <uv_vertex>', '').replace('#include <begin_vertex>', `#include <begin_vertex>\n vW = (modelMatrix * vec4(position, 1.)).xyz; vMapUv = (vW.xz - vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)})) / ${SPAN.toFixed(1)};`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n uniform sampler2D uDetail, uGa, uGs, uGl, uGn; uniform float uWet; varying vec3 vW; float gRip;${FRAME}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 dB = texture2D(uDetail, vW.xz * .013).rgb; vec3 base = diffuseColor.rgb;

@@ -31,7 +31,7 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | Go into a shop, hand over cash, pay a challan | E | |
 | Buy from a menu, try first | 1 to 9, Shift + 1 to 9 | |
 | Your pocket | I | |
-| Map, camera, recover | Q, V, R | Back, Y, B |
+| Map (drag to move, scroll or pinch to zoom), camera, recover | Q, V, R | Back, Y, B |
 | Garage, time of day | C, T | |
 | Sound: all, music only, off | N | |
 | Pause | Esc | Start |
@@ -41,7 +41,11 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 ## The city
 
 - **Roads and coast** come from OpenStreetMap at a quarter of true scale: about 40 km of main roads and 30 km of secondary roads. Lanes, shops and ordinary buildings are invented.
-- **Landmarks**: Mazar-e-Quaid, Teen Talwar, Do Talwar, Frere Hall, Empress Market, the KMC Building, Merewether Tower, HBL Plaza, Mohatta Palace, Abdullah Shah Ghazi's shrine, Masjid-e-Tooba, the National Stadium and more. They are simplified models, each with its name on it, and a pop-up in the corner tells you when one is near and when you have reached it.
+- **About 150 named places**: every famous building carries its name, is marked on the map, and is announced in the corner as you come near and when you arrive. Among them the National Museum, Sindh High Court, Karachi Port Trust, Port Grand, St. Patrick's Cathedral, Karachi Cantt Station, the zoo, the PAF and Maritime museums, Zainab Market, Tariq Road, the Dolmen, Atrium, Ocean, Forum, Millennium and Lucky One malls, the universities on University Road, and Jinnah International Airport. Their positions come from OpenStreetMap, moved to the nearest free plot; their shapes are simplified.
+- **Gulistan-e-Johar**: Johar Mor, Johar Chowrangi, Kamran Chowrangi, Perfume Chowk and Pehlwan Goth on their real road lines, and on past Drigh Road to Star Gate and the airport, which stands nearer than the real one.
+- **Sindhi Muslim Food Walk**: the car-free street that opened in SMCHS Block A in November 2026, with its winged sign, strung lights, benches and stalls. Twelve restaurants known in SMCHS line it; the order they stand in is invented.
+- **Landmarks**: Mazar-e-Quaid, Teen Talwar, Do Talwar, Frere Hall, Empress Market, the KMC Building, Merewether Tower, HBL Plaza, Mohatta Palace, Abdullah Shah Ghazi's shrine, Masjid-e-Tooba, the National Stadium and more. They are simplified models.
+- **Greenery** only where there is some: the parks, and parts of Shahrah-e-Faisal, Club Road and the sea front. Other medians are bare concrete and dust.
 - **Roads outside Clifton and DHA** have potholes, cracks, patches and gutka stains. Hit a deep one fast and it costs you speed and knocks a bike off line. The worst stretches are dusty, with less grip, until it rains.
 - **University Road** is dug up down the middle for the BRT Red Line, with barriers, diggers and half-built stations.
 - **Weather**: clear, cloudy, light rain, heavy rain, dust storm and fog. Only heavy rain floods the streets.
@@ -56,6 +60,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Dine in or take away**: every food shop asks. Dine in and you sit at a table and eat what you ordered; take away goes in your pocket.
 - **I.I. Chundrigar Road**: HBL Plaza, MCB Tower, UBL's head office, the State Bank, National Bank, Pakistan Stock Exchange, the old Chartered Bank, the GPO, Uni Tower, State Life and the City Station, simplified and mostly within about 40 m of their true places at the game's scale.
 - **Handling**: bikes turn by leaning, cars share their tyres' grip between turning and braking, the weight moves on the springs, and traffic overtakes. `node test/handling.mjs` prints the numbers for any ride.
+- **Your own songs**: open Music on the first screen and add song files from your phone or computer. They play on the radio with the rest, and stay in your browser: nothing is uploaded.
 - **Look up**: hold U, or drag the screen upwards, to see the tops of the towers and the clouds.
 - **Dacoits** slap a rider before asking for the phone.
 - **Public transport**: 78 bus stops with people waiting. Wave down a rickshaw, the red Peoples Bus, a W-11 or a W-25, pay the fare, pick a place, and get off anywhere or sleep till you arrive. The view can be from behind, the roof or the window. The places each one serves are made up for the game, not its real route.
@@ -88,7 +93,8 @@ npm run build    # writes the site to docs/
 | `src/places.js`, `src/city.js` | Landmarks, districts and checkpoints |
 | `src/world/` | Terrain, roads, buildings, landmarks, ads, weather, sky and sea |
 | `src/vehicles/`, `src/people/` | Vehicles, physics and traffic; the crowd and its animation |
-| `src/ui/` | Maps, input, sound and radio |
+| `src/world/real.js`, `src/world/famous.js` | The real buildings, their plots and their names |
+| `src/ui/` | Maps, input, sound, radio and your own songs |
 | `tools/build-map.mjs` | Turns OpenStreetMap data into `src/data/karachi.json` |
 | `src/world/interior.js`, `src/world/bigrooms.js`, `src/world/stores.js` | Shop rooms, the supermarkets and garages, and where they stand |
 | `src/data/autos/`, `src/vehicles/autobody.js`, `src/vehicles/autoskin.js` | The traced cars: outlines, body shape and paint |
@@ -107,6 +113,8 @@ The map data is the result of this [Overpass](https://overpass-api.de) query:
 );
 out geom tags;
 ```
+
+The roads of Gulistan-e-Johar in `src/city.js` and the positions in `src/world/famous.js` were read from OpenStreetMap in the same way, as far as 24.965 N and 67.165 E.
 
 ## Credits and licences
 

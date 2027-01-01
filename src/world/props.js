@@ -103,6 +103,7 @@ export class Props {
             else if (net.planted(r, s) && rng.chance(0.62) && !(net.inNode(p.x, p.z, 75)?.ring)) { tree(p.x, p.z, z_sea(p.z) ? 'palm' : rng.chance(0.65) ? 'date' : 'neem', rng.range(0.55, 0.85)); colliders.circle(p.x, p.z, 0.32, 9); }
           }
         } else if (i % 2 === 0) { const l = (r.hw + 0.7) * (i % 4 ? 1 : -1), x = p.x + p.tz * l, z = p.z - p.tx * l; if (!crossed(x, z) && !net.inNode(x, z)) { const on = power(r, s); lampS.push({ x, z, ry: ry + (l > 0 ? Math.PI : 0), y: 0.1, on }); if (on) pools.push({ x: p.x + p.tz * l * 0.45, z: p.z - p.tx * l * 0.45, ry }); colliders.circle(x, z, 0.25, 9); } }
+        if (r.carfree) { for (let k = 0; k < 7; k++) { const o = rng.range(-r.hw - 2.6, r.hw + 2.6), w = net.at(r, Math.min(r.L - 6, s + rng.range(0, 17)), o); if (clear(w.x, w.z, 0.5)) people.push({ x: w.x, z: w.z, tx: w.tx, tz: w.tz, clean: true, across: null }); } continue; }
         for (const sd of [-1, 1]) {
           const l = (r.hw + r.walk - 1) * sd, x = p.x + p.tz * l, z = p.z - p.tx * l; if (crossed(x, z) || net.inNode(x, z)) continue;
           if (rng.chance(r.green ? 0.1 : r.smart ? 0.05 : 0.025)) { tree(x, z, z_sea(z) ? 'palm' : 'neem', rng.range(0.6, 0.95)); colliders.circle(x, z, 0.32, 9); }

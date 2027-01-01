@@ -2,7 +2,11 @@ import { clamp, lerp, smooth } from '../util.js'; import { asset } from '../worl
 
 /** Engines, horns, crows and the sea are synthesised; voices and crashes are CC0 recordings. */
 export class Sound {
-  constructor() { /* every start is with sound: switching it off lasts only until the game is closed */ this.mode = localStorage.getItem('ck.sound') === 'm' ? 'music' : 'all'; const m = +(localStorage.getItem('ck.music') ?? 0); this.track = m >= 0 && m <= TRACKS.length ? m : 0; this.songs = {}; }
+  constructor() { /* every start is with sound: switching it off lasts only until the game is closed */ this.mode = localStorage.getItem('ck.sound') === 'm' ? 'music' : 'all'; const m = +(localStorage.getItem('ck.music') ?? 0); this.track = m >= 0 && m < TRACKS.length ? m : 0; this.songs = {}; this.mine = []; }
+  /** The radio's songs, then your own. Track -1 is silence. */
+  get list() { return [...TRACKS, ...this.mine]; }
+  /** Plays one song from the list; only the radio's own are remembered for next time. */
+  pick(i) { this.track = i; if (i >= 0 && i < TRACKS.length) localStorage.setItem('ck.music', i); this.click(); this.music(); return this.song; }
   start() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = (this.ctx = new AC()); c.resume?.();
     this.master = c.createGain(); this.master.gain.value = this.mode === 'off' ? 0 : 0.85; const comp = c.createDynamicsCompressor(); this.master.connect(comp).connect(c.destination); this.fx = c.createGain(); this.fx.gain.value = this.mode === 'all' ? 1 : 0; this.fx.connect(this.master); this.mus = c.createGain(); this.mus.gain.value = 0.5; this.mus.connect(this.master);
@@ -20,12 +24,16 @@ export class Sound {
   setMode(m) { this.mode = m; localStorage.setItem('ck.sound', { all: '1', music: 'm', off: '0' }[m]); if (this.ctx) { const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(m === 'off' ? 0 : 0.85, t, 0.05); this.fx.gain.setTargetAtTime(m === 'all' ? 1 : 0, t, 0.05); } }
   toggle() { this.setMode({ all: 'music', music: 'off', off: 'all' }[this.mode]); }
   get modeName() { return { all: 'On', music: 'Music only', off: 'Off' }[this.mode]; }
-  get song() { return TRACKS[this.track] ?? { name: 'Music off', ur: '' }; }
+  get song() { return this.list[this.track] ?? { name: 'Music off', ur: '' }; }
   /** Asking for a song always means wanting to hear one. The first press while muted just brings the music back. */
-  nextTrack() { if (this.mode === 'off') { this.setMode('music'); if (this.track < TRACKS.length) { this.click(); this.music(); return this.song; } } this.track = (this.track + 1) % (TRACKS.length + 1); localStorage.setItem('ck.music', this.track); this.click(); this.music(); return this.song; }
+  nextTrack() { if (this.mode === 'off') { this.setMode('music'); if (this.track >= 0) return this.pick(this.track); } return this.pick(this.track + 1 < this.list.length ? this.track + 1 : -1); }
   async music() {
-    if (!this.ctx) return; const i = this.track, tok = (this.tok = (this.tok ?? 0) + 1), c = this.ctx; if (this.cur) { const { s, g } = this.cur; g.gain.setTargetAtTime(0, c.currentTime, 0.18); setTimeout(() => { try { s.stop(); } catch { /* already stopped */ } }, 900); this.cur = null; } if (i >= TRACKS.length) return;
-    try { const T = TRACKS[i], b = await (this.songs[i] ??= fetch(asset(T.file)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((d) => c.decodeAudioData(d))); if (tok !== this.tok) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = PAD * 0.6; s.loopEnd = PAD * 0.6 + T.len; g.gain.value = 0; g.gain.setTargetAtTime(1, c.currentTime, 0.3); s.connect(g).connect(this.mus); s.start(0, PAD * 0.6); this.cur = { s, g }; } catch (e) { this.songs[i] = null; console.warn('music unavailable', e); }
+    if (!this.ctx) return; const i = this.track, tok = (this.tok = (this.tok ?? 0) + 1), c = this.ctx; if (this.cur) { const { s, g } = this.cur; g.gain.setTargetAtTime(0, c.currentTime, 0.18); setTimeout(() => { try { s.stop(); } catch { /* already stopped */ } }, 900); this.cur = null; } const T = this.list[i]; if (!T) return;
+    if (T.blob) { // streamed from the file rather than unpacked whole, so a long song costs no memory
+      const url = URL.createObjectURL(T.blob), el = new Audio(url), g = c.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(0.9, c.currentTime, 0.3); c.createMediaElementSource(el).connect(g).connect(this.mus); el.loop = this.mine.length < 2; el.onended = () => { if (tok === this.tok) { const k = this.mine.indexOf(T); this.pick(TRACKS.length + ((k + 1) % this.mine.length)); } };
+      this.cur = { g, s: { stop() { el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); URL.revokeObjectURL(url); } } }; el.onerror = () => this.bad?.(T); el.play().catch((e) => { if (tok === this.tok && e.name !== 'AbortError') this.bad?.(T); }); return;
+    }
+    try { const b = await (this.songs[i] ??= fetch(asset(T.file)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((d) => c.decodeAudioData(d))); if (tok !== this.tok) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = PAD * 0.6; s.loopEnd = PAD * 0.6 + T.len; g.gain.value = 0; g.gain.setTargetAtTime(1, c.currentTime, 0.3); s.connect(g).connect(this.mus); s.start(0, PAD * 0.6); this.cur = { s, g }; } catch (e) { this.songs[i] = null; console.warn('music unavailable', e); }
   }
   play(name, vol = 1, pan = 0, rate = 1) { const e = SFX[name]; if (!this.ctx || !this.bank || !e) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = this.bank; s.playbackRate.value = rate; g.gain.value = vol; p.pan.value = clamp(pan, -1, 1); s.connect(g).connect(p).connect(this.fx); s.start(0, e[0], e[1]); }
   /** A person yelling, placed and faded by where they are. */

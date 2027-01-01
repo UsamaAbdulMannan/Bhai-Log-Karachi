@@ -20,6 +20,7 @@ export const MIX = {
   'KDA Scheme 1': [{ villa: 6, portion: 1.4, plaza: 0.6 }, { villa: 8, portion: 1, school: 0.16, masjid: 0.14 }, 'calm'],
   Dalmia: [{ shop: 4, flats: 3, row: 2 }, { row: 8, shop: 1, flats: 0.9, portion: 0.9, school: 0.15, masjid: 0.14 }, 'poor'],
   Gulshan: [{ flats: 4, plaza: 3, tower: 1.8, shop: 1.6 }, { row: 4.4, portion: 3, villa: 2, flats: 1.7, school: 0.2, masjid: 0.14 }, 'lively'],
+  'Gulistan-e-Johar': [{ flats: 5, tower: 4, plaza: 2.6, shop: 1.2 }, { flats: 4.4, portion: 2.4, row: 2.4, tower: 1.4, villa: 0.8, school: 0.18, masjid: 0.14 }, 'lively'], 'Karachi University': [{ villa: 1, portion: 1 }, { villa: 2, school: 1 }, 'calm'],
   Bahadurabad: [{ plaza: 4, flats: 3, shop: 1.2, tower: 0.6 }, { portion: 3, villa: 3, flats: 2, row: 1.8, school: 0.16, masjid: 0.13 }, 'lively'],
   PECHS: [{ plaza: 4, office: 1.4, flats: 2 }, { villa: 3.4, portion: 3, flats: 1.4, school: 0.16, masjid: 0.12 }, 'calm'],
   Karsaz: [{ office: 1, villa: 2, flats: 2, plaza: 1 }, { villa: 4, flats: 1.8, portion: 1, school: 0.16, masjid: 0.1 }, 'calm'],

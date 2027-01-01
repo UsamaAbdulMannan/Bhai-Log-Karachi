@@ -5,6 +5,8 @@ import { beachness } from './terrain.js';
 
 const TYPES = {
   major: { hw: 12.5, walk: 4.5, median: 1.4, lanes: [4.1, 8.0], speed: 14 },
+  /** For people only. */
+  walk: { hw: 5.4, walk: 3.6, median: 0, lanes: [2.6], speed: 3 },
   second: { hw: 7, walk: 3, median: 0, lanes: [3.4], speed: 11 },
 };
 const CELL = 40, key = (x, z) => (Math.floor(x / CELL) + 512) * 1024 + Math.floor(z / CELL) + 512;
@@ -16,7 +18,7 @@ export class Network {
   constructor(terrain, plan) {
     this.terrain = terrain; this.roads = []; this.hash = new Map(); this.fhash = new Map(); this.rhash = new Map(); this.fly = [];
     this.nodes = NODES.map(([x, z, ring], id) => ({ id, x, z, ring: ring ?? 0, edges: [], r: 0 }));
-    for (const [a, b, major, name, mid, fly] of EDGES) this._edge(name, a, b, major ? 'major' : 'second', mid, fly && { from: fly[0], to: fly[1], ramp: fly[2], h: fly[3], over: fly[4] });
+    for (const [a, b, major, name, mid, fly] of EDGES) this._edge(name, a, b, major === 2 ? 'walk' : major ? 'major' : 'second', mid, fly && { from: fly[0], to: fly[1], ramp: fly[2], h: fly[3], over: fly[4] });
     for (const n of this.nodes) {
       const w = Math.max(...n.edges.map((e) => e.hw));
       n.r = n.ring ? n.ring + 15 : w * (n.edges.length > 1 ? 1.32 : 1.15);
@@ -24,7 +26,7 @@ export class Network {
     this.rails = RAILS.map((r) => this._path(r.map(([x, z]) => new THREE.Vector3(x, 0, z)), 6)); this.rail = this.rails[0];
     for (const r of this.rails) for (let i = 0; i < r.n; i++) { const k = key(r.x[i], r.z[i]); let a = this.rhash.get(k); if (!a) this.rhash.set(k, (a = [])); a.push(r.x[i], r.z[i]); }
     this.keep = plan?.(this) ?? []; this._minor();
-    const SMART = new Set(['KDA Scheme 1', 'Karsaz', 'Muhammad Ali Society', 'DHA', 'Clifton', 'Bath Island', 'Cantt', 'Civil Lines']), POOR = new Set(['Dalmia', 'Shah Faisal Colony', 'Lyari', 'SITE', 'Korangi', 'Mehmoodabad', 'PIB Colony', 'Liaquatabad', 'Nazimabad', 'Keamari', 'Malir']), FINE = /Shahrah-e-Faisal|Khayaban|Marine Promenade|Sunset Boulevard|Zamzama|Saba Avenue|Club Road|Creek Avenue|Chundrigar|Ghazi Salahuddin|Fatima Jinnah Road|Johar Road/; this.poor = POOR; for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; /* smart: looked after, like DHA, Sea View, Cantt and Shahrah-e-Faisal. poor: hardly ever repaired. */ r.smart = SMART.has(D.name) || FINE.test(r.name); /* few of Karachi's roads are planted, and those only in places */ r.green = /^(Shahrah-e-Faisal|Marine Promenade|Khayaban-e-Hafiz|Club Road|Sunset Boulevard)$/.test(r.name); r.poor = !r.smart && POOR.has(D.name); r.rough = !r.smart && D.name !== 'Port'; r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); if (r.name === 'University Road' && r.type === 'major') { r.brt = r.barrier = r.rough = true; r.median = 3; r.lanes = [5.2, 8.9]; r.speed = 9; } }
+    const SMART = new Set(['KDA Scheme 1', 'Karsaz', 'Muhammad Ali Society', 'DHA', 'Clifton', 'Bath Island', 'Cantt', 'Civil Lines']), POOR = new Set(['Dalmia', 'Shah Faisal Colony', 'Lyari', 'SITE', 'Korangi', 'Mehmoodabad', 'PIB Colony', 'Liaquatabad', 'Nazimabad', 'Keamari', 'Malir']), FINE = /Shahrah-e-Faisal|Khayaban|Marine Promenade|Sunset Boulevard|Zamzama|Saba Avenue|Club Road|Creek Avenue|Chundrigar|Ghazi Salahuddin|Fatima Jinnah Road|Johar Road/; this.poor = POOR; for (const r of this.roads) { const m = r.n >> 1, D = r.district ?? this.districtAt(r.x[m], r.z[m]); r.area = D.name; /* smart: looked after, like DHA, Sea View, Cantt and Shahrah-e-Faisal. poor: hardly ever repaired. */ r.carfree = r.type === 'walk'; r.smart = r.carfree || SMART.has(D.name) || FINE.test(r.name); /* few of Karachi's roads are planted, and those only in places */ r.green = /^(Shahrah-e-Faisal|Marine Promenade|Khayaban-e-Hafiz|Club Road|Sunset Boulevard)$/.test(r.name); r.poor = !r.smart && POOR.has(D.name); r.rough = !r.smart && D.name !== 'Port'; r.barrier = r.rough && r.type === 'major' && ['old', 'low', 'office'].includes(D.style); if (r.name === 'University Road' && r.type === 'major') { r.brt = r.barrier = r.rough = true; r.median = 3; r.lanes = [5.2, 8.9]; r.speed = 9; } }
     this.dust = new Map();
     this.out = { road: null, i: 0, lat: 0, s: 0, e: 1e9 };
   }
@@ -206,7 +208,7 @@ export class Network {
       let n = null; for (const o of open) if (!n || dist.get(o) < dist.get(n)) n = o;
       open.delete(n);
       for (const e of n.edges) {
-        const m = e.a === n ? e.b : e.a, d = dist.get(n) + e.L;
+        if (e.carfree) continue; const m = e.a === n ? e.b : e.a, d = dist.get(n) + e.L;
         if (d < (dist.get(m) ?? 1e12)) { dist.set(m, d); prev.set(m, e); open.add(m); }
       }
     }

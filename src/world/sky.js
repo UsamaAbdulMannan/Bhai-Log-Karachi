@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SEA, HALF } from '../city.js';
+import { SEA, SPAN, X0, Z0 } from '../city.js';
 import { U } from './materials.js';
 
 const C = (h) => new THREE.Color(h);
@@ -74,7 +74,7 @@ export class Sky {
           float e = .35 + dist * .004, f = 1. / (1. + dist * .006);
           float a = wv(vP.xz), b = wv(vP.xz + vec2(e, 0.)), c0 = wv(vP.xz + vec2(0., e));
           vec3 N = normalize(vec3((a - b) / e * .5 * f, 1., (a - c0) / e * .5 * f));
-          vec2 uv = vP.xz / ${(HALF * 2).toFixed(1)} + .5;
+          vec2 uv = (vP.xz - vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)})) / ${SPAN.toFixed(1)};
           float inb = step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.);
           float sh = mix(-80., (texture2D(uShore, uv).r * 255. - 128.) / 1.6, inb);
           float depth = smoothstep(0., -62., sh);
