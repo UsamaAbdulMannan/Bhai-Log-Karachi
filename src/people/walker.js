@@ -17,8 +17,11 @@ export class Walker {
   /** Up and over: about a metre high, and you keep your speed. */
   jump() { if (this.state !== 'move' || this.air || this.en < 3) return false; this.air = true; this.vy = 4.9; this.en -= 3; this.crowd.set(this.me, 'jump'); this.me.fade = 0.4; return true; }
   use(clip = 'sip', clipTime = 3) { this.state = 'use'; this.t = clipTime; this.crowd.set(this.me, clip); this.me.ph = 0.06; }
+  /** Take a seat: {x, z, yaw}. clip is dine or seated. */
+  sit(s, clip = 'seated') { Object.assign(this, { x: s.x, z: s.z, yaw: s.yaw, vx: 0, vz: 0, speed: 0, state: 'sit', air: false }); this.crowd.set(this.me, clip); }
   hurt(d, vx, vz, down) { if (this.state === 'fall' || this.state === 'rise') return; this.hp = Math.max(0, this.hp - d); this.vx = vx; this.vz = vz; if (this.hp <= 0 || down) { this.state = 'fall'; this.t = 0; this.crowd.set(this.me, 'fall'); } else { this.state = 'hit'; this.crowd.set(this.me, 'hit'); this.me.fade = 0.5; } }
   update(dt, inp, camYaw, blocks, onHit) {
+    if (this.state === 'sit') { const m = this.me; this.stepped = this.landed = this.running = false; this.y = this.gy = this.room ? this.room.y : this.y; m.ph += dt / (m.clip === 'dine' ? 3.9 : 7); m.ph -= Math.floor(m.ph); this.en = clamp(this.en + dt * 10, 0, 100); return; }
     const m = this.me, l = Math.hypot(inp.mx, inp.my), run = (this.running = inp.run && l > 0.3 && !this.puffed && this.state === 'move'); let sp = 0; if (this.en < 2) this.puffed = true; else if (this.en > 30) this.puffed = false;
     if (this.state === 'move' || this.state === 'use') { // where the stick points, seen from the camera
       if (l > 0.12) { const a = camYaw + Math.atan2(-inp.mx, inp.my); this.yaw = wrapAngle(this.yaw + wrapAngle(a - this.yaw) * (1 - Math.exp(-dt * 11))); sp = Math.min(1, l) * (run ? 8.4 : 3.1) * (this.shoes ?? 1) * (this.pool > 0.04 ? 0.62 : 1) * (this.state === 'use' ? 0.5 : 1); }

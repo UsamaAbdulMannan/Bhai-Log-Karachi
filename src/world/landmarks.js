@@ -85,8 +85,10 @@ const build = {
   },
   hbl(f) {
     f.box(0, 0, 0, 46, 9, 34, rgb('#e6e1d6'), L.RIBBON, { uf: [0, 0, 3, 0.75], topLayer: L.ROOF });
-    const R = 14, H = 96; f.cyl(0, 9, 0, R, R, H, rgb('#ffffff'), L.RIBBON, 36, [6, 7.25]);
-    for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; f.add(new THREE.BoxGeometry(0.7, H + 3, 1.5), mat4(Math.sin(a) * (R + 0.4), 9 + H / 2 + 1, Math.cos(a) * (R + 0.4), a), rgb('#f3efe6')); }
+    // the tower: dark glass wrapped in a basketwork of bowed stone panels, every other one on every other floor
+    const R = 14, H = 96, N = 24, S = 26, fh = H / N, BEIGE = rgb('#e2c9a2'), PALE = rgb('#f0e2c8'); f.cyl(0, 9, 0, R - 0.5, R - 0.5, H, rgb('#5a6468'), L.RIBBON, 40, [6, 7.25]);
+    { const p = [], w = (Math.PI * 2 * R) / S, a = w * 0.3, b = w * 0.56, d = 1.5, V = (x, y, z) => p.push(x, y, z), quad = (...q) => { for (const k of [0, 1, 2, 0, 2, 3]) V(...q[k]); }, h = fh * 0.98, lo = [[-a, -h, 0], [a, -h, 0]], mid = [[-b, 0, 0], [b, 0, 0]], up = [[-a, h, 0], [a, h, 0]], F = (q, z) => [q[0] * 0.86, q[1] * 0.94, z]; quad(F(lo[0], d * 0.5), F(lo[1], d * 0.5), F(mid[1], d), F(mid[0], d)); quad(F(mid[0], d), F(mid[1], d), F(up[1], d * 0.5), F(up[0], d * 0.5)); quad(lo[0], F(lo[0], d * 0.5), F(mid[0], d), mid[0]); quad(mid[0], F(mid[0], d), F(up[0], d * 0.5), up[0]); quad(F(lo[1], d * 0.5), lo[1], mid[1], F(mid[1], d)); quad(F(mid[1], d), mid[1], up[1], F(up[1], d * 0.5)); quad(lo[0], lo[1], F(lo[1], d * 0.5), F(lo[0], d * 0.5)); quad(F(up[0], d * 0.5), F(up[1], d * 0.5), up[1], up[0]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((p.length / 3) * 2).fill(0.3), 2)); g.computeVertexNormals(); g.setIndex(Array.from({ length: p.length / 3 }, (_, i) => i)); for (let j = 0; j < N; j++) for (let i = 0; i < S; i++) { if ((i + j) % 2) continue; const t = (i / S) * Math.PI * 2; f.add(g, mat4(Math.sin(t) * (R - 0.45), 9 + (j + 0.5) * fh, Math.cos(t) * (R - 0.45), t), j % 2 ? BEIGE : PALE); } }
+    f.box(0, 9, -R - 1.5, 11, H + 5, 7, PALE); for (let i = 0; i < 6; i++) f.box(-5 + i * 2, 9, -R - 5.2, 0.5, H + 5, 0.6, BEIGE); // the ribbed stair and lift tower behind
     f.cyl(0, 9 + H, 0, R + 1.3, R + 1.3, 5, rgb('#efeae0'), 0, 36); f.cyl(0, 14 + H, 0, 7, 7, 4, rgb('#cfc9bd'), 0, 20); f.cyl(0, 18 + H, 0, 0.35, 0.1, 13, rgb('#c0483a'), 0, 6);
     f.solid(0, 0, 23, 17, 110);
   },

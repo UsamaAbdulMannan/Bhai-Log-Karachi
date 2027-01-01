@@ -53,6 +53,8 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Other people's vehicles**: stand beside a slow or stopped bike or car and press F. The owner objects, somebody rings 15, and your own ride waits where you left it.
 - **Five wanted stars**: each star brings another police mobile, four bring roadblocks, five bring the Rangers. Lose them, pay the challan, or at four stars spend a while in the thana.
 - **Homes**: rest at your flat in Gulshan, or buy five more, to heal, move the clock on and save. Continue on the first screen brings you back.
+- **Dine in or take away**: every food shop asks. Dine in and you sit at a table and eat what you ordered; take away goes in your pocket.
+- **I.I. Chundrigar Road**: HBL Plaza, MCB Tower, UBL's head office, the State Bank, National Bank, Pakistan Stock Exchange, the old Chartered Bank, the GPO, Uni Tower, State Life and the City Station, simplified and mostly within about 40 m of their true places at the game's scale.
 - **Handling**: bikes turn by leaning, cars share their tyres' grip between turning and braking, the weight moves on the springs, and traffic overtakes. `node test/handling.mjs` prints the numbers for any ride.
 - **Look up**: hold U, or drag the screen upwards, to see the tops of the towers and the clouds.
 - **Dacoits** slap a rider before asking for the phone.

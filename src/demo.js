@@ -55,9 +55,11 @@ sand() { const { terrain, col } = this.E, L = []; for (let x = 110; x > -300; x 
     else if (this.step === 1) { this.walkTo = [d.x + d.nx * 0.5, d.z + d.nz * 0.5]; if (Math.hypot(w.x - this.walkTo[0], w.z - this.walkTo[1]) < 1 || this.t > 7) { this.walkTo = null; E.enterShop(d); next(2); } }
     else if (this.step === 2) { if (inside && !E.g.fading && this.t > 0.9) { const q = w.room.spots.find((s) => s.menu) ?? w.room.spots[0]; this.goal = q; next(3); } }
     else if (this.step === 3) { this.walkTo = [this.goal.x, this.goal.z]; if (E.g.ctx?.label === 'Order food' || this.t > 6) { this.walkTo = null; E.openMenu(); next(4); } }
-    else if (this.step === 4) { if (this.t > 1.9) { E.pick(1); next(5); } }
-    else if (this.step === 5) { if (this.t > 1.2) { E.closeMenu(); next(6); } }
-    else if (this.step === 6) { if (this.t > 3.2) this.next(); }
+    else if (this.step === 4) { if (this.t > 1.2) { E.pick(0); next(5); } }
+    else if (this.step === 5) { if (this.t > 1.1) { E.pick(1); next(6); } }
+    else if (this.step === 6) { if (this.t > 0.9) { E.pick(4); next(7); } }
+    else if (this.step === 7) { if (this.t > 1) { E.pick(E.rows() - 1); next(8); } }
+    else if (this.step === 8) { if (this.t > 5.4) this.next(); }
   }
   walk() { const w = this.E.walker, T = this.walkTo; if (!T) return { mx: 0, my: 0, run: false }; const a = Math.atan2(T[0] - w.x, T[1] - w.z) - (this.E.g.camYaw ?? w.yaw), d = Math.hypot(T[0] - w.x, T[1] - w.z), k = Math.min(1, d); return { mx: -Math.sin(a) * k, my: Math.cos(a) * k, run: false }; }
   /** Film angles. Returns false to leave it to the usual camera behind the ride. */
