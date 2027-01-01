@@ -6,12 +6,14 @@ export const allSongs = () => run('readonly', (s) => s.getAll()), dropSong = (id
 let loose = -1;
 export async function keepSong(file) { const q = { name: file.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_+/g, ' ').trim().slice(0, 60) || 'My song', blob: file }; try { return { ...q, id: await run('readwrite', (s) => s.add(q)) }; } catch { return { ...q, id: loose--, loose: true }; } }
 
+import { Tube } from './tube.js';
 /** The list of songs: pick one, add your own, or turn the music off. */
 export class SongList {
   constructor(el, sound, changed) {
     this.el = el; this.sound = sound; this.changed = changed; this.list = el.querySelector('ol'); this.say = el.querySelector('footer'); const pick = el.querySelector('input');
     el.querySelector('.add').addEventListener('click', () => pick.click()); pick.addEventListener('change', () => { this.add([...pick.files]); pick.value = ''; });
     el.addEventListener('click', (e) => { if (e.target === el) this.close(); }); el.querySelector('.done').addEventListener('click', () => this.close()); sound.bad = (q) => { this.say.textContent = `This browser can’t play “${q.name}”. Try an MP3 or M4A.`; };
+    sound.tube = new Tube(document.getElementById('tube'), { bad: (T, off) => { this.say.textContent = off ? `“${T.name}” plays from YouTube and needs internet.` : `YouTube won’t play “${T.name}” here.`; this.trouble?.(this.say.textContent); sound.pick(0); this.changed(); if (!this.el.hidden) this.draw(); }, closed: () => { sound.pick(-1); this.changed(); if (!this.el.hidden) this.draw(); } });
     allSongs().then((L) => { sound.mine = L; changed(); }).catch(() => { /* private mode: songs last until the game is closed */ });
   }
   async add(files) {
@@ -20,8 +22,8 @@ export class SongList {
   }
   async drop(q) { const S = this.sound, on = S.list[S.track]; S.mine = S.mine.filter((m) => m !== q); if (on === q) S.pick(0); else S.track = S.list.indexOf(on); if (q.id > 0) await dropSong(q.id).catch(() => {}); this.draw(); this.changed(); }
   draw() {
-    const S = this.sound, row = (i, name, ur, q) => { const li = document.createElement('li'), b = document.createElement('button'), on = S.track === i; b.className = 'pick'; b.setAttribute('aria-pressed', String(on)); const n = document.createElement('b'); n.textContent = name; b.append(n); if (ur) { const u = document.createElement('span'); u.className = 'ur'; u.lang = 'ur'; u.dir = 'rtl'; u.textContent = ur; b.append(u); } b.addEventListener('click', () => { S.start(); if (S.mode === 'off') S.setMode('all'); S.pick(i); this.draw(); this.changed(); }); li.append(b); if (q) { const x = document.createElement('button'); x.className = 'drop'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove ${name}`); x.addEventListener('click', () => this.drop(q)); li.append(x); } return li; };
-    this.list.replaceChildren(...S.list.map((t, i) => row(i, t.name, t.ur, t.blob ? t : null)), row(-1, 'Music off', ''));
+    const S = this.sound, row = (i, name, ur, q, tube) => { const li = document.createElement('li'), b = document.createElement('button'), on = S.track === i; b.className = 'pick'; b.setAttribute('aria-pressed', String(on)); const n = document.createElement('b'); n.textContent = name; b.append(n); if (tube) { const t = document.createElement('small'); t.textContent = 'YouTube'; b.append(t); } if (ur) { const u = document.createElement('span'); u.className = 'ur'; u.lang = 'ur'; u.dir = 'rtl'; u.textContent = ur; b.append(u); } b.addEventListener('click', () => { S.start(); if (S.mode === 'off') S.setMode('all'); S.pick(i); this.draw(); this.changed(); }); li.append(b); if (q) { const x = document.createElement('button'); x.className = 'drop'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove ${name}`); x.addEventListener('click', () => this.drop(q)); li.append(x); } return li; };
+    this.list.replaceChildren(...S.list.map((t, i) => row(i, t.name, t.ur, t.blob ? t : null, !!t.yt)), row(-1, 'Music off', ''));
   }
   open() { this.say.textContent = ''; this.draw(); this.el.hidden = false; this.list.querySelector('[aria-pressed=true]')?.focus(); }
   close() { this.el.hidden = true; }

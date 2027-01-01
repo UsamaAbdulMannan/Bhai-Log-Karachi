@@ -60,7 +60,8 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Dine in or take away**: every food shop asks. Dine in and you sit at a table and eat what you ordered; take away goes in your pocket.
 - **I.I. Chundrigar Road**: HBL Plaza, MCB Tower, UBL's head office, the State Bank, National Bank, Pakistan Stock Exchange, the old Chartered Bank, the GPO, Uni Tower, State Life and the City Station, simplified and mostly within about 40 m of their true places at the game's scale.
 - **Handling**: bikes turn by leaning, cars share their tyres' grip between turning and braking, the weight moves on the springs, and traffic overtakes. `node test/handling.mjs` prints the numbers for any ride.
-- **Your own songs**: open Music on the first screen and add song files from your phone or computer. They play on the radio with the rest, and stay in your browser: nothing is uploaded.
+- **Your own songs**: open Music on the first screen and add song files from your phone or computer. They play on the radio with the rest, and stay in your browser: nothing is uploaded. Three well-known political anthems play from YouTube, in YouTube's own player, and need internet; the game holds no copy of them.
+- **How to play**: a button on the first screen opens a chart of every control, for keyboard and phone.
 - **Look up**: hold U, or drag the screen upwards, to see the tops of the towers and the clouds.
 - **Dacoits** slap a rider before asking for the phone.
 - **Public transport**: 78 bus stops with people waiting. Wave down a rickshaw, the red Peoples Bus, a W-11 or a W-25, pay the fare, pick a place, and get off anywhere or sleep till you arrive. The view can be from behind, the roof or the window. The places each one serves are made up for the game, not its real route.
