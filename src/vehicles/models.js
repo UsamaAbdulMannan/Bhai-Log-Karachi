@@ -34,7 +34,7 @@ export function artTexture(route = 'W-11', bodyCol = '#c4141f') {
   panel(0, 512, 512, 256, '#0b63b0', PALS[0], () => { flower(g, 70, 588, 46, PALS[0]); flower(g, 442, 588, 46, PALS[0]); flower(g, 70, 700, 40, PALS[2]); flower(g, 442, 700, 40, PALS[2]); g.fillStyle = '#ffe14d'; g.fillRect(112, 566, 288, 84); text('دیکھ مگر پیار سے', 256, 606, 54, '#c4141f', '#fff', 276); text('HORN PLEASE', 256, 702, 48, '#fff', '#e3222b', 290); });
   panel(512, 512, 512, 256, '#118a5a', PALS[0], () => { peacock(g, 590, 700, 100); peacock(g, 946, 700, 100); g.fillStyle = '#e3222b'; g.beginPath(); g.ellipse(768, 640, 110, 78, 0, 0, 7); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 9; g.stroke(); text(route, 768, 646, 92, '#fff', '#0b63b0', 190); });
   // D: rickshaw panels and a loose floral field
-  panel(0, 768, 512, 256, '#0f7f86', PALS[0], () => { flower(g, 88, 896, 66, PALS[0]); flower(g, 424, 896, 66, PALS[0]); g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(256, 896, 112, 66, 0, 0, 7); g.fill(); text('کراچی میری جان', 256, 902, 62, '#c4141f', '#fff', 200); });
+  panel(0, 768, 512, 256, '#0f7f86', PALS[0], () => { flower(g, 88, 896, 66, PALS[0]); flower(g, 424, 896, 66, PALS[0]); g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(256, 896, 112, 66, 0, 0, 7); g.fill(); text('بھائی لوگ کراچی', 256, 902, 62, '#c4141f', '#fff', 200); });
   panel(512, 768, 512, 256, '#e8318a', PALS[2], () => { for (let i = 0; i < 4; i++) flower(g, 590 + i * 119, 896 + (i % 2 ? 24 : -24), 56, PALS[(i % 2)]); });
   return canvasTex(c, false, 8);
 }

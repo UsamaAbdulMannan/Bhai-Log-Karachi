@@ -5,7 +5,7 @@ import { clamp, lerp, smooth, wrapAngle } from './util.js';
 const LL = (lat, lon) => [geoX(lon), geoZ(lat)];
 /** cam: [style, seconds]. orbit turns round a landmark or a point. */
 const SCENES = [
-  { from: LL(24.9128, 67.0898), to: LL(24.9035, 67.0762), tod: 'morning', wx: 'clear', v: 12, cam: [['crane', 4.6], ['front', 3.4], ['chase', 3.4]], cap: ['کراچی میری جان', 'Karachi Meri Jaan', 'Ride real bikes and cars through the real map of the city'] },
+  { from: LL(24.9128, 67.0898), to: LL(24.9035, 67.0762), tod: 'morning', wx: 'clear', v: 12, cam: [['crane', 4.6], ['front', 3.4], ['chase', 3.4]], cap: ['بھائی لوگ کراچی', 'Bhai Log Karachi', 'Ride real bikes and cars through the real map of the city'] },
   { from: LL(24.8898, 67.068), to: LL(24.8953, 67.081), tod: 'noon', wx: 'clear', v: 14, orbit: { place: 'stadium', r: 175, h: 62, y: 6 }, cam: [['orbit', 4.4], ['front', 3.2], ['chase', 4]], cap: ['نیشنل اسٹیڈیم', 'National Stadium', 'Aga Khan Hospital, Expo Centre and streets that look like the real ones'] },
   { from: LL(24.8792, 67.0838), to: LL(24.8757, 67.0878), tod: 'noon', wx: 'cloudy', v: 9, orbit: { near: 'Marina Executive Tower', r: 58, h: 26, y: 15 }, cam: [['orbit', 4.4], ['side', 3], ['chase', 3]], cap: ['محمد علی سوسائٹی', 'Muhammad Ali Society', 'Marina Executive Tower, Paysys Labs and Systems Limited'] },
   { shop: 'Kababjees Fried Chicken', tod: 'noon', wx: 'clear', cap: ['بھوک لگی ہے؟', 'Every shop is open', 'Get off, walk in, order and eat'] },

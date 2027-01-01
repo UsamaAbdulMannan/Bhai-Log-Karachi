@@ -1,10 +1,10 @@
-# Karachi Meri Jaan · کراچی میری جان
+# Bhai Log Karachi · بھائی لوگ کراچی
 
 A 3D driving game through the real map of Karachi, in your browser. Pick a bike or a car and set off from a dug-up University Road in Gulshan, past Mazar-e-Quaid and through Saddar and Clifton to Sea View, with W-11 and W-25 buses, wall chalking, billboards, dacoits, police and a lot of khaday on the way.
 
-**[Play it in your browser](https://usamaabdulmannan.github.io/Jeep-Game/)**, on a computer or a phone.
+**[Play it in your browser](https://usamaabdulmannan.github.io/Bhai-Log-Karachi/)**, on a computer or a phone.
 
-[![Karachi Meri Jaan](public/cover.jpg)](https://usamaabdulmannan.github.io/Jeep-Game/)
+[![Bhai Log Karachi](public/cover.jpg)](https://usamaabdulmannan.github.io/Bhai-Log-Karachi/)
 
 ## Play
 
