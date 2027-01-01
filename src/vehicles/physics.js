@@ -80,15 +80,15 @@ export class Car {
   _four(k) {
     const { dt, inp, av, sg, mu, L, contact } = k, p = this.p; let { vf, vl } = k; k.v0 = vf; const drag = k.drag, fwd = p.drive !== 'rear' && p.drive !== 'all', all = p.drive === 'all';
     // steering: full lock for parking, and at speed only as much as the tyres can use
-    const rate = lerp(5.2, 3.5, smooth(4, 28, av)), to = inp.steer; this.steerN += clamp(to - this.steerN, -dt * rate * (Math.abs(to) < Math.abs(this.steerN) || to * this.steerN < 0 ? 1.7 : 1), dt * rate * (Math.abs(to) < Math.abs(this.steerN) || to * this.steerN < 0 ? 1.7 : 1));
-    const aim = Math.atan((L * mu * 0.93) / Math.max(av * av, 1)) + 0.03, max = Math.min(p.steer, aim), beta = av > 4 ? Math.atan2(vl, av) : 0, slide = Math.sign(beta) * Math.max(0, Math.abs(beta) - 0.07); const d = (this.steer = clamp(this.steerN * max + clamp(slide * 0.85, -0.45, 0.45), -p.steer, p.steer)); // hands follow a slide by themselves
+    const SIDE = 1.34, rate = lerp(7.6, 5.4, smooth(4, 28, av)), to = inp.steer; this.steerN += clamp(to - this.steerN, -dt * rate * (Math.abs(to) < Math.abs(this.steerN) || to * this.steerN < 0 ? 1.7 : 1), dt * rate * (Math.abs(to) < Math.abs(this.steerN) || to * this.steerN < 0 ? 1.7 : 1));
+    const aim = Math.atan((L * mu * 0.93 * SIDE) / Math.max(av * av, 1)) + 0.035, max = Math.min(p.steer, aim), beta = av > 4 ? Math.atan2(vl, av) : 0, slide = Math.sign(beta) * Math.max(0, Math.abs(beta) - 0.07); const d = (this.steer = clamp(this.steerN * max + clamp(slide * 0.85, -0.45, 0.45), -p.steer, p.steer)); // hands follow a slide by themselves
     // weight on each axle
     const h = 0.5 * (p.lean ?? 1), shift = clamp((-this.ax * h) / (L * G), -0.22, 0.22), wf = clamp(p.b / L + shift, 0.2, 0.85), wr = 1 - wf, Mf = mu * wf, Mr = mu * (p.rear ?? 1.04) * wr;
     // along: brakes with anti-lock, drive with a little wheelspin allowed
     let Ff = 0, Fr = 0; if (k.drive) { const f = fwd ? 1 : all ? 0.45 : 0; Ff = clamp(k.drive * f, -Mf * 0.96, Mf * 0.96); Fr = clamp(k.drive * (1 - f), -Mr * 0.98, Mr * 0.98); if (fwd) Ff = clamp(k.drive, -Mf * 1.7, Mf * 1.7); } const B = inp.hand ? k.brake : Math.min(k.brake, mu * 0.98); if (B) { Ff -= sg * B * wf; Fr -= sg * B * wr; }
     // across: what is left of each tyre, strongest at about seven degrees of slip
-    const u = Math.max(av, 2.6), sf = Math.atan2(vl + this.w * p.a, u) - d * sg, sl = Math.atan2(vl - this.w * p.b, u), curve = (x) => Math.sin(1.42 * Math.atan(11.5 * x)), left = (F, M) => Math.sqrt(Math.max(0.24, 1 - Math.min(1, Math.abs(F) / (M + 1e-3)) ** 2)); const Yf = -curve(sf) * Mf * left(Ff, Mf), Yr = -curve(sl) * Mr * left(inp.hand ? Mr * 0.72 : Fr, Mr), ca = Math.cos(d), sa = Math.sin(d);
-    const fx = Ff * ca - Yf * sa * 0.75 * sg + Fr - drag, fy = Yf * ca + Yr, kz = L * L * 0.3; this.w += ((Yf * ca * p.a - Yr * p.b) / kz) * dt; this.w *= 1 - dt * (contact ? 1.1 : 0.1);
+    const u = Math.max(av, 2.6), sf = Math.atan2(vl + this.w * p.a, u) - d * sg, sl = Math.atan2(vl - this.w * p.b, u), curve = (x) => Math.sin(1.42 * Math.atan(11.5 * x)), left = (F, M) => Math.sqrt(Math.max(0.24, 1 - Math.min(1, Math.abs(F) / (M + 1e-3)) ** 2)); const Yf = -curve(sf) * Mf * SIDE * left(Ff, Mf), Yr = -curve(sl) * Mr * SIDE * left(inp.hand ? Mr * 0.72 : Fr, Mr), ca = Math.cos(d), sa = Math.sin(d);
+    const fx = Ff * ca - Yf * sa * 0.75 * sg + Fr - drag, fy = Yf * ca + Yr, kz = L * L * 0.23; this.w += ((Yf * ca * p.a - Yr * p.b) / kz) * dt; this.w *= 1 - dt * (contact ? 1.1 : 0.1);
     const was = this.yaw; vf += fx * dt; vl += fy * dt;
     // parking speeds follow the wheels exactly
     const slow = 1 - smooth(1.6, 5, av); if (slow > 0 && contact) { const wk = (vf * Math.tan(d)) / L; this.w = lerp(this.w, wk, clamp(slow * dt * 22, 0, 1)); vl = lerp(vl, wk * p.b * 0.6, clamp(slow * dt * 20, 0, 1)); }

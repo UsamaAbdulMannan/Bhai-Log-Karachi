@@ -36,7 +36,7 @@ export class Demo {
   actor(o, x, z, yaw, think) { const p = this.E.panda.person(o, x, z, yaw, think); this.cast.push(p); return p; }
   next() { if (!this.on || this.busy) return; if (this.i + 1 >= SCENES.length) { this.on = false; this.E.done(); return; } this.busy = true; this.E.fade(() => { this.busy = false; if (!this.on) return; this.i++; try { this.load(SCENES[this.i]); } catch (e) { console.warn('demo', e); this.next(); } }); }
   load(s) {
-    const E = this.E, c = E.car; this.tidy(); if (E.g.foot) E.mount(); this.eye = null; this.said = 0; E.ride(s.ride ?? this.mine); this.s = s; this.t = 0; this.still = 0; this.walkTo = null; this.path = null; this.shot = 0; this.step = 0; this.look = null; this.of = 0; this.inp = { steer: 0, throttle: 0, hand: false }; E.setTime(s.tod); E.setWeather(s.wx); E.settle();
+    const E = this.E, c = E.car; this.tidy(); if (E.g.foot) E.mount(); this.eye = null; this.way2 = null; this.said = 0; E.ride(s.ride ?? this.mine); this.s = s; this.t = 0; this.still = 0; this.walkTo = null; this.path = null; this.shot = 0; this.step = 0; this.look = null; this.of = 0; this.inp = { steer: 0, throttle: 0, hand: false }; E.setTime(s.tod); E.setWeather(s.wx); E.settle();
     this.total = s.hold ?? s.secs ?? s.cam?.reduce((a, q) => a + q[1], 0) ?? 8; if (s.kind && !['shop', 'carry', 'police'].includes(s.kind)) { this['set_' + s.kind](s); this.words(s); this.dur = s.secs; return; }
     let x, z, yaw; if (s.shop) { const d = (this.door = E.shops.extra.filter((q) => q.name === s.shop).sort((a, b) => Math.hypot(a.x - 1230, a.z + 760) - Math.hypot(b.x - 1230, b.z + 760))[0]); yaw = Math.atan2(d.nz, -d.nx); x = d.x + d.nx * 6.2 + d.nz * 3.4; z = d.z + d.nz * 6.2 - d.nx * 3.4; for (let k = 0; k < 6 && E.col.hits(x, z, 1.2, 1.2, 0); k++) { x += d.nx * 1.2; z += d.nz * 1.2; } }
     else { this.path = s.beach ? this.sand() : this.way(...s.from, ...s.to); const [a, b] = [this.path[0], this.path[2]]; x = a[0]; z = a[1]; yaw = Math.atan2(b[0] - a[0], b[1] - a[1]); this.k = 0; }
@@ -122,7 +122,7 @@ sand() { const { terrain, col } = this.E, L = []; for (let x = 110; x > -300; x 
   eat(dt) {
     const E = this.E, w = E.walker, d = this.door, next = (n) => { this.step = n; this.t = 0; }, inside = !!w.room; this.wait = this.t;
     if (this.step === 0) { if (this.t > 0.7) { E.getOff(); next(1); } }
-    else if (this.step === 1) { this.walkTo = [d.x + d.nx * 0.5, d.z + d.nz * 0.5]; if (Math.hypot(w.x - this.walkTo[0], w.z - this.walkTo[1]) < 1 || this.t > 7) { this.walkTo = null; E.enterShop(d); next(2); } }
+    else if (this.step === 1) { this.way2 ??= E.route(d) ?? []; const T = this.way2[0]; if (!T || this.t > 14) { this.next(); return; } this.walkTo = T; if (Math.hypot(w.x - T[0], w.z - T[1]) < 0.5) { this.way2.shift(); if (!this.way2.length) { this.walkTo = null; E.enterShop(d); next(2); } } }
     else if (this.step === 2) { if (inside && !E.g.fading && this.t > 0.9) { const q = w.room.spots.find((s) => s.menu) ?? w.room.spots[0], dx = w.x - q.x, dz = w.z - q.z, l = Math.hypot(dx, dz) || 1; this.goal = q; if (l > 2.6) w.place(q.x + (dx / l) * 2.6, q.z + (dz / l) * 2.6, Math.atan2(-dx, -dz)); next(3); } }
     else if (this.step === 3) { this.walkTo = [this.goal.x, this.goal.z]; if (E.g.ctx?.label === 'Order food' || this.t > 6) { this.walkTo = null; E.openMenu(); next(4); } }
     else if (this.step === 4) { if (this.t > 1) { E.pick(0); next(5); } }

@@ -1,3 +1,4 @@
+import { ROLL } from './wheels.js';
 import * as THREE from 'three';
 import { makeCanvas, makeRng } from '../util.js';
 import { UR, DISPLAY, LOW } from '../world/textures.js';
@@ -122,7 +123,7 @@ const PAINT_OFF = `if (vDent > .004) { float sc = smoothstep(.56, .7, dnf(vDentP
 /** Lets any material in a batch show dents. Its geometry needs the iD1 and iD2 attributes. */
 export function dentable(m) {
   const old = m.onBeforeCompile, key = m.customProgramCacheKey?.bind(m); m.onBeforeCompile = (s, R) => { old?.call(m, s, R);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n ${DENT} varying vec3 vDentP;`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n { float k = dentAll(position).w; if (k > .05) objectNormal = normalize(objectNormal + (vec3(dn(position * 8.), dn(position * 8. + 31.), dn(position * 8. + 57.)) - .5) * 1.9 * k); }').replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec4 k = dentAll(position); transformed += k.xyz; vDent = k.w; vDentP = position; }');
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n ${DENT} varying vec3 vDentP; ${ROLL}`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = rolled(objectNormal); { float k = dentAll(position).w; if (k > .05) objectNormal = normalize(objectNormal + (vec3(dn(position * 8.), dn(position * 8. + 31.), dn(position * 8. + 57.)) - .5) * 1.9 * k); }').replace('#include <begin_vertex>', '#include <begin_vertex>\n if (aWheel.w > 1.5) transformed = rolled(transformed - aWheel.xyz) + aWheel.xyz; { vec4 k = dentAll(position); transformed += k.xyz; vDent = k.w; vDentP = position; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying float vDent; varying vec3 vDentP; float dhf(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); } float dnf(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(dhf(i), dhf(i + vec3(1,0,0)), f.x), mix(dhf(i + vec3(0,1,0)), dhf(i + vec3(1,1,0)), f.x), f.y), mix(mix(dhf(i + vec3(0,0,1)), dhf(i + vec3(1,0,1)), f.x), mix(dhf(i + vec3(0,1,1)), dhf(i + vec3(1,1,1)), f.x), f.y), f.z); }').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n ${PAINT_OFF}`).replace('float roughnessFactor = mix(pr.r, .85, dst * .8);', `float roughnessFactor = mix(mix(pr.r, .85, dst * .8), .7, vDent); ${PAINT_OFF}`).replace('totalEmissiveRadiance += diffuseColor.rgb', 'totalEmissiveRadiance += step(vDent, .3) * diffuseColor.rgb');
   }; m.customProgramCacheKey = () => (key ? key() : '') + '+dent'; return m;
 }
