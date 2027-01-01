@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { reach, slices } from './reach.js';
 import { Geo, L, makeCanvas, makeRng, mat4, noise2, rgb, shade } from '../util.js';
-import { DISPLAY, UR, canvasTex } from './textures.js';
+import { DISPLAY, LOW, UR, canvasTex } from './textures.js';
 import { SURF } from './network.js';
 
 const EARTH = rgb('#9a8058'), CONC = rgb('#b9b3a7'), YEL = rgb('#e3a41c'), BLK = rgb('#1d1e20'), STEEL = rgb('#6f757a');
@@ -32,7 +33,7 @@ export function buildBrt(net, mats, colliders) {
       if (i % 30 === 18) for (const sd of [-1, 1]) for (const o of [-6, 0, 6]) { const [x, z] = at(sd * (w - 0.7)); g.box(x + r.tx[i] * o, 0, z + r.tz[i] * o, 0.6, 6.4, 0.6, yaw, CONC); if (sd > 0) { const [cx, cz] = at(0); g.box(cx + r.tx[i] * o, 6.4, cz + r.tz[i] * o, w * 2, 0.5, 0.7, yaw, CONC); for (const q of [-1, 0, 1]) sg.box(cx + r.tx[i] * o + r.tz[i] * q, 6.9, cz + r.tz[i] * o - r.tx[i] * q, 0.04, 1.1, 0.04, yaw, rgb('#7a4a30')); } }
     }
   }
-  const m = new THREE.Mesh(g.build(), mats.city); m.castShadow = m.receiveShadow = true; group.add(m); const m2 = new THREE.Mesh(sg.build(), mats.city); m2.castShadow = true; group.add(m2);
-  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(idx); group.add(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: board(), roughness: 0.6 })));
+  const cut = (geo, mat, cast) => { for (const [q, x, z, r] of slices(geo, 200)) { const m = new THREE.Mesh(q, mat); m.castShadow = cast; m.receiveShadow = true; group.add(m); reach.add(m, x, z, r, LOW ? 260 : 560); } }; cut(g.build(), mats.city, true); cut(sg.build(), mats.city, true);
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(idx); cut(bg, new THREE.MeshStandardMaterial({ map: board(), roughness: 0.6 }), false);
   const dg = digger(), im = new THREE.InstancedMesh(dg, mats.city, Math.max(1, diggers.length)), o = new THREE.Object3D(); diggers.forEach((d, i) => { o.position.set(d.x, d.y, d.z); o.rotation.y = d.ry; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.count = diggers.length; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); group.add(im); return { group, sites };
 }

@@ -11,6 +11,9 @@ export const PUBLIC = {
   rickshaw: { name: 'Rickshaw', ur: 'رکشہ', to: null, fare: (km) => 100 + Math.round((km * 45) / 10) * 10 },
   pinkbus: { name: 'Pink Bus', ur: 'پنک بس', women: true },
 };
+/** A bike you ring for: he comes to you, and you ride behind him. */
+export const BYKEA = { name: 'Bykea', ur: 'بائیکیا', to: null, fare: (km) => 60 + Math.round((km * 25) / 10) * 10 };
+export const service = (c) => (c.bykea ? BYKEA : PUBLIC[c.kind]);
 const shelter = () => { const K = new Kit(), red = '#c8241c', steel = '#8d9397'; for (const x of [-1.9, 1.9]) for (const z of [-0.55, 0.45]) K.box(x, 0, z, 0.09, 2.5, 0.09, steel); K.box(0, 2.5, 0, 4.4, 0.1, 1.6, red); K.box(0, 2.3, 0.72, 4.4, 0.32, 0.06, red); K.box(0, 0.5, -0.56, 3.8, 1.7, 0.04, '#b9d3d8'); K.box(0, 0.42, -0.2, 3, 0.07, 0.42, '#b98a52'); for (const x of [-1.3, 1.3]) K.box(x, 0, -0.2, 0.08, 0.42, 0.36, steel); K.box(2.7, 0, 0.3, 0.08, 2.9, 0.08, steel); return K.build(); };
 
 export class Transit {
@@ -22,9 +25,9 @@ export class Transit {
   }
   /** How far this vehicle may roll before it has to stop for passengers: its bus stop, someone waving, or your own destination. */
   hold(c, dt, W) {
-    if (!(c.kind in PUBLIC)) return 1e9; if (c.halt) return 0; if (c.hail > 0) { c.hail -= dt; const f = ((W.x - c.x) * c.hx + (W.z - c.z) * c.hz) / (Math.hypot(c.hx, c.hz) || 1); return Math.max(0, f - 0.6); }
+    if (!service(c)) return 1e9; if (c.halt) return 0; if (c.hail > 0) { c.hail -= dt; const f = ((W.x - c.x) * c.hx + (W.z - c.z) * c.hz) / (Math.hypot(c.hx, c.hz) || 1); return Math.max(0, f - 0.6); }
     if (c.turn) return 1e9; let d = 1e9; if (c.goal && c.goal.r === c.road) { const k = (c.goal.s - c.s) * c.dir; if (k > -3 && k < 34) { d = Math.max(0, k); if (k < 3 && c.v < 1.4) c.goal.here = true; } }
-    if (c.kind === 'rickshaw' && c.goal) return d; const L = this.at.get(c.road); if (L) for (const q of L) { if (q.dir !== c.dir || c.done === q || (c.kind === 'rickshaw' && (q.id + c.i) % 3 && this.here !== q)) continue; const k = (q.s - c.s) * c.dir; if (k < -2 || k > 32) continue; if (k < 2.4 && c.v < 1.8) { c.dwell = (c.dwell ?? (this.here === q ? 11 : c.goal ? 3.4 : c.kind === 'rickshaw' ? 9 : 6.5)) - dt; if (c.dwell < 0) { c.done = q; c.dwell = undefined; continue; } } d = Math.min(d, Math.max(0, k)); } return d;
+    if (c.bykea || (c.kind === 'rickshaw' && c.goal)) return d; const L = this.at.get(c.road); if (L) for (const q of L) { if (q.dir !== c.dir || c.done === q || (c.kind === 'rickshaw' && (q.id + c.i) % 3 && this.here !== q)) continue; const k = (q.s - c.s) * c.dir; if (k < -2 || k > 32) continue; if (k < 2.4 && c.v < 1.8) { c.dwell = (c.dwell ?? (this.here === q ? 11 : c.goal ? 3.4 : c.kind === 'rickshaw' ? 9 : 6.5)) - dt; if (c.dwell < 0) { c.done = q; c.dwell = undefined; continue; } } d = Math.min(d, Math.max(0, k)); } return d;
   }
   /** Wait at a stop on foot and something turns up within a few seconds. */
   call(dt, W, traffic, waiting) {
@@ -33,7 +36,7 @@ export class Transit {
   }
   /** Something to climb into, or to wave at, from (x, z). */
   find(W, cars) {
-    let best = null, bd = 1e9; for (const c of cars) { if (!c.on || c.down || c.busy || !(c.kind in PUBLIC)) continue; const l = Math.hypot(c.hx, c.hz) || 1, fx = c.hx / l, fz = c.hz / l, dx = W.x - c.x, dz = W.z - c.z, f = dx * fx + dz * fz, s = dx * fz - dz * fx; if (c.v < 1.3 && Math.abs(f) < c.len / 2 + 4 && Math.abs(s) < c.wid / 2 + 3.6) { const d = Math.abs(s); if (d < bd) { bd = d; best = { c, board: true }; } } else if (!best?.board && !(c.hail > 0) && f > 7 && f < 46 && Math.abs(s) < 11 && c.v > 1.5 && !PUBLIC[c.kind].women && 100 + f < bd) { bd = 100 + f; best = { c, board: false }; } } return best;
+    let best = null, bd = 1e9; for (const c of cars) { if (!c.on || c.down || c.busy || !service(c)) continue; const l = Math.hypot(c.hx, c.hz) || 1, fx = c.hx / l, fz = c.hz / l, dx = W.x - c.x, dz = W.z - c.z, f = dx * fx + dz * fz, s = dx * fz - dz * fx; if (c.v < 1.3 && Math.abs(f) < c.len / 2 + 4 && Math.abs(s) < c.wid / 2 + 3.6) { const d = Math.abs(s); if (d < bd) { bd = d; best = { c, board: true }; } } else if (!best?.board && !(c.hail > 0) && f > 7 && f < 46 && Math.abs(s) < 11 && c.v > 1.5 && !c.bykea && !PUBLIC[c.kind].women && 100 + f < bd) { bd = 100 + f; best = { c, board: false }; } } return best;
   }
   /** Sends it to a place: distances from every junction, so it always takes the shorter way. */
   send(c, x, z) {

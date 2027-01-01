@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Geo, L, rgb, shade, makeRng, mat4 } from '../util.js';
+import { Geo, L, rgb, shade, makeRng, mat4, slim, still } from '../util.js';
 import { inBounds } from '../places.js';
 import { LOW } from './textures.js'; import { curved, dress, extras, hip, masjid, next, row, school, squeeze, works } from './homes.js';
 
@@ -10,7 +10,7 @@ const ACG = [rgb('#e2dfd6'), rgb('#cfcbc0')];
 
 export class City {
   constructor(net, colliders) {
-    this.net = net; this.col = colliders; this.rng = makeRng(77); this.chunks = new Map(); this.trees = []; this.q = {}; this.count = 0; this.group = new THREE.Group(); this.R = LOW ? 130 : 235;
+    this.net = net; this.col = colliders; this.rng = makeRng(77); this.chunks = new Map(); this.trees = []; this.q = {}; this.count = 0; this.group = new THREE.Group(); this.R = LOW ? 110 : 215; this.Rl = LOW ? 260 : 480; this.job = null;
   }
   /** Is a w x d footprint free of roads, rail, water, landmarks and neighbours? */
   free(x, z, hw, hd, yaw) {
@@ -67,22 +67,44 @@ export class City {
 
   /** Decide what stands on a lot; geometry comes later, chunk by chunk. */
   place(x, z, w, d, yaw, kind, front, area) {
-    const { rng } = this, o = { x, z, w, d, yaw, kind, front, seed: (rng() * 1e9) | 0 }; this.count++; dress(o, area, front, rng); (this.kinds ??= {})[kind] = (this.kinds[kind] ?? 0) + 1;
+    const { rng } = this, o = { x, z, w, d, yaw, kind, front, seed: (rng() * 1e9) | 0 }; this.count++; dress(o, area, front, rng); if (o.shops) { o.row = o.seed & 3; o.sh = (o.seed >> 2) & 1 ? L.SHOPS_A : L.SHOPS_B; o.u0 = ((o.seed >> 3) & 3) / 4; o.ns = Math.max(1, Math.round(o.w / 4.6)); } (this.kinds ??= {})[kind] = (this.kinds[kind] ?? 0) + 1;
     o.ad = front && o.style !== 'house' && w > 12 && o.floors < 11 && (o.seed >>> 9) % 5 === 0; o.lay = rng() * 0.96; this.col.rect(x, z, w / 2, d / 2, yaw, o.H);
     const k = `${Math.floor(x / CH)},${Math.floor(z / CH)}`; let c = this.chunks.get(k); if (!c) this.chunks.set(k, (c = { lots: [], x: (Math.floor(x / CH) + 0.5) * CH, z: (Math.floor(z / CH) + 0.5) * CH, low: null, high: null })); c.lots.push(o);
     if (kind === 'villa' && rng.chance(0.26)) { const s = Math.sin(yaw), co = Math.cos(yaw), lx = (rng.chance(0.5) ? 1 : -1) * w * 0.2, lz = d / 2 - 2.6; this.trees.push([x + lx * co + lz * s, 0, z - lx * s + lz * co, rng.chance(0.4) ? 'palm' : 'neem', rng.range(0.55, 0.85)]); }
   }
 
-  /** Light version of the whole city. */
+  /** From far off the city is plain blocks, drawn in big pieces. Nearer, each chunk has its rooftops; nearest, every detail. Only what is close is ever built. */
   meshes(mat) {
-    this.mat = mat;
-    for (const c of this.chunks.values()) { const g = new Geo(); for (const o of c.lots) this.shell(g, o, true); c.low = new THREE.Mesh(g.build(), mat); c.low.castShadow = c.low.receiveShadow = true; this.group.add(c.low); }
-    return this.group;
+    this.mat = mat; this.wide = []; const W = new Map(), S = CH * 3;
+    for (const c of this.chunks.values()) { const k = `${Math.floor(c.x / S)},${Math.floor(c.z / S)}`; let w = W.get(k); if (!w) { W.set(k, (w = { list: [], x: (Math.floor(c.x / S) + 0.5) * S, z: (Math.floor(c.z / S) + 0.5) * S, near: false, far: null })); this.wide.push(w); } w.list.push(c); }
+    for (const w of this.wide) { const g = new Geo(); for (const c of w.list) for (const o of c.lots) this.block0(g, o); w.far = this._add(g, 'far', false); } return still(this.group);
   }
-  /** Swap in detailed chunks near the player, a little at a time. */
+  _add(g, lod, shadow = true) { const m = new THREE.Mesh(g.build(), this.mat); m.castShadow = shadow; m.receiveShadow = true; m.userData.lod = lod; slim(m); this.group.add(m); return m; }
+  _drop(m) { if (m) { this.group.remove(m); m.geometry.dispose(); } return null; }
+  /** Walls and a roof. */
+  block0(g, o) {
+    const P = this.frame(o), hw = o.w / 2, hd = o.d / 2, col = shade(o.col, o.tint);
+    if (o.style === 'house') { const yard = YARD[o.kind], bw = o.w - (yard ? 1 : 4.5), bd = o.d - (yard ? 5 : 8.5), [x, , z] = P(0, 0, yard ? -1.5 : -hd + bd / 2 + 1); g.box(x, 0, z, bw, o.H, bd, o.yaw, col, L.HOUSE + o.lay, { uf: this.huv(o, bw, 0), us: this.huv(o, bd, 1), topLayer: L.ROOF, topCol: rgb('#cfc5b5'), faces: 'fblrt' }); return; }
+    const C = [P(-hw, 0, hd), P(hw, 0, hd), P(hw, 0, -hd), P(-hw, 0, -hd)], H = o.H + 0.95; for (let i = 0; i < 4; i++) { const a = C[i], b = C[(i + 1) % 4], len = i % 2 ? o.d : o.w; g.quad(a, b, [b[0], H, b[2]], [a[0], H, a[2]], col, o.layer + o.lay, [o.bu / 4, o.bv / 4, (o.bu + this.bays(len)) / 4, o.bv / 4 + H / FL / 4]); } g.quad(...C.map((q) => [q[0], H, q[2]]), rgb('#c4b9a8'), L.ROOF, [o.lay, 0, o.lay + o.w / 20, o.d / 20]);
+  }
+  _lot(g, o, high) { if (!high) this.shell(g, o, true); else if (YARD[o.kind]) YARD[o.kind](g, o, this.frame, false); else if (o.style === 'house') this.house(g, o); else this.block(g, o); }
+  /** Carries on with the chunk being built for `ms`; true when there is nothing left to do. */
+  _build(ms) {
+    const t = performance.now(); for (;;) { const J = this.job; if (!J) return true; while (J.i < J.c.lots.length) { this._lot(J.g, J.c.lots[J.i++], J.high); if (performance.now() - t > ms) return false; }
+      const m = this._add(J.g, J.high ? 'high' : 'low'); if (J.high) { J.c.high = m; if (J.c.low) J.c.low.visible = false; } else { J.c.low = m; m.visible = false; } this.job = null; if (ms < 1e3) return false; }
+  }
+  /** Brings in detail as you come near, a little in every frame, and lets go of it behind you. */
   update(px, pz, all = false) {
-    const near = []; for (const c of this.chunks.values()) { const d = Math.hypot(c.x - px, c.z - pz) - CH * 0.6; if (d < this.R && !c.high) near.push([d, c]); else if (c.high && d > this.R * 1.5) { this.group.remove(c.high); c.high.geometry.dispose(); c.high = null; c.low.visible = true; } }
-    near.sort((a, b) => a[0] - b[0]); for (const [, c] of all ? near : near.slice(0, 1)) { const g = new Geo(); for (const o of c.lots) YARD[o.kind] ? YARD[o.kind](g, o, this.frame, false) : o.style === 'house' ? this.house(g, o) : this.block(g, o); c.high = new THREE.Mesh(g.build(), this.mat); c.high.castShadow = c.high.receiveShadow = true; this.group.add(c.high); c.low.visible = false; } return near.length;
+    for (let guard = 0; guard < 400; guard++) {
+      if (!this._build(all ? 1e9 : 2.5)) return; let best = null, bd = 1e9; const F = this.Rl, N = this.R;
+      for (const w of this.wide) {
+        const d = Math.max(Math.abs(w.x - px), Math.abs(w.z - pz)) - CH * 1.5;
+        if (d > F * 1.3) { if (w.near || w.busy) { if (this.job && w.list.includes(this.job.c)) this.job = null; for (const c of w.list) { c.low = this._drop(c.low); c.high = this._drop(c.high); } w.near = w.busy = false; w.far.visible = true; } continue; } if (d > F && !w.near) continue;
+        if (!w.near) { w.busy = true; let left = null, ld = 1e9; for (const c of w.list) if (!c.low) { const e = Math.hypot(c.x - px, c.z - pz); if (e < ld) { ld = e; left = c; } } if (left) { if (ld < bd) { bd = ld; best = { c: left, high: false }; } } else { w.near = true; w.far.visible = false; for (const c of w.list) c.low.visible = true; } }
+        if (w.near) for (const c of w.list) { const e = Math.hypot(c.x - px, c.z - pz) - CH * 0.6; if (e < N && !c.high) { if (e - 150 < bd) { bd = e - 150; best = { c, high: true }; } } else if (c.high && e > N * 1.5) { c.high = this._drop(c.high); c.low.visible = true; } }
+      }
+      if (!best) return; this.job = { ...best, g: new Geo(), i: 0 }; if (!all) return;
+    }
   }
 
   frame(o) { const s = Math.sin(o.yaw), c = Math.cos(o.yaw); return (lx, y, lz) => [o.x + lx * c + lz * s, y, o.z - lx * s + lz * c]; }
@@ -92,7 +114,7 @@ export class City {
     if (o.style === 'house') { const bw = o.w - 4.5, bd = o.d - 8.5, oz = -hd + bd / 2 + 1, [x, , z] = P(0, 0, oz); g.box(x, 0, z, bw, o.H, bd, o.yaw, col, L.HOUSE + o.lay, { uf: this.huv(o, bw, 0), us: this.huv(o, bd, 1), topLayer: L.ROOF, topCol: rgb('#cfc5b5') }); g.box(o.x, 0, o.z, o.w, 2, o.d, o.yaw, col, L.WALL + o.lay, { faces: 'fblr' }); if (o.look === 2) hip(g, P, 0, oz, bw + 1, bd + 1, o.H, 2.6, TERRA); return; }
     const ly = o.layer + o.lay, base = o.shops ? 4.1 : 0, H = o.H, plain = L.PLAIN + o.lay, C = [P(-hw, 0, hd), P(hw, 0, hd), P(hw, 0, -hd), P(-hw, 0, -hd)];
     const wall = (a, b, len, y0, y1, lay, cc, uv) => g.quad([a[0], y0, a[2]], [b[0], y0, b[2]], [b[0], y1, b[2]], [a[0], y1, a[2]], cc, lay, uv ?? [o.bu / 4, o.bv / 4, (o.bu + this.bays(len)) / 4, o.bv / 4 + (y1 - y0) / FL / 4]);
-    if (o.shops) { const n = Math.max(1, Math.round(o.w / 4.6)); o.row = o.seed & 3; o.sh = (o.seed >> 2) & 1 ? L.SHOPS_A : L.SHOPS_B; o.u0 = ((o.seed >> 3) & 3) / 4; o.ns = n; wall(C[0], C[1], o.w, 0, base, o.sh + o.lay, WHITE, [o.u0, o.row / 4, o.u0 + n / 4, (o.row + 1) / 4]); for (let i = 1; i < 4; i++) { const u = ((o.seed >> i) & 7) / 4, v = ((o.seed >> (i + 3)) & 3) / 4; wall(C[i], C[(i + 1) % 4], 1, 0, base, L.WALL + o.lay, col, [u, v, u + o.d / 15, v + 0.25]); } }
+    if (o.shops) { const n = o.ns; wall(C[0], C[1], o.w, 0, base, o.sh + o.lay, WHITE, [o.u0, o.row / 4, o.u0 + n / 4, (o.row + 1) / 4]); for (let i = 1; i < 4; i++) { const u = ((o.seed >> i) & 7) / 4, v = ((o.seed >> (i + 3)) & 3) / 4; wall(C[i], C[(i + 1) % 4], 1, 0, base, L.WALL + o.lay, col, [u, v, u + o.d / 15, v + 0.25]); } }
     for (let i = 0; i < 4; i++) wall(C[i], C[(i + 1) % 4], i % 2 ? o.d : o.w, base, H, ly, col);
     const top = H + 0.95, pc = shade(col, 0.95); for (let i = 0; i < 4; i++) { const a = C[i], b = C[(i + 1) % 4]; wall(a, b, 1, H, top, plain, pc, [0, 0, 1.4, 0.1]); if (!low) wall(b, a, 1, H, top, plain, shade(pc, 0.7), [0, 0, 1, 0.1]); }
     const rh = low ? top : H + 0.05; g.quad(...C.map((q) => [q[0], rh, q[2]]), rgb('#c4b9a8'), L.ROOF, [o.lay, 0, o.lay + o.w / 20, o.d / 20]);

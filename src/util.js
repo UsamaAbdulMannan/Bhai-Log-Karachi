@@ -49,6 +49,14 @@ export function rgb(hex) {
 }
 export const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 
+/** Nothing in this group ever moves, so its matrices are worked out once and then left alone; lights in it still are. */
+export const still = (g) => { g.updateMatrixWorld(true); const live = g.children.filter((o) => o.isLight || o.userData.live); g.updateMatrixWorld = (f) => { for (const o of live) o.updateMatrixWorld(f); }; return g; };
+
+/** Once a picture or a shape is on the graphics chip, the page's own copy is only dead weight. If the chip ever loses them, the game starts afresh (see main.js). */
+export const once = (t) => { t.onUpdate = () => { const im = t.image; if (!im) return; if (im instanceof HTMLCanvasElement) im.width = im.height = 1; else if (im.data) im.data = null; t.onUpdate = null; }; return t; };
+const gone = function () { this.array = null; };
+export const slim = (o) => { o.traverse((m) => { if (!m.geometry) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); if (m.isInstancedMesh && !m.boundingSphere) m.computeBoundingSphere(); }); o.traverse((m) => { const g = m.geometry; if (!g) return; for (const a of [...Object.values(g.attributes), g.index, m.isInstancedMesh ? m.instanceMatrix : null]) if (a?.onUpload && a.usage === THREE.StaticDrawUsage) a.onUpload(gone);  }); };
+
 export function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;

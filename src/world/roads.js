@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { reach } from './reach.js'; import { LOW } from './textures.js';
 import { Geo, L, rgb, makeRng, mat4 } from '../util.js';
 
 const V = 1 / 24; // texture v per metre
@@ -69,12 +70,12 @@ export function buildRoads(net, mats, colliders) {
     colliders.circle(n.x, n.z, R, 30);
   }
 
-  for (const r of net.rails) railway(r, at);
+  for (const r of net.rails) { r.under = dips(net, r); railway(r, at); }
 
   for (const [k, s] of Object.entries(strips)) for (const g of s.build()) {
     const m = new THREE.Mesh(g, mats.road[k]); m.receiveShadow = true; m.renderOrder = -1; group.add(m);
   }
-  for (const g of chunks.values()) { const m = new THREE.Mesh(g.build(), mats.city); m.receiveShadow = m.castShadow = true; group.add(m); }
+  for (const g of chunks.values()) { const m = new THREE.Mesh(g.build(), mats.city); m.receiveShadow = m.castShadow = true; group.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; reach.add(m, b.center.x, b.center.z, Math.min(b.radius, 212), LOW ? 420 : 900); }
   return group;
 }
 
@@ -92,10 +93,15 @@ function flySection(g, r, i, j, P, h0, h1, s0, s1, conc) {
   if (!low) g.quad(P(i, w, h0 - 1), P(j, w, h1 - 1), P(j, -w, h1 - 1), P(i, -w, h0 - 1), conc, L.PLAIN);
 }
 
+/** Where the line would run along a road instead of crossing it, it passes underneath: 1 for each step out of sight. */
+function dips(net, R) {
+  const out = new Uint8Array(R.n), q = {}, on = new Uint8Array(R.n), flat = new Uint8Array(R.n); for (let i = 0; i < R.n; i++) { net.query(R.x[i], R.z[i], false, null, q); const r = q.road; if (!r || q.e > 6.5) continue; const k = Math.min(r.n - 1, Math.max(0, Math.round(q.s / r.step))); on[i] = 1; flat[i] = Math.abs(R.tx[i] * r.tx[k] + R.tz[i] * r.tz[k]) > 0.8 ? 1 : 0; }
+  for (let i = 0; i < R.n; i++) if (on[i]) { let j = i, n = 0; while (j < R.n && on[j]) n += flat[j++]; if (n > 2) out.fill(1, i, j); i = j; } return out;
+}
 function railway(R, at) {
   const steel = rgb('#7d7770'), wood = rgb('#6d5a48');
   for (let i = 0; i < R.n - 1; i++) {
-    const g = at(R.x[i], R.z[i]), P = (k, l, h) => [R.x[k] + R.tz[k] * l, h, R.z[k] - R.tx[k] * l];
+    if (R.under[i] || R.under[i + 1]) continue; const g = at(R.x[i], R.z[i]), P = (k, l, h) => [R.x[k] + R.tz[k] * l, h, R.z[k] - R.tx[k] * l];
     for (const o of [-2.4, 2.4]) for (const l of [o - 0.75, o + 0.75]) {
       g.quad(P(i, l - 0.07, 0.24), P(i + 1, l - 0.07, 0.24), P(i + 1, l + 0.07, 0.24), P(i, l + 0.07, 0.24), steel);
       g.quad(P(i + 1, l + 0.07, 0), P(i, l + 0.07, 0), P(i, l + 0.07, 0.24), P(i + 1, l + 0.07, 0.24), steel);

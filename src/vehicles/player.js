@@ -38,6 +38,9 @@ export class Player {
   }
 /** Somebody slapped you: dir is the way your head goes. */
   slap(dir) { this.hit = 0.8; this.side = dir; }
+  give(side) { this.gv = 0.0001; this.gs = side; }
+  /** Where the hand on that side is, in the world. */
+  hand(side, grip, out) { const k = this.k, d = k.data, o = (side > 0 ? 11 : 12) * 12; k.hull.updateWorldMatrix(true, false); return out.copy(k.hull.matrixWorld).multiply((this.hm ??= new THREE.Matrix4()).set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1)).multiply(grip); }
   update(dt, car, t) {
     const k = this.k; k.root.position.set(car.x, car.y, car.z); k.root.rotation.set(0, car.yaw, 0);
     if (k.wheels) { k.hull.rotation.set(car.pitch, 0, car.roll, 'YXZ'); k.hull.position.y = -k.low; k.wheels.forEach((w, i) => { const q = car.wheels[i], hy = -Math.sin(car.pitch) * w.z + Math.sin(car.roll) * w.x; w.s.position.y = w.y + hy + q.c; w.s.rotation.y = w.front ? car.steer : 0; w.o.rotation.x = q.spin * w.side; }); return; }
@@ -46,7 +49,8 @@ export class Player {
     // rider: hands follow the bars, a foot goes down at rest, body tucks at speed and braces under braking
     k.stand.visible = !!this.off; k.foot = damp(k.foot, v < 1.1 ? 1 : 0, 6, dt || 1); k.tuck = damp(k.tuck, smooth(15, 32, v), 2, dt || 1); k.look = damp(k.look, clamp(car.steer * 75, -34, 34), 4, dt || 1); /* a slap snaps the head round, then it comes back */ if (this.hit > 0) this.hit -= dt; const h = this.hit > 0 ? 0.8 - this.hit : 9, jerk = h < 0.8 ? smooth(0, 0.09, h) * (1 - smooth(0.16, 0.78, h)) * this.side : 0; k.brace = damp(k.brace ?? 0, clamp(-car.ax / 15, 0, 1), 9, dt || 1);
     const q = (this.q ??= new THREE.Quaternion()).setFromAxisAngle(k.axis, st), grip = (s) => (this.g ??= new THREE.Vector3()).set(s * F[0], F[1], F[2]).sub(k.head).applyQuaternion(q).add(k.head), H = (s) => { const g = grip(s); return [g.x - s * 0.012, g.y + 0.04, g.z - 0.075]; }, f = k.foot, down = [lerp(pgx, 0.31, f), lerp(pgy, 0.105, f), lerp(pgz, k.fit.sit + 0.2, f)];
-    k.body.solve(rideSpec(k.body, { y: k.fit.seat[0] + car.jolt * 0.05 * Math.sin(t * 40), z: k.fit.sit - k.brace * 0.015, x: 0, lean: lerp(5, 11, k.tuck) - k.brace * 4, roll: -lean * 20 - jerk * 9, tuck: k.tuck, look: k.look + jerk * 82, L: H(1), R: H(-1), footL: down, footR: [-pgx, pgy, pgz] }), k.data); k.bones.needsUpdate = true;
+    let HL = H(1), HR = H(-1), turn = 0; if (this.gv > 0) { this.gv += dt / 2.3; const u = this.gv, sd = this.gs, mix = (a, b, w) => a.map((v, i) => lerp(v, b[i], w)), down = smooth(0, 0.2, u) * (1 - smooth(0.42, 0.56, u)), out = smooth(0.44, 0.62, u) * (1 - smooth(0.84, 1, u)), to = mix(mix(H(sd), [sd * 0.21, k.fit.seat[0] + 0.02, k.fit.sit + 0.07], down), [sd * 0.66, k.fit.seat[0] + 0.3, k.fit.sit + 0.34], out); if (sd > 0) HL = to; else HR = to; turn = sd * 48 * smooth(0, 0.16, u) * (1 - smooth(0.86, 1, u)); if (u >= 1) this.gv = 0; }
+    k.body.solve(rideSpec(k.body, { y: k.fit.seat[0] + car.jolt * 0.05 * Math.sin(t * 40), z: k.fit.sit - k.brace * 0.015, x: 0, lean: lerp(5, 11, k.tuck) - k.brace * 4, roll: -lean * 20 - jerk * 9, tuck: k.tuck, look: k.look + jerk * 82 + turn, L: HL, R: HR, footL: down, footR: [-pgx, pgy, pgz] }), k.data); k.bones.needsUpdate = true;
     const d = k.data, o = 48; if (this.off) k.hat.matrix.copy(k.hat.userData.rest); else k.hat.matrix.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1).multiply(k.hat.userData.seat); k.hat.matrixWorldNeedsUpdate = true;
   }
 }

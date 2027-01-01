@@ -1,6 +1,6 @@
 import { shelves } from './stock.js';
 import * as THREE from 'three';
-import { makeCanvas, makeRng, fbm, noise2, clamp, L } from '../util.js';
+import { makeCanvas, makeRng, fbm, noise2, clamp, L, once } from '../util.js';
 
 export const LOW = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700; // phones get lighter textures
 const S = 512, B = 128, TS = LOW ? 512 : 1024, NS = 512; // layers are painted in 512 units: 4 bays x 4 floors
@@ -165,13 +165,13 @@ export async function cityTextureArray(tick = () => {}) {
     }
     if (l % 5 === 4) await tick();
   }
-  const arr = (d, s, srgb) => { const t = new THREE.DataArrayTexture(d, s, s, n); t.format = THREE.RGBAFormat; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = LOW ? 2 : 8; t.needsUpdate = true; return t; };
+  const arr = (d, s, srgb) => { const t = new THREE.DataArrayTexture(d, s, s, n); t.format = THREE.RGBAFormat; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = LOW ? 2 : 8; t.needsUpdate = true; return once(t); };
   return [arr(data, TS, true), arr(nor, NS, false)];
 }
 
 export function canvasTex(c, repeat = true, aniso = 8) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LOW ? Math.min(4, aniso) : aniso;
-  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return c.width >= 512 ? once(t) : t;
 }
 
 /* ------------------------------------------------------------- roads */

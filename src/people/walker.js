@@ -3,7 +3,7 @@ import { SEA } from '../city.js';
 import { SKINS } from './figures.js';
 import * as THREE from 'three';
 
-const col = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, ONCE = { punch: 0.4, jab: 0.36, kick: 0.62, hit: 0.42, jump: 0.76, fall: 1.05, rise: 1.3 };
+const col = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, ONCE = { give: 2.3, punch: 0.4, jab: 0.36, kick: 0.62, hit: 0.42, jump: 0.76, fall: 1.05, rise: 1.3 };
 /** You, on foot. Quacks like a car where the world only needs a position and a speed. */
 export class Walker {
   constructor(crowd, net, colliders, terrain) {
@@ -19,6 +19,8 @@ export class Walker {
   use(clip = 'sip', clipTime = 3) { this.state = 'use'; this.t = clipTime; this.crowd.set(this.me, clip); this.me.ph = 0.06; }
   /** Take a seat: {x, z, yaw}. clip is dine or seated. */
   sit(s, clip = 'seated') { Object.assign(this, { x: s.x, z: s.z, yaw: s.yaw, vx: 0, vz: 0, speed: 0, state: 'sit', air: false }); this.crowd.set(this.me, clip); }
+  /** Hands over what is in your pocket, facing whoever asked for it. */
+  give(yaw) { if (this.state === 'fall' || this.state === 'rise') return; this.state = 'give'; this.yaw = yaw; this.vx = this.vz = 0; this.crowd.set(this.me, 'give'); }
   hurt(d, vx, vz, down) { if (this.state === 'fall' || this.state === 'rise') return; this.hp = Math.max(0, this.hp - d); this.vx = vx; this.vz = vz; if (this.hp <= 0 || down) { this.state = 'fall'; this.t = 0; this.crowd.set(this.me, 'fall'); } else { this.state = 'hit'; this.crowd.set(this.me, 'hit'); this.me.fade = 0.5; } }
   update(dt, inp, camYaw, blocks, onHit) {
     if (this.state === 'sit') { const m = this.me; this.stepped = this.landed = this.running = false; this.y = this.gy = this.room ? this.room.y : this.y; m.ph += dt / (m.clip === 'dine' ? 3.9 : 7); m.ph -= Math.floor(m.ph); this.en = clamp(this.en + dt * 10, 0, 100); return; }
@@ -26,7 +28,7 @@ export class Walker {
     if (this.state === 'move' || this.state === 'use') { // where the stick points, seen from the camera
       if (l > 0.12) { const a = camYaw + Math.atan2(-inp.mx, inp.my); this.yaw = wrapAngle(this.yaw + wrapAngle(a - this.yaw) * (1 - Math.exp(-dt * 11))); sp = Math.min(1, l) * (run ? 8.4 : 3.1) * (this.shoes ?? 1) * (this.pool > 0.04 ? 0.62 : 1) * (this.state === 'use' ? 0.5 : 1); }
       const k = 1 - Math.exp(-dt * (this.air ? 1.6 : 10)); this.vx = lerp(this.vx, Math.sin(this.yaw) * sp, k); this.vz = lerp(this.vz, Math.cos(this.yaw) * sp, k); if (this.state === 'use') { this.t -= dt; if (this.t < 0) this.state = 'move'; } else if (!this.air) this.crowd.set(m, run ? 'run' : sp > 0.2 ? 'walk' : this.pose ?? 'idle');
-    } else { const f = Math.exp(-dt * (this.state === 'fall' ? 2.4 : 7)); this.vx *= f; this.vz *= f; if (this.state === 'act') { if (!this.done && m.ph > 0.4) { this.done = true; onHit?.(this.kind); } if (m.ph >= 1) this.state = 'move'; } else if (this.state === 'hit') { if (m.ph >= 1) this.state = 'move'; } else if (this.state === 'fall') { this.t += dt; if (this.t > 2 && this.hp > 0) { this.state = 'rise'; this.crowd.set(m, 'rise'); } } else if (this.state === 'rise' && m.ph >= 1) this.state = 'move'; }
+    } else { const f = Math.exp(-dt * (this.state === 'fall' ? 2.4 : 7)); this.vx *= f; this.vz *= f; if (this.state === 'act') { if (!this.done && m.ph > 0.4) { this.done = true; onHit?.(this.kind); } if (m.ph >= 1) this.state = 'move'; } else if (this.state === 'hit' || this.state === 'give') { if (m.ph >= 1) this.state = 'move'; } else if (this.state === 'fall') { this.t += dt; if (this.t > 2 && this.hp > 0) { this.state = 'rise'; this.crowd.set(m, 'rise'); } } else if (this.state === 'rise' && m.ph >= 1) this.state = 'move'; }
     this.en = clamp(this.en + dt * (run ? -3.6 : l > 0.1 ? 6 : 14), 0, 100); if (this.hp > 0 && this.hp < 40) this.hp += dt * 0.5;
     let x = this.x + this.vx * dt, z = this.z + this.vz * dt; if (this.room) [x, z] = this.room.clamp(x, z); else {
       const R = 0.3; for (let n = 0; n < 2; n++) { this.col.each(x, z, R + 0.1, (o) => { if (this.y > o.top - 0.3) return; const dx = x - o.x, dz = z - o.z; if (o.r) { const d = Math.hypot(dx, dz), pen = o.r + R - d; if (pen > 0 && d > 1e-4) { x += (dx / d) * pen; z += (dz / d) * pen; } return; } const lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c, px = o.hw + R - Math.abs(lx), pz = o.hd + R - Math.abs(lz); if (px > 0 && pz > 0) { if (px < pz) { const s = Math.sign(lx) * px; x += o.c * s; z -= o.s * s; } else { const s = Math.sign(lz) * pz; x += o.s * s; z += o.c * s; } } }); for (const c of blocks) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), pen = c.r + R - d; if (pen > 0 && d > 1e-4) { x += (dx / d) * pen; z += (dz / d) * pen; } } }

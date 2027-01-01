@@ -74,7 +74,7 @@ function tableGeo() { // dhaba: a charpai, table and stools under a parasol
 
 
 export class Props {
-  constructor(net, terrain, city, colliders, mats) {
+  constructor(net, terrain, city, colliders, mats) { this.far = 1;
     const cityMat = mats.city;
     this.net = net; this.group = new THREE.Group(); const G = this.group, rng = makeRng(21), q = {};
     /** Whole stretches share one supply: 1 works, 2 flickers, 0 is dead. */
@@ -147,7 +147,7 @@ export class Props {
 
   _kites(rng) { // black kites wheel over the whole city
     const g = new Geo(), c = rgb('#4a3a2c'); g.quad([0, 0, 0.35], [0, 0, -0.35], [1.5, 0.28, -0.3], [1.5, 0.28, 0.05], c); g.quad([0, 0, -0.35], [0, 0, 0.35], [-1.5, 0.28, 0.05], [-1.5, 0.28, -0.3], c); g.quad([-0.12, 0, 0.6], [0.12, 0, 0.6], [0.22, 0, -0.9], [-0.22, 0, -0.9], c);
-    this.km = new THREE.InstancedMesh(g.build(), new THREE.MeshStandardMaterial({ color: '#4a3a2c', side: THREE.DoubleSide, roughness: 1 }), 18); this.km.frustumCulled = false; this.kites = Array.from({ length: 18 }, () => ({ a: rng() * 6, r: rng.range(14, 60), h: rng.range(28, 70), ox: rng.range(-150, 150), oz: rng.range(-150, 150), v: rng.range(0.12, 0.25) * (rng.chance(0.5) ? 1 : -1) })); this.group.add(this.km);
+    this.km = new THREE.InstancedMesh(g.build(), new THREE.MeshStandardMaterial({ color: '#4a3a2c', side: THREE.DoubleSide, roughness: 1 }), 18); this.km.frustumCulled = false; this.km.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.kites = Array.from({ length: 18 }, () => ({ a: rng() * 6, r: rng.range(14, 60), h: rng.range(28, 70), ox: rng.range(-150, 150), oz: rng.range(-150, 150), v: rng.range(0.12, 0.25) * (rng.chance(0.5) ? 1 : -1) })); this.group.add(this.km);
   }
 
   _signs(net, mat, colliders) { // overhead direction boards before the big junctions
@@ -171,7 +171,7 @@ export class Props {
 
   _train(net, mat) {
     const g = new Geo(), G = rgb('#1c6b46'), Y = rgb('#e8b53a'), W = rgb('#e8e4d8'), D = rgb('#25282a'); g.box(0, 0.5, 0, 2.4, 0.7, 17, 0, D); g.box(0, 1.2, 0, 2.9, 1.1, 18, 0, G); g.box(0, 2.3, 0, 2.9, 0.9, 18, 0, W); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) g.box(s * 1.45, 2.35, -7.6 + i * 1.9, 0.06, 0.75, 1.25, 0, D); g.box(0, 3.2, 0, 2.9, 0.5, 18, 0, G); g.box(0, 3.7, 0, 2.3, 0.3, 17.6, 0, rgb('#b9b6ac')); g.box(0, 2.18, 0, 2.94, 0.14, 18.02, 0, Y);
-    this.train = { m: new THREE.InstancedMesh(g.build(), mat, 9), s: 300, r: net.rail, cars: Array.from({ length: 9 }, () => ({ x: 0, z: 0, yaw: 0 })) }; this.train.m.castShadow = true; this.train.m.frustumCulled = false; this.group.add(this.train.m);
+    this.train = { m: new THREE.InstancedMesh(g.build(), mat, 9), s: 300, r: net.rail, cars: Array.from({ length: 9 }, () => ({ x: 0, z: 0, yaw: 0 })) }; this.train.m.castShadow = true; this.train.m.frustumCulled = false; this.train.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.group.add(this.train.m);
   }
 
   night(n) { this.n = n; this.lampMat.emissiveIntensity = n > 0.9 ? 9 : n > 0 ? 5 : 0; this.poolMat.opacity = n > 0.9 ? 0.4 : n > 0 ? 0.07 : 0; this.pools.visible = this.halo.visible = n > 0; this.halo.material.opacity = n > 0.9 ? 0.55 : 0.3; for (const l of this.real) l.visible = n > 0; this.signMat.emissiveIntensity = n * 0.5; }
@@ -191,10 +191,10 @@ export class Props {
 
   update(dt, t, cx, cz, speed) {
     this._follow(dt, t, cx, cz);
-    if (!this.cull) { this.cull = []; this.group.traverse((o) => { if (o.userData.far) this.cull.push(o); }); this.ci = 0; } for (const o of this.cull) o.visible = Math.hypot(o.userData.c.x - cx, o.userData.c.z - cz) < o.userData.far + 60;
+    let many = 400; if (!this.cull) { this.cull = []; this.group.traverse((o) => { if (o.userData.far) this.cull.push(o); }); this.ci = 0; many = 1e9; } if (Math.abs(cx - this.px) + Math.abs(cz - this.pz) > 40) many = 1e9; this.px = cx; this.pz = cz; /* a few hundred of them each frame is plenty, unless you have jumped across the city */ for (let k = Math.min(this.cull.length, many); k--;) { const o = this.cull[(this.ci = (this.ci + 1) % this.cull.length)], c = o.userData.c, f = (o.userData.far + 60) * this.far; o.visible = (c.x - cx) ** 2 + (c.z - cz) ** 2 < f * f; }
     const o = (this._o ??= new THREE.Object3D()); o.scale.setScalar(1);
     this.kites.forEach((k, i) => { k.a += k.v * dt; o.position.set(cx + k.ox + Math.sin(k.a) * k.r, k.h + Math.sin(k.a * 2.3) * 3, cz + k.oz + Math.cos(k.a) * k.r); const s = Math.sign(k.v); o.rotation.set(0, k.a + s * Math.PI / 2, -s * 0.35, 'YXZ'); o.updateMatrix(); this.km.setMatrixAt(i, o.matrix); }); this.km.instanceMatrix.needsUpdate = true; o.rotation.order = 'XYZ';
-    const T = this.train; T.s = (T.s + dt * 15) % (T.r.L + 700); T.cars.forEach((c, i) => { const s = T.s - i * 18.8, on = s > 0 && s < T.r.L - 6, f = Math.max(0, Math.min(T.r.n - 1.001, s / T.r.step)), k = Math.floor(f), u = f - k; c.on = on; c.x = lerp(T.r.x[k], T.r.x[k + 1], u) + T.r.tz[k] * 2.4; c.z = lerp(T.r.z[k], T.r.z[k + 1], u) - T.r.tx[k] * 2.4; c.yaw = Math.atan2(T.r.tx[k], T.r.tz[k]); o.position.set(c.x, on ? 0.15 : -60, c.z); o.rotation.set(0, c.yaw, 0); o.updateMatrix(); T.m.setMatrixAt(i, o.matrix); }); T.m.instanceMatrix.needsUpdate = true;
+    const T = this.train; T.s = (T.s + dt * 15) % (T.r.L + 700); T.cars.forEach((c, i) => { const s = T.s - i * 18.8, f = Math.max(0, Math.min(T.r.n - 1.001, s / T.r.step)), k = Math.floor(f), u = f - k, on = s > 0 && s < T.r.L - 6 && !T.r.under?.[k] && !T.r.under?.[Math.min(T.r.n - 1, k + 1)]; c.on = on; c.x = lerp(T.r.x[k], T.r.x[k + 1], u) + T.r.tz[k] * 2.4; c.z = lerp(T.r.z[k], T.r.z[k + 1], u) - T.r.tx[k] * 2.4; c.yaw = Math.atan2(T.r.tx[k], T.r.tz[k]); o.position.set(c.x, on ? 0.15 : -60, c.z); o.rotation.set(0, c.yaw, 0); o.updateMatrix(); T.m.setMatrixAt(i, o.matrix); }); T.m.instanceMatrix.needsUpdate = true;
   }
 }
 const z_sea = (z) => z > 820;

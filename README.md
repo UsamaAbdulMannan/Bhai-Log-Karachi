@@ -28,7 +28,8 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | **Jump** (on foot) | **Space** | |
 | Punch, kick | Z, X | |
 | Torch, once you buy one | L | |
-| Go into a shop, hand over cash, pay a challan | E | |
+| **Call a Bykea** (on foot) | **Y** | |
+| Go into a shop, hand over phone and cash, pay a challan | E | |
 | Buy from a menu, try first | 1 to 9, Shift + 1 to 9 | |
 | Your pocket | I | |
 | Map (drag to move, scroll or pinch to zoom), camera, recover | Q, V, R | Back, Y, B |
@@ -37,6 +38,8 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | Pause | Esc | Start |
 
 Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick, Run and Jump on foot. The game plays in landscape only: held upright, it asks you to turn the phone. Drag anywhere else to look around.
+
+**Smooth on slower machines**: only what you can see nearby is drawn in full. If a device still cannot keep up, the game lowers the sharpness a step at a time, and raises it again when it can.
 
 ## The city
 
@@ -63,8 +66,10 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Your own songs**: open Music on the first screen and add song files from your phone or computer. They play on the radio with the rest, and stay in your browser: nothing is uploaded. Three well-known political anthems open in YouTube Music, in a tab of their own; the game holds no copy of them.
 - **How to play**: a button on the first screen opens a chart of every control, for keyboard and phone.
 - **Look up**: hold U, or drag the screen upwards, to see the tops of the towers and the clouds.
-- **Dacoits** slap a rider before asking for the phone.
+- **Dacoits** slap a rider before asking for the phone. Hand it over and you reach into your pocket, take out the phone and the cash, and he puts them in his.
+- **Bykea**: on foot, press Y or tap Call Bykea. A rider in a green Bykea helmet comes to you; pick a place, pay, and ride behind him.
 - **Public transport**: 78 bus stops with people waiting. Wave down a rickshaw, the red Peoples Bus, a W-11 or a W-25, pay the fare, pick a place, and get off anywhere or sleep till you arrive. The view can be from behind, the roof or the window. The places each one serves are made up for the game, not its real route.
+- **Railway**: trains on the real lines. Where a line would run along a road at this scale, it passes underneath.
 - **Traffic lights and traffic police** stand on the main roads only. Vehicles stop on red, and jumping a signal in front of an officer costs a Rs 200 challan.
 - **The uneven city**: Lyari, Korangi, SITE and similar areas have kachra kundis, litter, tarpaulin huts and dusty air. DHA, Clifton, Cantt and Shahrah-e-Faisal have flower beds, benches and smooth roads.
 - **Watch demo** plays a short tour by itself on the bike or car you picked: day, rain, sunset and night, famous places, and a stop to eat. Any key or tap ends it and hands you the controls. **Start at** lets you pick where to begin, from a list or anywhere on the map.
@@ -75,7 +80,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Imtiaz, Chase Up and Kifayah**: walk the aisles, fill your trolley and pay at the tills. Leaving without paying brings the police.
 - **Tuning garages**: drive in and fit an engine stage, exhaust, brakes, tyres, rims, rim colour, suspension, neon or a pressure horn. Try any part on your own ride first; each one changes how it looks, sounds or drives.
 - **Lights and lamps**: vehicle lights are off by day and on from the evening, brake lights always work, and at night the street lights work on some stretches and are dead on others.
-- **Dacoits** in masks ride CG 125s and rob people at gunpoint, sometimes you. Hand over the cash, fight back or get away. Knock their bike down to take the money back.
+- **Dacoits** in masks ride CG 125s and rob people at gunpoint, sometimes you. Hand over your phone and cash, fight back or get away. Knock their bike down to take the money back.
 - **Police** come with a siren when someone you ran into rings 15. Stop and pay the challan, or lose them.
 - **Traffic** includes CD 70s, electric scooties, rickshaws, W-11 and W-25 coaches, the red and pink Peoples Buses, trucks and Chhipa ambulances.
 
@@ -101,7 +106,19 @@ npm run build    # writes the site to docs/
 | `src/data/autos/`, `src/vehicles/autobody.js`, `src/vehicles/autoskin.js` | The traced cars: outlines, body shape and paint |
 | `tools/build-autos.mjs`, `tools/build-bikes.mjs`, `tools/build-vehicles.mjs`, `tools/build-gear.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |
 | `tools/paint-ads.html`, `tools/paint-faces.html`, `tools/compose.html` | Paint the billboards, posters and faces; compose the songs (dev server only) |
+| `test/sweep.js` | Goes through every ride, shop, place, job and kind of weather looking for errors |
 | `test/autopilot.js` | Drives the whole rally without rendering, for testing changes |
+
+### Android app
+
+`android/` wraps the built site in a small app that plays offline, full screen and in landscape, on Android 8 or newer. It needs a JDK and the Android SDK (build-tools 36.0.0, platform android-36), and no Gradle:
+
+```
+npm run build
+JAVA_HOME=... ANDROID_HOME=... bash android/build.sh 1 1.0    # version code, version name
+```
+
+The first run makes a signing key in `android/keys`, which stays out of git. Keep it: an update installs over the old app only if it is signed with the same key.
 
 The map data is the result of this [Overpass](https://overpass-api.de) query:
 

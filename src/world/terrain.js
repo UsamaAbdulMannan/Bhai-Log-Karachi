@@ -83,7 +83,7 @@ export class Terrain {
   }
 
   mesh(material) {
-    const group = new THREE.Group(), C = 28, fp = [], fn = [], fi = [];
+    const group = new THREE.Group(), C = 46, fp = [], fn = [], fi = [];
     for (let cj = 0; cj < N; cj += C) for (let ci = 0; ci < N; ci += C) {
       let flat = true;
       for (let j = cj; j <= cj + C && flat; j++) for (let i = ci; i <= ci + C; i++) if (this.h[j * W + i] !== 0) { flat = false; break; }
