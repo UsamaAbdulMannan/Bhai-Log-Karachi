@@ -135,7 +135,7 @@ public class Main extends Activity {
 
   /** Back pauses the game first; twice from the first screen leaves it. */
   @Override public void onBackPressed() {
-    web.evaluateJavascript("(function(){var b=document.body.classList,o=['#songs','#guide','#map','#order'].some(function(s){var e=document.querySelector(s);return e&&!e.hidden});if(b.contains('play')||o){dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));return 1}return 0})()", v -> {
+    web.evaluateJavascript("(function(){var b=document.body.classList,o=['#songs','#guide','#map','#order','#missions'].some(function(s){var e=document.querySelector(s);return e&&!e.hidden});if(b.contains('play')||o){dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));return 1}return 0})()", v -> {
       if ("1".equals(v)) return;
       long now = System.currentTimeMillis();
       if (now - back < 2500) finish(); else { back = now; Toast.makeText(this, "Press back again to leave", Toast.LENGTH_SHORT).show(); }

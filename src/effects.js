@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { clamp, lerp, makeCanvas, Geo, L, rgb, mat4 } from './util.js';
 import { canvasTex, UR, DISPLAY } from './world/textures.js';
-import { ART } from './vehicles/models.js';
 
 /** Dust, spray and tyre smoke in one points cloud. */
 export class Particles {
@@ -35,11 +34,9 @@ export class Tracks {
   clear() { this.g.attributes.color.array.fill(0); this.g.attributes.color.needsUpdate = true; this.last.clear(); }
 }
 
-/** A pair of truck-art banners and a light column for the next checkpoint. */
-export function makeGate(artMat) {
-  const G = new THREE.Group(), pole = new THREE.MeshStandardMaterial({ color: '#d9d4c8', roughness: 0.5 }); const [r0, r1] = [ART.floral, ART.truck];
-  const banner = new THREE.PlaneGeometry(1.5, 5.4, 1, 10), uv = banner.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, r1[0] + 0.25 * uv.getX(i), r1[1] + (r1[3] - r1[1]) * uv.getY(i)); G.posts = [];
-  for (const s of [-1, 1]) { const p = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 7.4, 8), pole), b = new THREE.Mesh(banner.clone(), artMat); a.position.y = 3.7; b.position.set(0.82, 4.4, 0); a.castShadow = b.castShadow = true; p.add(a, b); G.add(p); G.posts.push(p); }
+/** A column of light over wherever you have to go. */
+export function makeGate() {
+  const G = new THREE.Group();
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 60, 32, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, k: { value: 1 } }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vU; uniform float t, k; void main(){ float a = pow(1. - vU.y, 3.) * .34 + .22 * smoothstep(.03, .0, abs(fract(vU.y * 7. - t * .5) - .5) * vU.y); gl_FragColor = vec4(vec3(1., .42, .14) * k, a * k); }' })); beam.position.y = 30; G.beam = beam; G.add(beam); return G;
 }
 

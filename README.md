@@ -8,10 +8,10 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 
 ## Play
 
-- **Rally**: twelve timed checkpoints. Follow the red line on the map. Your best time is saved for each ride.
+- **Start Game: missions**. Three to begin with, told with a scene, a plan and a twist: *Nihari Express* (easy), *Mobile Nikaal* (medium) and *Seth ki Civic* (hard). Clear one to open the next. They mix deliveries, chases, police, a race and checkpoints; what to do now is always at the top of the screen, and J opens it. What you spend on a mission comes out of your own pocket.
 - **Pick a maker, then a model**: Honda (CB 150F, CG 150, CB 125F, CG 125, Pridor, CD 70, Civic RS, City, HR-V), Suzuki (GD 110S, GS 150, GR 150, Alto, Cultus, Swift, Every), Toyota (Corolla, Yaris, Fortuner, Hilux Revo), BYD (Atto 3, Seal, Shark 6) and Haval (Jolion, H6). Every one is sold in Pakistan, and each reaches the top speed it is listed with. Press C to change while playing.
 - **Traced from the makers' own photos**: each car and bike is a set of lines measured off official pictures (`src/data/autos/`, `src/data/bikes/`), sculpted and painted by code. No photo or logo file is used. The same cars fill the traffic.
-- **Free ride**: no clock. Find the landmarks, ride on the beach, and collect 24 hidden cups of chai.
+- **Free Ride**: no missions and no clock. Roam, shop, find the landmarks, ride on the beach, and collect 24 hidden cups of chai.
 
 | | Keyboard | Gamepad |
 |---|---|---|
@@ -28,6 +28,7 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | **Jump** (on foot) | **Space** | |
 | Punch, kick, slap | Z, X, G | |
 | Torch, once you buy one | L | |
+| The mission: start again or leave | J, or tap it | |
 | **Call a Bykea** (on foot) | **Y** | |
 | Go into a shop, hand over phone and cash, pay a challan | E | |
 | Buy from a menu, try first | 1 to 9, Shift + 1 to 9 | |
@@ -56,7 +57,6 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Muhammad Ali Society**: Yunus Tabba Circle, Systems Limited in Sumya Business Avenue, Marina Executive Tower with Paysys Labs on the sixth floor (take the lift), and some twenty of the real shops around them.
 - **Neighbourhoods that look like themselves**: painted row homes, bungalows, yellow-stone portions, flats with rounded balconies, two-tone towers, plazas, godowns, schools and masjids, mixed differently in every area. Around the National Stadium stand the Aga Khan University Hospital, Liaquat National Hospital, PTV Karachi Centre, the Expo Centre and the Civic Centre, simplified and near their true places.
 - **Shahrah-e-Faisal**: CDC House, Folio3, ibex, FTC, Caesar's Tower, Port Way, Fortune Tower and more, near their true places. The road runs on to the National Highway and the FAST campus, over a much shorter distance than the real one.
-- **Paid work**: seven people around the city, marked with yellow signs, have jobs in three rounds each: hot biryani to deliver, an injured man for Aga Khan Hospital, a snatched phone to win back from dacoits, a late dulha, a car Pappu mechanic should not be asking for, a race from Sea View to Teen Talwar, and a tourist to show around.
 - **Other people's vehicles**: stand beside a slow or stopped bike or car and press F. The owner objects, somebody rings 15, and your own ride waits where you left it.
 - **Five wanted stars**: each star brings another police mobile, four bring roadblocks, five bring the Rangers. Lose them, pay the challan, or at four stars spend a while in the thana.
 - **Homes**: rest at your flat in Gulshan, or buy five more, to heal, move the clock on and save. Continue on the first screen brings you back.
@@ -76,7 +76,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Opening scene**: a moving comic cover with a man spitting gutka, a camel at Sea View, dacoits, a laughing Chhipa sahab and a police officer asking a rider for chai pani, drawn for the game by `tools/paint-opening.html` and `tools/draw-people.mjs`. It moves in layers while the city loads.
 - **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
-- **Money and shops**: you start with Rs 10,000, and rally stops, chai cups and bundles lost on the road add to it. Every shop is open, with real shelves full of its own goods. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay.
+- **Money and shops**: you start with Rs 50,000, and missions, chai cups and bundles lost on the road add to it. Every shop is open, with real shelves full of its own goods. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay.
 - **Imtiaz, Chase Up and Kifayah**: walk the aisles, fill your trolley and pay at the tills. Leaving without paying brings the police.
 - **Tuning garages**: drive in and fit an engine stage, exhaust, brakes, tyres, rims, rim colour, suspension, neon or a pressure horn. Try any part on your own ride first; each one changes how it looks, sounds or drives.
 - **Lights and lamps**: vehicle lights are off by day and on from the evening, brake lights always work, and at night the street lights work on some stretches and are dead on others.
@@ -108,7 +108,8 @@ npm run build    # writes the site to docs/
 | `tools/build-autos.mjs`, `tools/build-bikes.mjs`, `tools/build-vehicles.mjs`, `tools/build-gear.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |
 | `tools/paint-ads.html`, `tools/paint-faces.html`, `tools/compose.html` | Paint the billboards, posters and faces; compose the songs (dev server only) |
 | `test/sweep.js` | Goes through every ride, shop, place, job and kind of weather looking for errors |
-| `test/autopilot.js` | Drives the whole rally without rendering, for testing changes |
+| `src/missions.js`, `src/story.js` | The missions, their scenes and screens; the steps they are made of |
+| `test/missions.js` | Plays every mission from scene to last handshake with the real physics, traffic and police |
 
 ### Android app
 

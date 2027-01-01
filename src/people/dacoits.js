@@ -12,7 +12,7 @@ export class Dacoits {
   update(dt, W, o) {
     this.W = W;
     this.next -= dt; const sp = Math.abs(W.speed); for (const c of this.cars) {
-      const G = c.gang; G.cool -= dt; if (c.fast > 0) { c.fast -= dt; c.base = c.fast > 0 ? 2 : 1.12; } if (!c.on || c.down) { if (G.job) this.drop(c); if (!c.on) G.loot = 0; continue; } if (G.job) { this.run(c, dt, W, o, sp); continue; } const d = Math.hypot(c.x - W.x, c.z - W.z);
+      const G = c.gang; G.cool -= dt; if (c.fast > 0) { c.fast -= dt; c.base = c.fast > 0 ? c.pace ?? 2 : 1.12; } if (!c.on || c.down) { if (G.job) this.drop(c); if (!c.on) G.loot = 0; continue; } if (G.job) { this.run(c, dt, W, o, sp); continue; } const d = Math.hypot(c.x - W.x, c.z - W.z);
       if (!this.mug && this.next < 0 && !o.safe && sp < 4 && d < 130 && c.y < 0.5 && clearPath(this.col, c.x, c.z, W.x, W.z)) this.start(c, { player: true }); else if (G.cool < 0 && d < 85 && !c.turn && c.y < 0.5) { const v = this.victim(c, W); if (v) this.start(c, { who: v }); else G.cool = 1.5; }
     }
     if (this.next < -3 && !this.mug && !o.safe && sp < 4) { const c = this.cars.find((q) => !q.busy && !q.down); if (c) { if (this.traffic.spawnNear(c, W.x, W.z, 38, 110, (x, z) => clearPath(this.col, x, z, W.x, W.z))) this.start(c, { player: true }); } else this.next = -2; }
