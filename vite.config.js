@@ -7,7 +7,7 @@ const saver = { name: 'asset-saver', apply: 'serve', configureServer(s) { s.midd
 const prints = Object.fromEntries(fs.readdirSync('public/assets').map((f) => [f, createHash('sha1').update(fs.readFileSync('public/assets/' + f)).digest('hex').slice(0, 8)]));
 
 // The opening pictures and their sound too: a changed one gets a changed address, so an ordinary refresh shows it.
-const stamp = { name: 'stamp-title', transformIndexHtml: (h) => h.replace(/\.\/title\/([\w-]+\.(?:webp|svg|mp3))/g, (m, f) => (fs.existsSync('public/title/' + f) ? `${m}?v=${createHash('sha1').update(fs.readFileSync('public/title/' + f)).digest('hex').slice(0, 8)}` : m)) };
+const stamp = { name: 'stamp-title', transformIndexHtml: (h) => h.replace(/\.\/title\/([\w-]+\.(?:webp|svg|mp3))/g, (m, f) => (fs.existsSync('public/title/' + f) ? `${m}?v=${createHash('sha1').update(fs.readFileSync('public/title/' + f)).digest('hex').slice(0, 8)}` : m)).replace(/\.\/assets\/(song-\d\.mp3)/g, (m, f) => `${m}?v=${prints[f] ?? 0}`) };
 
 // Relative base so the build works from any GitHub Pages path.
 export default defineConfig({ base: './', server: { headers: { 'Document-Policy': 'js-profiling' } },  plugins: [saver, stamp], define: { __PRINTS__: JSON.stringify(prints) }, build: { outDir: 'docs', emptyOutDir: true, chunkSizeWarningLimit: 1500, target: 'es2022' } });

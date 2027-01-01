@@ -1,22 +1,22 @@
-// The helmet a Bykea rider wears: open face, green, with the name on both sides, the front and the back.
+// The helmet a Bykea rider wears: open face, green, with the name on both sides, the front and the back. Foodpanda's riders have it in pink.
 import * as THREE from 'three';
-import { clamp, makeCanvas, smooth } from '../util.js'; import { UR, LOW } from '../world/textures.js';
+import { clamp, makeCanvas, smooth } from '../util.js'; import { UR, LOW } from '../world/textures.js'; import { helmetArt, PINK } from './panda.js';
 
 const NA = 44, NR = 14, TOP = 0.06; /* strip of the sheet kept for the black lining and trim */
-function sheet() {
-  const w = LOW ? 1024 : 2048, h = w / 2, H = h * (1 - TOP), [c, g] = makeCanvas(w, h); g.fillStyle = '#0b0c0d'; g.fillRect(0, 0, w, h); g.fillStyle = '#06a04a'; g.fillRect(0, 0, w, H); const at = (deg) => ((deg + 180) / 360) * w;
-  const band = g.createLinearGradient(0, 0, 0, H); band.addColorStop(0, 'rgba(255,255,255,.10)'); band.addColorStop(0.5, 'rgba(255,255,255,0)'); band.addColorStop(1, 'rgba(0,40,15,.28)'); g.fillStyle = band; g.fillRect(0, 0, w, H);
+function sheet(panda) {
+  const w = LOW ? 1024 : 2048, h = w / 2, H = h * (1 - TOP), [c, g] = makeCanvas(w, h); g.fillStyle = '#0b0c0d'; g.fillRect(0, 0, w, h); g.fillStyle = panda ? PINK : '#06a04a'; g.fillRect(0, 0, w, H); const at = (deg) => ((deg + 180) / 360) * w;
+  const band = g.createLinearGradient(0, 0, 0, H); band.addColorStop(0, 'rgba(255,255,255,.10)'); band.addColorStop(0.5, 'rgba(255,255,255,0)'); band.addColorStop(1, panda ? 'rgba(60,0,25,.3)' : 'rgba(0,40,15,.28)'); g.fillStyle = band; g.fillRect(0, 0, w, H);
   g.textAlign = 'center'; g.textBaseline = 'middle'; const word = (deg, y, size, t, c2 = '#ffffff') => { g.font = `800 ${size * h}px ${UR}`; g.fillStyle = c2; for (const o of [-w, 0, w]) g.fillText(t, at(deg) + o, y * H); };
-  for (const d of [94, -94]) { word(d, 0.57, 0.165, 'bykea'); word(d, 0.71, 0.08, 'بائیکیا', '#d8ffe6'); } word(0, 0.44, 0.125, 'bykea'); word(180, 0.6, 0.11, 'bykea');
+  if (panda) helmetArt(g, at, w, h, H); else for (const d of [94, -94]) { word(d, 0.57, 0.165, 'bykea'); word(d, 0.71, 0.08, 'بائیکیا', '#d8ffe6'); } if (!panda) { word(0, 0.44, 0.125, 'bykea'); word(180, 0.6, 0.11, 'bykea'); }
   g.fillStyle = '#ffffff'; for (const d of [94, -94]) g.fillRect(at(d) - w * 0.07, H * 0.79, w * 0.14, H * 0.011);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = LOW ? 2 : 8; return t;
 }
 /** `eye` is where this body's eyes are, at rest. */
-export function lidMesh(eye, n) {
+export function lidMesh(eye, n, panda = false) {
   const pos = [], uv = [], idx = [], C = [0, eye[1] + 0.036, eye[2] - 0.088], R = [0.127, 0.143, 0.15], most = 2.5; const edge = (a) => { const y = THREE.MathUtils.lerp(0.02, -0.112, smooth(1.02, 1.5, Math.abs(a))); return Math.acos(clamp(y / R[1], -1, 1)); };
   const shell = (k, black) => { const base = pos.length / 3; for (let j = 0; j <= NR; j++) for (let i = 0; i <= NA; i++) { const a = -Math.PI + (i / NA) * Math.PI * 2, f = edge(a) * (j / NR), low = Math.max(0, f - Math.PI / 2), r = low ? 1 - 0.13 * (low / 0.9) ** 2 : Math.sin(f); pos.push(C[0] + Math.sin(a) * r * R[0] * k, C[1] + Math.cos(f) * R[1] * k, C[2] + Math.cos(a) * r * R[2] * k); uv.push(i / NA, black ? TOP * 0.4 : 1 - (f / most) * (1 - TOP)); } for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const p = base + j * (NA + 1) + i, q = p + NA + 1; black ? idx.push(p, p + 1, q, q, p + 1, q + 1) : idx.push(p, q, p + 1, q, q + 1, p + 1); } return base + NR * (NA + 1); };
   const a0 = shell(1, false), b0 = shell(0.915, true); { /* black rubber round the edge */ const base = pos.length / 3; for (const [o, k] of [[a0, 1.012], [b0, 0.99]]) for (let i = 0; i <= NA; i++) { const q = (o + i) * 3; for (let c = 0; c < 3; c++) pos.push(C[c] + (pos[q + c] - C[c]) * k); uv.push(i / NA, TOP * 0.4); } for (let i = 0; i < NA; i++) { const p = base + i, q = p + NA + 1; idx.push(p, q, p + 1, q, q + 1, p + 1); } }
   { /* the peak over the brow */ const base = pos.length / 3, n2 = 14; for (const [out, dy, v] of [[1, 0.012, 0.6], [1, -0.002, 0.6]]) for (let j = 0; j < 2; j++) for (let i = 0; i <= n2; i++) { const a = -0.95 + (i / n2) * 1.9, k = j ? 1.02 + 0.36 * Math.cos(a * 1.55) ** 0.7 : 0.99; pos.push(Math.sin(a) * R[0] * k * out, C[1] + 0.03 + dy - j * 0.014, C[2] + Math.cos(a) * R[2] * k); uv.push(0.25 + 0.02 * (i / n2), j ? v - 0.03 : v); } for (let s = 0; s < 2; s++) for (let i = 0; i < n2; i++) { const p = base + s * 2 * (n2 + 1) + i, q = p + n2 + 1; s ? idx.push(p, p + 1, q, q, p + 1, q + 1) : idx.push(p, q, p + 1, q, q + 1, p + 1); } const e = base + n2 + 1, f = base + 3 * (n2 + 1); for (let i = 0; i < n2; i++) idx.push(e + i, f + i, e + i + 1, f + i, f + i + 1, e + i + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const N = g.attributes.normal; for (let s = 0; s < 2; s++) for (let j = 0; j <= NR; j++) { const p = s * (NR + 1) * (NA + 1) + j * (NA + 1), q = p + NA, v = [0, 1, 2].map((c) => N.array[p * 3 + c] + N.array[q * 3 + c]), l = Math.hypot(...v) || 1; for (const k of [p, q]) N.setXYZ(k, v[0] / l, v[1] / l, v[2] / l); } for (let i = 0; i <= NA; i++) N.setXYZ(i, 0, 1, 0);
-  const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: sheet(), roughness: 0.42, metalness: 0 }), n); m.receiveShadow = true; return m;
+  const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: sheet(panda), roughness: 0.42, metalness: 0 }), n); m.receiveShadow = true; return m;
 }

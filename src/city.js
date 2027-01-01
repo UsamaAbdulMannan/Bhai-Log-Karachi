@@ -43,10 +43,3 @@ LANDMARKS.fast = { name: 'FAST University', ur: 'فاسٹ یونیورسٹی', p
 export const DISTRICTS = AREAS.map(([name, , , style, block, st, density], i) => [...MAP.areas[i], style, block, st, density, name]);
 
 export const START = { at: [24.9112, 67.0878], heading: -1.0 }; // University Road in Gulshan, facing Hassan Square
-
-export const MAP_LABELS = [
-  ['SMCHS', 24.8652, 67.0505],
-  ['M. Ali Society', 24.8772, 67.0868], ['Shah Faisal Colony', 24.8722, 67.1052],
-  ['Arabian Sea', 24.7935, 67.012], ['Karachi Harbour', 24.8395, 66.9815], ['Keamari', 24.8235, 66.9905], ['Lyari', 24.8715, 66.9935], ['Saddar', 24.8545, 67.024],
-  ['Clifton', 24.8245, 67.0255], ['DHA', 24.808, 67.0605], ['PECHS', 24.8705, 67.0625], ['Gulshan', 24.9085, 67.0905], ['Gulistan-e-Johar', 24.9155, 67.1245], ['Bahadurabad', 24.8848, 67.0712], ['Karachi University', 24.9405, 67.1196], ['Airport', 24.8965, 67.1395], ['Korangi', 24.8415, 67.0935], ['Nazimabad', 24.9025, 67.028], ['Chinna Creek', 24.843, 67.0085],
-];

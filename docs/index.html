@@ -15,7 +15,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="preload" as="image" href="./title/dacoit.webp?v=617b03d5" type="image/webp" fetchpriority="high" />
-  <link rel="preload" as="fetch" href="./title/opening.mp3?v=408806b6" crossorigin="anonymous" />
+  <link rel="preload" as="fetch" href="./title/opening.mp3?v=4048a36c" crossorigin="anonymous" />
   <link rel="manifest" href="./app.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <script>
@@ -23,8 +23,8 @@
     window.heal = function () { try { if (+sessionStorage.healed > Date.now() - 120000) return false; sessionStorage.healed = Date.now(); } catch (e) { return false; } fetch(location.href, { cache: 'reload' }).catch(function () {}).then(function () { location.reload(); }); return true; };
     addEventListener('error', function (e) { var t = e.target && e.target.tagName; if (t === 'SCRIPT' || t === 'LINK') heal(); }, true);
   </script>
-  <script type="module" crossorigin src="./assets/index-CrBgfSQ_.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-hmTW2qEk.css">
+  <script type="module" crossorigin src="./assets/index--WFzoW5k.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-yCgUOrzS.css">
 </head>
 <body class="loading">
   <div id="turn" role="dialog" aria-label="Turn your phone sideways"><i></i><span class="ur" lang="ur" dir="rtl">فون سیدھا نہیں، چوڑا پکڑیں</span><strong>Turn your phone sideways</strong><p>Bhai Log Karachi plays in landscape only. Tap here if it does not turn by itself.</p></div>
@@ -76,33 +76,35 @@
     window.overture = (function () {
       var AC = window.AudioContext || window.webkitAudioContext, D = document, dusk = D.getElementById('dusk'), hush = D.getElementById('hush'), now = function () { return performance.now(); }; if (!AC || !window.fetch) return null;
       // Where each sound lies in title/opening.mp3 and how long it is, in seconds: made by tools/opening.js.
-      var CUES = { bed: [0.285, 12], slam: [12.585, 1.5], spit: [14.285, 1.25], pop: [15.735, 0.2], bike: [16.135, 1.9], oye: [18.235, 0.55], siren: [18.985, 3.6], whistle: [22.785, 1], crow: [23.985, 1], bells: [25.185, 0.8] }, only = false, c, out, buf, T = now(), G = T, held = true, alive = true, playing = [], tries = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
-      try { only = localStorage.getItem('ck.sound') === 'm'; c = new AC(); } catch (e) { return null; }
+      var CUES = { slam: [0.085, 1.5], spit: [1.785, 1.25], pop: [3.235, 0.2], bike: [3.635, 1.9], oye: [5.735, 0.55], siren: [6.485, 3.6], whistle: [10.285, 1], crow: [11.485, 1], sea: [12.685, 5.6], bells: [18.485, 0.8] }, SONGS = [['./assets/song-4.mp3?v=00464bf0', 45.714286], ['./assets/song-0.mp3?v=6977585d', 50.526316], ['./assets/song-5.mp3?v=a70f77d1', 34.285714], ['./assets/song-1.mp3?v=60886a1e', 38.400000], ['./assets/song-2.mp3?v=80dfc003', 41.739130], ['./assets/song-6.mp3?v=11896cbf', 36.923077], ['./assets/song-3.mp3?v=7e49c947', 32.542373]], only = false, track = 0, song, tune, loud, c, out, buf, T = now(), G = T, held = true, alive = true, playing = [], tries = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+      try { only = localStorage.getItem('ck.sound') === 'm'; track = +localStorage.getItem('ck.music') || 0; if (!SONGS[track]) track = 0; c = new AC(); } catch (e) { return null; }
       var gut = dusk.querySelector('.gut'); gut.addEventListener('load', function () { G = now(); });
       function cue(name, when, vol, pan, rate) {
         if (when < c.currentTime - 0.01) return; var q = CUES[name], s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner && c.createStereoPanner(); s.buffer = buf; s.playbackRate.value = rate || 1; g.gain.value = vol; if (p) { p.pan.value = pan; s.connect(g).connect(p).connect(out); } else s.connect(g).connect(out); s.start(Math.max(when, c.currentTime), q[0], q[1]); playing.push(s);
       }
       function play() {
-        out = c.createGain(); out.connect(c.destination); out.gain.value = 0.8; var e = performance.getEntriesByName && performance.getEntriesByName(gut.currentSrc || gut.src)[0]; if (e && e.responseEnd) G = e.responseEnd + 40; /* a picture's own clock starts the moment it has arrived */ var z = c.currentTime - now() / 1000, a = z + T / 1000, g = z + G / 1000, k, q = CUES.bed, s = c.createBufferSource(), b = c.createGain(), t = Math.max(a + 0.75, c.currentTime + 0.02);
-        s.buffer = buf; s.loop = true; s.loopStart = q[0]; s.loopEnd = q[0] + q[1]; b.gain.setValueAtTime(0, t); b.gain.linearRampToValueAtTime(0.5, t + (t > a + 0.8 ? 0.5 : 0.03)); s.connect(b).connect(out); s.start(t, q[0] + ((t - a - 0.75) % q[1])); playing.push(s); if (only) return;
-        cue('slam', a, 0.8, 0); for (k = 0; k < 24; k++) {
+        out = c.createGain(); out.connect(c.destination); out.gain.value = 0.8; var e = performance.getEntriesByName && performance.getEntriesByName(gut.currentSrc || gut.src)[0]; if (e && e.responseEnd) G = e.responseEnd + 40; /* a picture's own clock starts the moment it has arrived */ var z = c.currentTime - now() / 1000, a = z + T / 1000, g = z + G / 1000, k; if (only) return;
+        cue('slam', a, 0.8, 0); for (k = 0; k < 9; k++) cue('sea', a + 0.3 + k * 5.2, 0.7, -0.55); for (k = 0; k < 24; k++) {
           var v = Math.max(0.4, 1 - k * 0.15); /* the same noise again and again is softer each time */
           cue('spit', g + 0.87 + k * 3.4, 0.85 * v, -0.6); cue('pop', a + 0.9 + k * 5.4, 0.4 * v, 0.6); cue('pop', a + 1.5 + k * 4.6, 0.45 * v, 0, 0.85); cue('bells', a + 1.5 + k * 1.5, 0.3, -0.35);
           if (k % 2 === 0) { cue('bike', a + 1.05 + k * 4.6, 0.55 * v, 0); cue('oye', a + 1.6 + k * 4.6, 0.85 * v, 0.05); cue('siren', a + 0.95 + k * 5.4, 0.3 * v, 0.7); }
           cue('whistle', a + 3.3 + k * 8, 0.4 * v, 0.65); cue('crow', a + 4.5 + k * 7, 0.35 * v, -0.7, k % 2 ? 0.92 : 1);
         }
       }
+      /** The radio's song starts here and plays on into the game without a break. */
+      function sing() { if (!alive || !song || tune || c.state !== 'running' || D.hidden) return; var s = c.createBufferSource(), g = c.createGain(); loud = loud || c.createGain(); loud.gain.value = 0.42; loud.connect(c.destination); s.buffer = song; s.loop = true; s.loopStart = 0.15; s.loopEnd = 0.15 + SONGS[track][1]; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(1, c.currentTime + 0.35); s.connect(g).connect(loud); s.start(0, 0.15); tune = { i: track, s: s, g: g, b: song }; }
       function still() { playing.forEach(function (s) { try { s.stop(); } catch (e) {} }); playing = []; }
       function go() { if (held) { held = false; T = now(); dusk.classList.remove('hold'); } } /* the panels wait a moment for their sound */
-      function ready() { if (!alive) return; if (c.state === 'running') hush.hidden = true; if (!buf || c.state !== 'running' || D.hidden || playing.length) return; go(); play(); }
+      function ready() { if (!alive) return; if (c.state === 'running') { hush.hidden = true; sing(); } if (!buf || c.state !== 'running' || D.hidden || playing.length) return; go(); play(); }
       function wake() { if (alive && !D.hidden && c.state !== 'running') { var p = c.resume(); if (p) p.then(ready, function () {}); } }
       dusk.classList.add('hold'); setTimeout(go, 700); setTimeout(function () { if (alive && c.state !== 'running') { go(); hush.querySelector('span').textContent = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'Tap anywhere for sound' : 'Click anywhere for sound'; hush.hidden = false; } }, 250);
       c.onstatechange = ready; tries.forEach(function (e) { addEventListener(e, wake, true); }); wake();
-      function seen() { if (D.hidden) { still(); c.suspend(); } else wake(); } D.addEventListener('visibilitychange', seen);
-      fetch('./title/opening.mp3?v=408806b6').then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (y, n) { var p = c.decodeAudioData(b, y, n); if (p) p.catch(n); }); }).then(function (b) { buf = b; ready(); }).catch(go);
-      return { c: c, get on() { return playing.length > 0; },
-        /** The game has loaded: fades away, and says whether it could be heard, so that the radio can take over. */
-        end: function () { if (!alive) return false; var on = c.state === 'running' && !D.hidden; alive = false; go(); hush.remove(); c.onstatechange = null; tries.forEach(function (e) { removeEventListener(e, wake, true); }); D.removeEventListener('visibilitychange', seen); if (out) out.gain.setTargetAtTime(0, c.currentTime, 0.45); setTimeout(function () { still(); if (out) out.disconnect(); buf = null; }, 2600); return on; } };
+      function seen() { if (D.hidden) { still(); c.suspend(); } else wake(); } /* the song just waits */ D.addEventListener('visibilitychange', seen);
+      function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (y, n) { var p = c.decodeAudioData(b, y, n); if (p) p.catch(n); }); }); }
+      get('./title/opening.mp3?v=4048a36c').then(function (b) { buf = b; ready(); }).catch(go); get(SONGS[track][0]).then(function (b) { song = b; ready(); }).catch(function () {});
+      return { c: c, get tune() { return tune; }, get song() { return song && { i: track, b: song }; },
+        /** The game has loaded: fades away, and says whether it could be heard. The song is left playing for the radio to take over. */
+        end: function () { if (!alive) return false; var on = c.state === 'running' && !D.hidden; alive = false; go(); if (on) hush.remove(); c.onstatechange = null; tries.forEach(function (e) { removeEventListener(e, wake, true); }); D.removeEventListener('visibilitychange', seen); if (out) out.gain.setTargetAtTime(0, c.currentTime, 0.45); setTimeout(function () { still(); if (out) out.disconnect(); buf = null; }, 2600); return on; } };
     })();
   </script>
 

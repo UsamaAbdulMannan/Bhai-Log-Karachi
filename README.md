@@ -73,7 +73,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Traffic lights and traffic police** stand on the main roads only. Vehicles stop on red, and jumping a signal in front of an officer costs a Rs 200 challan.
 - **The uneven city**: Lyari, Korangi, SITE and similar areas have kachra kundis, litter, tarpaulin huts and dusty air. DHA, Clifton, Cantt and Shahrah-e-Faisal have flower beds, benches and smooth roads.
 - **Watch demo** plays a short tour by itself on the bike or car you picked: day, rain, sunset and night, famous places, and a stop to eat. Any key or tap ends it and hands you the controls. **Start at** lets you pick where to begin, from a list or anywhere on the map.
-- **Opening scene**: a moving comic cover with a man spitting gutka, a camel at Sea View, dacoits, a laughing Chhipa sahab and a police officer asking a rider for chai pani, drawn for the game by `tools/paint-opening.html` and `tools/draw-people.mjs`. It moves in layers while the city loads. Each picture has its own sound (`tools/opening.js`): waves and camel bells, the pichkari, the dacoits' bike, a siren, a whistle and a dhol beat.
+- **Opening scene**: a moving comic cover with a man spitting gutka, a camel at Sea View, dacoits, a laughing Chhipa sahab and a police officer asking a rider for chai pani, drawn for the game by `tools/paint-opening.html` and `tools/draw-people.mjs`. It moves in layers while the city loads. Each picture has its own sound (`tools/opening.js`): waves and camel bells, the pichkari, the dacoits' bike, a siren and a whistle, over the radio's own song, which plays on into the game.
 - **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
 - **Money and shops**: you start with Rs 50,000, and missions, chai cups and bundles lost on the road add to it. Every shop is open, with real shelves full of its own goods. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay.
@@ -83,6 +83,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Dacoits** in masks ride CG 125s and rob people at gunpoint, sometimes you. Hand over your phone and cash, fight back or get away. Knock their bike down to take the money back.
 - **Police** come with a siren when someone you ran into rings 15. Stop and pay the challan, or lose them.
 - **Deadly hits**: run into a bike or a scooter at more than 60 km/h and its rider dies. The crowd closes in, the police arrest you, and a mission is failed.
+- **Foodpanda riders** in the pink shirt and helmet, with the box on the back. Now and then one pulls up and hands somebody their food.
 - **Talking**: lips move while people speak, in the mission scenes and on the street.
 - **Damage**: a vehicle you hit is dented where you hit it, by how hard: a touch leaves a scratch, a fast crash folds the metal, puts out the lamps and can leave it steaming at the roadside.
 - **Traffic** includes CD 70s, electric scooties, rickshaws, W-11 and W-25 coaches, the red and pink Peoples Buses, trucks and Chhipa ambulances.
@@ -106,6 +107,7 @@ npm run build    # writes the site to docs/
 | `src/world/real.js`, `src/world/famous.js` | The real buildings, their plots and their names |
 | `src/ui/` | Maps, input, sound, radio and your own songs |
 | `tools/build-map.mjs` | Turns OpenStreetMap data into `src/data/karachi.json` |
+| `tools/areas.js`, `src/areas.js` | Borders and names of Karachi's areas for the map: 55 areas with their blocks, phases and quarters, from OpenStreetMap places, landuse and administrative outlines (lat 24.765 to 24.955, lon 66.945 to 67.155) |
 | `src/world/interior.js`, `src/world/bigrooms.js`, `src/world/stores.js` | Shop rooms, the supermarkets and garages, and where they stand |
 | `src/data/autos/`, `src/vehicles/autobody.js`, `src/vehicles/autoskin.js` | The traced cars: outlines, body shape and paint |
 | `tools/build-autos.mjs`, `tools/build-bikes.mjs`, `tools/build-vehicles.mjs`, `tools/build-gear.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |

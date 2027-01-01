@@ -25,6 +25,7 @@ export class Transit {
   }
   /** How far this vehicle may roll before it has to stop for passengers: its bus stop, someone waving, or your own destination. */
   hold(c, dt, W) {
+    if (c.panda) { if (c.halt) return 0; const k = c.goal?.r === c.road && !c.turn ? (c.goal.s - c.s) * c.dir : 99; if (k < -3 || k > 40) return 1e9; if (k < 3 && c.v < 1.4) c.goal.here = true; return Math.max(0, k); }
     if (!service(c)) return 1e9; if (c.halt) return 0; if (c.hail > 0) { c.hail -= dt; const f = ((W.x - c.x) * c.hx + (W.z - c.z) * c.hz) / (Math.hypot(c.hx, c.hz) || 1); return Math.max(0, f - 0.6); }
     if (c.turn) return 1e9; let d = 1e9; if (c.goal && c.goal.r === c.road) { const k = (c.goal.s - c.s) * c.dir; if (k > -3 && k < 34) { d = Math.max(0, k); if (k < 3 && c.v < 1.4) c.goal.here = true; } }
     if (c.bykea || (c.kind === 'rickshaw' && c.goal)) return d; const L = this.at.get(c.road); if (L) for (const q of L) { if (q.dir !== c.dir || c.done === q || (c.kind === 'rickshaw' && (q.id + c.i) % 3 && this.here !== q)) continue; const k = (q.s - c.s) * c.dir; if (k < -2 || k > 32) continue; if (k < 2.4 && c.v < 1.8) { c.dwell = (c.dwell ?? (this.here === q ? 11 : c.goal ? 3.4 : c.kind === 'rickshaw' ? 9 : 6.5)) - dt; if (c.dwell < 0) { c.done = q; c.dwell = undefined; continue; } } d = Math.min(d, Math.max(0, k)); } return d;
