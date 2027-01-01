@@ -28,6 +28,8 @@ export class CityMap {
     for (const q of marks) { let [x, y] = M(q.x, q.z); if (q.near) { if (Math.hypot(x - n / 2, y - n / 2) < n / 2 - 14) g.drawImage(q.art, x - 19, y - 19, 38, 38); continue; } const dx = x - n / 2, dy = y - n / 2, d = Math.hypot(dx, dy), R = n / 2 - 18; if (d > R) { x = n / 2 + (dx / d) * R; y = n / 2 + (dy / d) * R; } g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = q.c; g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); }
     this._me(g, n / 2, n * 0.6, Math.PI, 17);
   }
+  /** The neighbourhood you would start from, for the first screen. */
+  thumb(cv, p) { const g = cv.getContext('2d'), w = cv.width, h = cv.height, span = 620, k = w / span, sh = h / k; g.drawImage(this.base, T(p.x - span / 2), T(p.z - sh / 2), span * K, sh * K, 0, 0, w, h); g.fillStyle = 'rgba(35,27,22,.28)'; g.beginPath(); g.ellipse(w / 2, h / 2 + 4, 17, 7, 0, 0, 7); g.fill(); g.fillStyle = '#c8241c'; g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, h / 2 + 3); g.bezierCurveTo(w / 2 - 8, h / 2 - 17, w / 2 - 25, h / 2 - 27, w / 2 - 25, h / 2 - 43); g.arc(w / 2, h / 2 - 43, 25, Math.PI, 0); g.bezierCurveTo(w / 2 + 25, h / 2 - 27, w / 2 + 8, h / 2 - 17, w / 2, h / 2 + 3); g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2 - 43, 9, 0, 7); g.fill(); }
   /** Which spot in the city was tapped on the big map. */
   where(e) { const b = this.big.getBoundingClientRect(), W = 3900; return [((e.clientX - b.left) / b.width) * W - 1690, ((e.clientY - b.top) / b.height) * W - 2110]; }
   drawBig(car, route, pins, cups, marks = []) {

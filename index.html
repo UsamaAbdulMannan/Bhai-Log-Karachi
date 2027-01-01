@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Chalo Karachi | ride through the real map of Karachi</title>
+  <title>Karachi Meri Jaan | ride through the real map of Karachi</title>
   <meta name="description" content="Ride a bike or drive a car through Karachi in 3D, on real roads from Sea View to Mazar-e-Quaid. Free, in your browser, on phone or computer." />
-  <meta property="og:title" content="Chalo Karachi" />
+  <meta property="og:title" content="Karachi Meri Jaan" />
   <meta property="og:description" content="Ride a bike or drive a car through Karachi in 3D, in your browser." />
   <meta property="og:url" content="https://usamaabdulmannan.github.io/Jeep-Game/" />
   <meta property="og:type" content="website" />
@@ -24,7 +24,7 @@
   </script>
 </head>
 <body class="loading">
-  <div id="turn" role="dialog" aria-label="Turn your phone sideways"><i></i><span class="ur" lang="ur" dir="rtl">فون سیدھا نہیں، چوڑا پکڑیں</span><strong>Turn your phone sideways</strong><p>Chalo Karachi plays in landscape only. Tap here if it does not turn by itself.</p></div>
+  <div id="turn" role="dialog" aria-label="Turn your phone sideways"><i></i><span class="ur" lang="ur" dir="rtl">فون سیدھا نہیں، چوڑا پکڑیں</span><strong>Turn your phone sideways</strong><p>Karachi Meri Jaan plays in landscape only. Tap here if it does not turn by itself.</p></div>
   <canvas id="c" aria-label="Game view"></canvas>
 
   <div id="hud" aria-hidden="true">
@@ -63,18 +63,19 @@
 
   <main id="menu">
     <div id="card">
-      <p class="ur title-ur" lang="ur" dir="rtl">چلو کراچی</p>
-      <h1>Chalo Karachi</h1>
+      <p class="ur title-ur" lang="ur" dir="rtl">کراچی میری جان</p>
+      <h1>Karachi Meri Jaan</h1>
       <p id="by">Developed by: <b>Usama Abdul Mannan</b></p>
       <div id="load"><i></i><span>Laying the roads</span></div>
       <div id="brands" role="group" aria-label="Choose a maker"></div>
       <div id="models" role="group" aria-label="Choose the model"></div>
       <p id="spec"></p>
       <div id="paints"><span>Colour</span><div id="colours" role="group" aria-label="Choose the colour"></div><b id="colourName"></b></div>
+      <button id="from" data-act="where"><canvas width="300" height="176" aria-hidden="true"></canvas><span><em>Choose your starting point</em><b></b><small>Open the map</small></span></button>
       <div id="go"><button data-act="resume" class="main" hidden>Continue</button><button data-act="rally" class="main">Start rally</button><button data-act="free">Free ride</button><button data-act="demo" class="demo">Watch demo</button></div>
-      <div id="opts"><button data-act="where">Start at <b></b></button><button data-act="time">Time <b></b></button><button data-act="weather">Weather <b></b></button><button data-act="music">Music <b></b></button><button data-act="sound">Sound <b></b></button></div>
+      <div id="opts"><button data-act="time">Time <b></b></button><button data-act="weather">Weather <b></b></button><button data-act="music">Music <b></b></button><button data-act="sound">Sound <b></b></button></div>
       <p id="best"></p>
-      <p id="keys">W or ↑ to go, A and D or ← → to steer. <b>Space stops you dead.</b> S or ↓ goes backward. <b>F gets you off</b>: then walk with the same keys, tap or hold Shift to run, <b>Space to jump</b>, Z to punch, X to kick, E to go into shops, I for your pocket, L for a torch if you buy one. <b>M changes the song</b>, H is the horn. Q map, V camera, R recover, C changes your bike or car, T time, B weather, N sound or music only, Esc pause.</p>
+      <p id="keys">W or ↑ to go, A and D or ← → to steer. <b>Space stops you dead.</b> S or ↓ goes backward. <b>F gets you off</b>: then walk with the same keys, tap or hold Shift to run, <b>Space to jump</b>, Z to punch, X to kick, E to go into shops, I for your pocket, L for a torch if you buy one. <b>M changes the song</b>, H is the horn. Q map, <b>hold U to look up</b> at the towers and the sky, V camera, R recover, C changes your bike or car, T time, B weather, N sound or music only, Esc pause.</p>
       <p id="credit">Roads and coast from real map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, at a quarter of true scale. A fan-made game: brands, parties and people shown are not connected with it.</p>
     </div>
   </main>

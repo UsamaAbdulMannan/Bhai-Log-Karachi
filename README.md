@@ -1,10 +1,10 @@
-# Chalo Karachi · چلو کراچی
+# Karachi Meri Jaan · کراچی میری جان
 
 A 3D driving game through the real map of Karachi, in your browser. Pick a bike or a car and set off from a dug-up University Road in Gulshan, past Mazar-e-Quaid and through Saddar and Clifton to Sea View, with W-11 and W-25 buses, wall chalking, billboards, dacoits, police and a lot of khaday on the way.
 
 **[Play it in your browser](https://usamaabdulmannan.github.io/Jeep-Game/)**, on a computer or a phone.
 
-[![Chalo Karachi](public/cover.jpg)](https://usamaabdulmannan.github.io/Jeep-Game/)
+[![Karachi Meri Jaan](public/cover.jpg)](https://usamaabdulmannan.github.io/Jeep-Game/)
 
 ## Play
 
@@ -53,6 +53,8 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Other people's vehicles**: stand beside a slow or stopped bike or car and press F. The owner objects, somebody rings 15, and your own ride waits where you left it.
 - **Five wanted stars**: each star brings another police mobile, four bring roadblocks, five bring the Rangers. Lose them, pay the challan, or at four stars spend a while in the thana.
 - **Homes**: rest at your flat in Gulshan, or buy five more, to heal, move the clock on and save. Continue on the first screen brings you back.
+- **Handling**: bikes turn by leaning, cars share their tyres' grip between turning and braking, the weight moves on the springs, and traffic overtakes. `node test/handling.mjs` prints the numbers for any ride.
+- **Look up**: hold U, or drag the screen upwards, to see the tops of the towers and the clouds.
 - **Dacoits** slap a rider before asking for the phone.
 - **Public transport**: 78 bus stops with people waiting. Wave down a rickshaw, the red Peoples Bus, a W-11 or a W-25, pay the fare, pick a place, and get off anywhere or sleep till you arrive. The view can be from behind, the roof or the window. The places each one serves are made up for the game, not its real route.
 - **Traffic lights and traffic police** stand on the main roads only. Vehicles stop on red, and jumping a signal in front of an officer costs a Rs 200 challan.

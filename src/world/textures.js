@@ -130,7 +130,7 @@ paint[L.HOUSE] = (K, r) => {
 };
 paint[L.ROOF] = (K, r) => { tile(K.g, 'grime', 420, '#fff'); lift(K.g, 1.5); tile(K.g, 'plaster', 260, '#d9cfbf', 0, 0, S, S, 0.62); weather(K, r, 1); };
 paint[L.WALL] = (K, r) => {
-  const { g, h } = K; wall(K, '#f0e9da'); const words = ['کرکٹ', 'چلو کراچی', 'روشنی', 'دوستی', 'صفائی نصف ایمان']; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const { g, h } = K; wall(K, '#f0e9da'); const words = ['کرکٹ', 'کراچی میری جان', 'روشنی', 'دوستی', 'صفائی نصف ایمان']; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let f = 0; f < 4; f++) { slab(K, 0, f * B, S, 5, r); for (let k = 0; k < 4; k++) { px(g, 'rgba(0,0,0,.16)', k * B, f * B, 3, B); px(h, '#e0e0e0', k * B, f * B, 8, B); } for (let k = 0; k < 2; k++) if (r.chance(0.42) && f < 0) { g.save(); g.translate(k * 256 + r.range(80, 176), f * B + 66); g.rotate(r.range(-0.04, 0.04)); g.fillStyle = r.pick(['#27507e', '#8c2a22', '#2a2622', '#2c6040']); g.globalAlpha = 0.6; g.font = `800 ${r.int(30, 44)}px ${UR}`; g.fillText(r.pick(words), 0, 0, 210); g.restore(); } if (r.chance(0.6)) for (let q = r.int(1, 4), x = r.range(20, 400); q--;) { px(g, r.pick(['#d8d2c4', '#c9b06a', '#b9c6c9']), x, f * B + 48, 20, 28); px(g, 'rgba(40,40,60,.45)', x + 3, f * B + 53, 14, 8); x += 23; } }
   weather(K, r, 1.6);
 };
@@ -141,7 +141,7 @@ paint[L.ADS] = (K) => { const { g, m } = K;
   const ad = (x, y, bg, fn) => { g.save(); g.beginPath(); g.rect(x, y, 512, 128); g.clip(); g.translate(x, y); g.fillStyle = bg; g.fillRect(0, 0, 512, 128); fn(); g.restore(); };
   g.textAlign = 'center'; g.textBaseline = 'middle'; m.fillStyle = '#808080'; m.fillRect(0, 0, S, S);
   ad(0, 0, '#0c6b58', () => { g.fillStyle = '#f5b82e'; g.beginPath(); g.arc(80, 64, 46, 0, 7); g.fill(); g.fillStyle = '#7b2f12'; g.fillRect(56, 48, 44, 34); g.strokeStyle = '#7b2f12'; g.lineWidth = 6; g.beginPath(); g.arc(104, 62, 10, 0, 7); g.stroke(); g.fillStyle = '#fff6dc'; g.font = `400 54px ${DISPLAY}`; g.fillText('ایک کپ چائے؟', 310, 50); g.font = `700 24px ${UR}`; g.fillText('One more cup of chai', 310, 100); });
-  ad(0, 128, '#c22a1c', () => { g.fillStyle = '#ffd34d'; g.font = `400 72px ${DISPLAY}`; g.fillText('چلو کراچی', 256, 50); g.fillStyle = '#fff'; g.font = `700 24px ${UR}`; g.fillText('City of Lights', 256, 106); });
+  ad(0, 128, '#c22a1c', () => { g.fillStyle = '#ffd34d'; g.font = `400 72px ${DISPLAY}`; g.fillText('کراچی میری جان', 256, 50); g.fillStyle = '#fff'; g.font = `700 24px ${UR}`; g.fillText('City of Lights', 256, 106); });
   ad(0, 256, '#f3d9a4', () => { g.fillStyle = '#1b5e8c'; g.fillRect(0, 86, 512, 42); g.fillStyle = '#e4572e'; g.beginPath(); g.arc(420, 84, 38, Math.PI, 0); g.fill(); g.fillStyle = '#1b3a4b'; g.font = `400 48px ${DISPLAY}`; g.fillText('Sundays at Sea View', 210, 46); });
   ad(0, 384, '#174a86', () => { g.fillStyle = '#fff'; g.font = `400 50px ${DISPLAY}`; g.fillText('شہر کو صاف رکھیں', 256, 46); g.fillStyle = '#a5e06a'; g.font = `700 26px ${UR}`; g.fillText('Keep your city clean', 256, 98); });
 };
