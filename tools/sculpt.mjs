@@ -21,8 +21,12 @@ export function mesh(f, b, h) {
   return { p, i: new Uint32Array(I), f, h };
 }
 export function grad(f, x, y, z, e) { const a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; }
-/** Simplify to about `tris` triangles, then take exact normals from the shape. */
-export function lod(m, tris, err = 0.02) { let i = m.i; if (tris * 3 < i.length) [i] = MeshoptSimplifier.simplify(m.i, m.p, 3, tris * 3, err, []); const map = new Map(), p = [], n = [], out = []; for (const v of i) { if (!map.has(v)) { map.set(v, p.length / 3); p.push(m.p[v * 3], m.p[v * 3 + 1], m.p[v * 3 + 2]); n.push(...grad(m.f, m.p[v * 3], m.p[v * 3 + 1], m.p[v * 3 + 2], m.h * 0.45)); } out.push(map.get(v)); } return { p, n, i: out }; }
+/** Simplify to about `tris` triangles, then take exact normals from the shape. With `keep`, creases count as much as outlines, and the vertices it marks stay where they are. */
+export function lod(m, tris, err = 0.02, keep = null, nf = null) {
+  let i = m.i; const nrm = (v) => (nf?.(m.p[v * 3], m.p[v * 3 + 1], m.p[v * 3 + 2]) ?? grad(m.f, m.p[v * 3], m.p[v * 3 + 1], m.p[v * 3 + 2], m.h * 0.45));
+  if (tris * 3 < i.length) { if (keep) { const N = new Float32Array(m.p.length); for (let v = 0; v < N.length / 3; v++) N.set(nrm(v), v * 3); [i] = MeshoptSimplifier.simplifyWithAttributes(m.i, m.p, 3, N, 3, [0.35, 0.35, 0.35], keep, tris * 3, err, []); } else [i] = MeshoptSimplifier.simplify(m.i, m.p, 3, tris * 3, err, []); }
+  const map = new Map(), p = [], n = [], out = []; for (const v of i) { if (!map.has(v)) { map.set(v, p.length / 3); p.push(m.p[v * 3], m.p[v * 3 + 1], m.p[v * 3 + 2]); n.push(...nrm(v)); } out.push(map.get(v)); } return { p, n, i: out };
+}
 
 /** How much sky each vertex sees, 0..1, from short rays against the mesh itself. */
 export function occlude(V, N, T, { s = 0.09, reach = 0.34, ground = false } = {}) { const g = new Map(), key = (a, b, c) => (a + 200) * 160000 + (b + 200) * 400 + c + 200; for (let t = 0; t < T.length; t += 3) { const P = [0, 1, 2].map((k) => V[T[t + k]]), lo = [0, 1, 2].map((e) => Math.floor(Math.min(P[0][e], P[1][e], P[2][e]) / s)), hi = [0, 1, 2].map((e) => Math.floor(Math.max(P[0][e], P[1][e], P[2][e]) / s)); for (let a = lo[0]; a <= hi[0]; a++) for (let b = lo[1]; b <= hi[1]; b++) for (let c = lo[2]; c <= hi[2]; c++) { const k = key(a, b, c); (g.get(k) ?? g.set(k, []).get(k)).push(t); } }

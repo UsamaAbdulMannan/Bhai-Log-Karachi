@@ -6,7 +6,6 @@ export const allSongs = () => run('readonly', (s) => s.getAll()), dropSong = (id
 let loose = -1;
 export async function keepSong(file) { const q = { name: file.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_+/g, ' ').trim().slice(0, 60) || 'My song', blob: file }; try { return { ...q, id: await run('readwrite', (s) => s.add(q)) }; } catch { return { ...q, id: loose--, loose: true }; } }
 
-import { ELSEWHERE } from './music.js';
 /** The list of songs: pick one, add your own, or turn the music off. */
 export class SongList {
   constructor(el, sound, changed) {
@@ -22,8 +21,7 @@ export class SongList {
   async drop(q) { const S = this.sound, on = S.list[S.track]; S.mine = S.mine.filter((m) => m !== q); if (on === q) S.pick(0); else S.track = S.list.indexOf(on); if (q.id > 0) await dropSong(q.id).catch(() => {}); this.draw(); this.changed(); }
   draw() {
     const S = this.sound, row = (i, name, ur, q) => { const li = document.createElement('li'), b = document.createElement('button'), on = S.track === i; b.className = 'pick'; b.setAttribute('aria-pressed', String(on)); const n = document.createElement('b'); n.textContent = name; b.append(n); if (ur) { const u = document.createElement('span'); u.className = 'ur'; u.lang = 'ur'; u.dir = 'rtl'; u.textContent = ur; b.append(u); } b.addEventListener('click', () => { S.start(); if (S.mode === 'off') S.setMode('all'); S.pick(i); this.draw(); this.changed(); }); li.append(b); if (q) { const x = document.createElement('button'); x.className = 'drop'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove ${name}`); x.addEventListener('click', () => this.drop(q)); li.append(x); } return li; };
-    const away = ELSEWHERE.map((t) => { const li = document.createElement('li'), l = document.createElement('a'), n = document.createElement('b'), m = document.createElement('small'), u = document.createElement('span'); l.className = 'pick'; l.href = `https://music.youtube.com/watch?v=${t.id}`; l.target = '_blank'; l.rel = 'noopener'; n.textContent = t.name; m.textContent = 'YouTube Music'; u.className = 'ur'; u.lang = 'ur'; u.dir = 'rtl'; u.textContent = t.ur; l.append(n, m, u); l.addEventListener('click', () => { S.pick(-1); this.say.textContent = `“${t.name}” opens in YouTube Music. The game’s own music is off so you can hear it.`; setTimeout(() => { this.draw(); this.changed(); }, 50); }); li.append(l); return li; });
-    this.list.replaceChildren(...S.list.map((t, i) => row(i, t.name, t.ur, t.blob ? t : null)), row(-1, 'Music off', ''), ...away);
+    this.list.replaceChildren(...S.list.map((t, i) => row(i, t.name, t.ur, t.blob ? t : null)), row(-1, 'Music off', ''));
   }
   open() { this.say.textContent = ''; this.draw(); this.el.hidden = false; this.list.querySelector('[aria-pressed=true]')?.focus(); }
   close() { this.el.hidden = true; }

@@ -27,6 +27,8 @@ const SKY_GLSL = `
     return c;
   }`;
 
+/** Flat boards standing in a ring, for the reflections only. */
+class Geo2 { constructor() { this.p = []; this.c = []; this.i = []; } quad(a, r, hw, y0, y1, col) { const b = this.p.length / 3, s = Math.sin(a), k = Math.cos(a); for (const [u, y] of [[-hw, y0], [hw, y0], [hw, y1], [-hw, y1]]) { this.p.push(s * r + k * u, y, k * r - s * u); this.c.push(...col); } this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); } build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); return g; } }
 export class Sky {
   constructor(scene, renderer, terrain) {
     this.scene = scene; this.renderer = renderer;
@@ -110,7 +112,11 @@ export class Sky {
   }
   _env(p) {
     const s = new THREE.Scene(), d = new THREE.Mesh(this.dome.geometry, this.dome.material), tm = this.renderer.toneMapping; s.add(d); this.renderer.toneMapping = THREE.NoToneMapping;
-    const g = new THREE.Mesh(new THREE.CircleGeometry(9, 24), new THREE.MeshBasicMaterial({ color: p.night > 0.9 ? '#2a221d' : new THREE.Color('#8d7f6c').lerp(p.low, 0.25) })); g.rotation.x = -Math.PI / 2; g.position.y = -1.2; s.add(g); const old = this.rt; this.rt = this.pmrem.fromScene(s, 0, 0.1, 50); this.scene.environment = this.rt.texture; old?.dispose(); this.renderer.toneMapping = tm;
+    const g = new THREE.Mesh(new THREE.CircleGeometry(9, 24), new THREE.MeshBasicMaterial({ color: p.night > 0.9 ? '#2a221d' : new THREE.Color('#8d7f6c').lerp(p.low, 0.25) })); g.rotation.x = -Math.PI / 2; g.position.y = -1.2; s.add(g);
+    { // a street for paint and glass to reflect: dark tarmac close by, and a row of house fronts all round, sunlit on one side
+      const q = new Geo2(), dark = p.night > 0.9 ? 0.05 : 1, side = (a) => 0.5 + 0.5 * Math.max(0, Math.cos(a - Math.atan2(p.dir.x, p.dir.z) + Math.PI)), low = p.low, n = 46; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, r = 8.2, w = (Math.PI * 2 * r) / n, k = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, k2 = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1, h = 0.55 + k * k * 2.1, tone = (0.3 + 0.36 * k2) * dark * side(a); q.quad(a, r, w * 0.52, -1.2, -1.2 + 1.0 + h, [low.r * tone * 1.02, low.g * tone * 0.97, low.b * tone * 0.9]); if (p.night <= 0.9) for (let f = 0; f < Math.floor(h / 0.42); f++) q.quad(a, r - 0.03, w * 0.34, -0.1 + f * 0.42, 0.1 + f * 0.42, [low.r * 0.1, low.g * 0.11, low.b * 0.13]); } const m = new THREE.Mesh(q.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); s.add(m);
+      const t = new THREE.Mesh(new THREE.CircleGeometry(3.6, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.night > 0.9 ? '#17130f' : '#4a4540').lerp(low, 0.08), fog: false })); t.rotation.x = -Math.PI / 2; t.position.y = -1.19; s.add(t);
+    } const old = this.rt; this.rt = this.pmrem.fromScene(s, 0, 0.1, 50); this.scene.environment = this.rt.texture; old?.dispose(); this.renderer.toneMapping = tm;
   }
   /** Change the time (at once) or the weather (over a few seconds). */
   set(key, w = this.w ?? { grey: 0, sun: 1 }, slow = false) { const p = this._mix(key, w); this.t = TIMES[key]; this.w = w; if (slow && this.now && key === this.key) { this.a = this.now; this.b = p; this.k = 0; this.half = false; } else { this.b = null; this._apply(p); this._env(p); } this.key = key; U.night.value = TIMES[key].night; }

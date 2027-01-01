@@ -6,8 +6,8 @@ export const fitY = (kz, ky) => (P) => P.map(([y, z, ...r]) => [y * ky, z * kz, 
 export const E5 = (w1, w2, a = 0) => [0.18, 0, w1, 0.97, a, w2];
 /** Round fog lamp in its bezel. */
 export const fog = (d, M, x, y, r) => { d.disc('f', x, y, r * 1.3, M.gloss); d.disc('f', x, y, r, M.chrome); d.disc('f', x, y, r * 0.78, M.fog); };
-/** Projector headlamp: dark bowl, bright lens. */
-export const eye = (d, M, x, y, r) => { d.disc('f', x, y, r, M.lens); d.disc('f', x, y, r * 0.8, M.gloss); d.disc('f', x, y, r * 0.62, M.bulb); };
+/** Projector headlamp. */
+export const eye = (d, M, x, y, r) => { d.ball('f', x, y, r * 0.8); };
 /** Dark plastic around a wheel arch. */
 export const arch = (z, y, r, a = -14, b = 194) => Array.from({ length: 19 }, (_, i) => { const t = ((a + ((b - a) * i) / 18) * Math.PI) / 180; return [z + Math.cos(t) * r, y + Math.sin(t) * r]; });
 /** Tall-car flanks: a shoulder line, hollow doors and a tucked-in waist. */

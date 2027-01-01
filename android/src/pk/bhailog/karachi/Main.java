@@ -60,7 +60,7 @@ public class Main extends Activity {
         Uri u = r.getUrl();
         return u.toString().startsWith(HOME) ? file(u.getPath()) : null;
       }
-      /** Links out of the game, such as YouTube Music, open in their own app. */
+      /** Links out of the game open in their own app. */
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         if (r.getUrl().toString().startsWith(HOME)) return false;
         leave(r.getUrl());

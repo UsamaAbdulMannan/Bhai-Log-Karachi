@@ -26,7 +26,7 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | Walk | WASD or arrows | Left stick |
 | **Run** | Tap **Shift** to switch on or off, or hold it | Hold A |
 | **Jump** (on foot) | **Space** | |
-| Punch, kick | Z, X | |
+| Punch, kick, slap | Z, X, G | |
 | Torch, once you buy one | L | |
 | **Call a Bykea** (on foot) | **Y** | |
 | Go into a shop, hand over phone and cash, pay a challan | E | |
@@ -37,7 +37,7 @@ A 3D driving game through the real map of Karachi, in your browser. Pick a bike 
 | Sound: all, music only, off | N | |
 | Pause | Esc | Start |
 
-Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick, Run and Jump on foot. The game plays in landscape only: held upright, it asks you to turn the phone. Drag anywhere else to look around.
+Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and a joystick with Punch, Kick, Slap, Run and Jump on foot. The game plays in landscape only: held upright, it asks you to turn the phone. Drag anywhere else to look around.
 
 **Smooth on slower machines**: only what you can see nearby is drawn in full. If a device still cannot keep up, the game lowers the sharpness a step at a time, and raises it again when it can.
 
@@ -52,7 +52,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Roads outside Clifton and DHA** have potholes, cracks, patches and gutka stains. Hit a deep one fast and it costs you speed and knocks a bike off line. The worst stretches are dusty, with less grip, until it rains.
 - **University Road** is dug up down the middle for the BRT Red Line, with barriers, diggers and half-built stations.
 - **Weather**: clear, cloudy, light rain, heavy rain, dust storm and fog. Only heavy rain floods the streets.
-- **People** walk, chat, smoke, spit gutka and shout at you if you hit them. Punch someone and he may well hit back. Knock a bike hard and its riders come off.
+- **People** walk, chat, smoke, chew and spit gutka, and shout at you if you hit them. A few bike riders smoke or spit as they go, and somebody passing will call them jahil for it. Punch, kick or slap someone, three ways each and never the same one twice running on the same person, and he may well hit back. Run into people and most of them answer back in their own words; some get up and come to settle it, one may blame the wrong man, and only a few ring 15. People looking on have plenty to say as well (`src/people/lines.js`). Knock a bike hard and its riders come off.
 - **Muhammad Ali Society**: Yunus Tabba Circle, Systems Limited in Sumya Business Avenue, Marina Executive Tower with Paysys Labs on the sixth floor (take the lift), and some twenty of the real shops around them.
 - **Neighbourhoods that look like themselves**: painted row homes, bungalows, yellow-stone portions, flats with rounded balconies, two-tone towers, plazas, godowns, schools and masjids, mixed differently in every area. Around the National Stadium stand the Aga Khan University Hospital, Liaquat National Hospital, PTV Karachi Centre, the Expo Centre and the Civic Centre, simplified and near their true places.
 - **Shahrah-e-Faisal**: CDC House, Folio3, ibex, FTC, Caesar's Tower, Port Way, Fortune Tower and more, near their true places. The road runs on to the National Highway and the FAST campus, over a much shorter distance than the real one.
@@ -63,7 +63,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Dine in or take away**: every food shop asks. Dine in and you sit at a table and eat what you ordered; take away goes in your pocket.
 - **I.I. Chundrigar Road**: HBL Plaza, MCB Tower, UBL's head office, the State Bank, National Bank, Pakistan Stock Exchange, the old Chartered Bank, the GPO, Uni Tower, State Life and the City Station, simplified and mostly within about 40 m of their true places at the game's scale.
 - **Handling**: bikes turn by leaning, cars share their tyres' grip between turning and braking, the weight moves on the springs, and traffic overtakes. `node test/handling.mjs` prints the numbers for any ride.
-- **Your own songs**: open Music on the first screen and add song files from your phone or computer. They play on the radio with the rest, and stay in your browser: nothing is uploaded. Three well-known political anthems open in YouTube Music, in a tab of their own; the game holds no copy of them.
+- **Your own songs**: open Music on the first screen and add song files from your phone or computer. They play on the radio with the rest, and stay in your browser: nothing is uploaded.
 - **How to play**: a button on the first screen opens a chart of every control, for keyboard and phone.
 - **Look up**: hold U, or drag the screen upwards, to see the tops of the towers and the clouds.
 - **Dacoits** slap a rider before asking for the phone. Hand it over and you reach into your pocket, take out the phone and the cash, and he puts them in his.
@@ -82,6 +82,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Lights and lamps**: vehicle lights are off by day and on from the evening, brake lights always work, and at night the street lights work on some stretches and are dead on others.
 - **Dacoits** in masks ride CG 125s and rob people at gunpoint, sometimes you. Hand over your phone and cash, fight back or get away. Knock their bike down to take the money back.
 - **Police** come with a siren when someone you ran into rings 15. Stop and pay the challan, or lose them.
+- **Damage**: a vehicle you hit is dented where you hit it, by how hard: a touch leaves a scratch, a fast crash folds the metal, puts out the lamps and can leave it steaming at the roadside.
 - **Traffic** includes CD 70s, electric scooties, rickshaws, W-11 and W-25 coaches, the red and pink Peoples Buses, trucks and Chhipa ambulances.
 
 ## Run it locally
@@ -139,7 +140,7 @@ The roads of Gulistan-e-Johar in `src/city.js` and the positions in `src/world/f
 - **Map data** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). `src/data/karachi.json` is derived from it and stays under the ODbL.
 - **People** start from the CC0 [MakeHuman](http://www.makehumancommunity.org) base mesh, with its CC0 skins and hair. Beards, moustaches and eyebrows are painted on by `tools/paint-faces.html`.
 - **Surface photos** (asphalt, plaster, stone, sand, grass) are CC0, from [Poly Haven](https://polyhaven.com).
-- **Shouts and crash sounds** are CC0 recordings. Engines, horns, sirens, gunshots, rain and thunder are synthesised, and the radio is original music.
+- **Shouts** are CC0 recordings. Crashes (`src/ui/crash.js`), engines, horns, sirens, gunshots, rain and thunder are synthesised, and the radio is original music.
 - **Fonts**: Lalezar, Baloo Bhaijaan 2, Noto Nastaliq Urdu, Montserrat, Bebas Neue and Pacifico, under the SIL Open Font License.
 - Built with [three.js](https://threejs.org). Inspired by [Dune Rover](https://hitesh-munwani.github.io/dune-rover) by Hitesh Munwani.
 
