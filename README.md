@@ -73,7 +73,7 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Traffic lights and traffic police** stand on the main roads only. Vehicles stop on red, and jumping a signal in front of an officer costs a Rs 200 challan.
 - **The uneven city**: Lyari, Korangi, SITE and similar areas have kachra kundis, litter, tarpaulin huts and dusty air. DHA, Clifton, Cantt and Shahrah-e-Faisal have flower beds, benches and smooth roads.
 - **Watch demo** plays a short tour by itself on the bike or car you picked: day, rain, sunset and night, famous places, and a stop to eat. Any key or tap ends it and hands you the controls. **Start at** lets you pick where to begin, from a list or anywhere on the map.
-- **Opening scene**: a moving comic cover with a man spitting gutka, a camel at Sea View, dacoits, a laughing Chhipa sahab and a police officer asking a rider for chai pani, drawn for the game by `tools/paint-opening.html` and `tools/draw-people.mjs`. It moves in layers while the city loads.
+- **Opening scene**: a moving comic cover with a man spitting gutka, a camel at Sea View, dacoits, a laughing Chhipa sahab and a police officer asking a rider for chai pani, drawn for the game by `tools/paint-opening.html` and `tools/draw-people.mjs`. It moves in layers while the city loads. Each picture has its own sound (`tools/opening.js`): waves and camel bells, the pichkari, the dacoits' bike, a siren, a whistle and a dhol beat.
 - **Kababjees Fried Chicken**: three branches with the counter, menu and seating. Order at the counter.
 - **Colours**: every bike and car comes in the colours its maker sells in Pakistan. Pick one on the start screen or after choosing a ride in the garage.
 - **Money and shops**: you start with Rs 50,000, and missions, chai cups and bundles lost on the road add to it. Every shop is open, with real shelves full of its own goods. Food and medicine restore health and energy; you can also buy clothes, shoes, a haircut, a helmet or a new colour for your ride, and keep other things in your pocket. Press Try to test something before you pay.
@@ -82,6 +82,8 @@ Phones and tablets get a steering pad and Race, Brake, Rev and Horn buttons, and
 - **Lights and lamps**: vehicle lights are off by day and on from the evening, brake lights always work, and at night the street lights work on some stretches and are dead on others.
 - **Dacoits** in masks ride CG 125s and rob people at gunpoint, sometimes you. Hand over your phone and cash, fight back or get away. Knock their bike down to take the money back.
 - **Police** come with a siren when someone you ran into rings 15. Stop and pay the challan, or lose them.
+- **Deadly hits**: run into a bike or a scooter at more than 60 km/h and its rider dies. The crowd closes in, the police arrest you, and a mission is failed.
+- **Talking**: lips move while people speak, in the mission scenes and on the street.
 - **Damage**: a vehicle you hit is dented where you hit it, by how hard: a touch leaves a scratch, a fast crash folds the metal, puts out the lamps and can leave it steaming at the roadside.
 - **Traffic** includes CD 70s, electric scooties, rickshaws, W-11 and W-25 coaches, the red and pink Peoples Buses, trucks and Chhipa ambulances.
 
@@ -100,6 +102,7 @@ npm run build    # writes the site to docs/
 | `src/places.js`, `src/city.js` | Landmarks, districts and checkpoints |
 | `src/world/` | Terrain, roads, buildings, landmarks, ads, weather, sky and sea |
 | `src/vehicles/`, `src/people/` | Vehicles, physics and traffic; the crowd and its animation |
+| `src/world/stalls.js` | The stalls and boards at mission stops |
 | `src/world/real.js`, `src/world/famous.js` | The real buildings, their plots and their names |
 | `src/ui/` | Maps, input, sound, radio and your own songs |
 | `tools/build-map.mjs` | Turns OpenStreetMap data into `src/data/karachi.json` |
@@ -107,6 +110,7 @@ npm run build    # writes the site to docs/
 | `src/data/autos/`, `src/vehicles/autobody.js`, `src/vehicles/autoskin.js` | The traced cars: outlines, body shape and paint |
 | `tools/build-autos.mjs`, `tools/build-bikes.mjs`, `tools/build-vehicles.mjs`, `tools/build-gear.mjs`, `tools/build-people.mjs` | Sculpt and pack the 3D models |
 | `tools/paint-ads.html`, `tools/paint-faces.html`, `tools/compose.html` | Paint the billboards, posters and faces; compose the songs (dev server only) |
+| `tools/opening.html` | Makes the sound of the opening pictures, `public/title/opening.mp3` (dev server only) |
 | `test/sweep.js` | Goes through every ride, shop, place, job and kind of weather looking for errors |
 | `src/missions.js`, `src/story.js` | The missions, their scenes and screens; the steps they are made of |
 | `test/missions.js` | Plays every mission from scene to last handshake with the real physics, traffic and police |

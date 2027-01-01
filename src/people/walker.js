@@ -41,5 +41,5 @@ export class Walker {
     const g = Math.min(this.speed, 9), once = ONCE[m.clip]; m.ph += once ? dt / once : dt * (m.clip === 'walk' ? Math.max(0.35, g / 1.85) : m.clip === 'run' ? g / 3.7 : m.clip === 'sip' || m.clip === 'eat' ? 1 / 3.6 : 1 / 5.5); if (once) m.ph = Math.min(1, m.ph); else m.ph -= Math.floor(m.ph);
     const foot = m.clip === 'walk' || m.clip === 'run' ? Math.floor(m.ph * 2) : -1; this.stepped = foot >= 0 && foot !== this.lastFoot; this.lastFoot = foot;
   }
-  draw(dt) { const m = this.me; let [a, b, t] = this.crowd.row(m); if (m.fade < 1) { m.fade += dt / 0.16; b = a; a = m.from; t = clamp(m.fade, 0, 1); } this.crowd.put(m.type, 2, this.x, this.y, this.z, this.yaw, m.s, m.A, m.B, m.S, a, b, t, 0, 0, m.look ?? 0); if (m.cut !== undefined) this.crowd.hair(m.type, m.cut, m.hc, a, b, t, this.x, this.y, this.z, this.yaw, m.s); }
+  draw(dt) { const m = this.me; let [a, b, t] = this.crowd.row(m); if (m.fade < 1) { m.fade += dt / 0.16; b = a; a = m.from; t = clamp(m.fade, 0, 1); } this.crowd.put(m.type, 2, this.x, this.y, this.z, this.yaw, m.s, m.A, m.B, m.S, a, b, t, 0, 0, (m.look ?? 0) + (this.pose === 'talk' || this.voice > this.crowd.now ? this.crowd.mouth(this) : 0)); if (m.cut !== undefined) this.crowd.hair(m.type, m.cut, m.hc, a, b, t, this.x, this.y, this.z, this.yaw, m.s); }
 }

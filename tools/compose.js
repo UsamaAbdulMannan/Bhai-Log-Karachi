@@ -2,7 +2,7 @@ import { Mp3Encoder } from '@breezystack/lamejs';
 // Composes the radio. Open /tools/compose.html on the dev server and call run(): notes in, public/assets/song-N.mp3 out.
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
-class Band {
+export class Band {
   constructor(sr, len) {
     this.sr = sr; this.len = len; this.c = new OfflineAudioContext(2, Math.ceil(sr * (len + 4)), sr); const c = this.c; this.dry = c.createGain(); this.out = c.createDynamicsCompressor(); this.out.threshold.value = -16; this.out.ratio.value = 3.2; this.dry.connect(this.out); this.out.connect(c.destination);
     this.wet = c.createGain(); const conv = c.createConvolver(), ir = c.createBuffer(2, sr * 2.2, sr); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, n = (Math.random() * 2 - 1) * Math.exp(-t * 3.1) * (t < 0.012 ? t / 0.012 : 1); lp += (n - lp) * 0.42; d[i] = lp; } } conv.buffer = ir; this.wet.connect(conv); const wg = c.createGain(); wg.gain.value = 0.9; conv.connect(wg).connect(this.out);
