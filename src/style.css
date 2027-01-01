@@ -104,6 +104,7 @@ h1 { font: 400 clamp(48px, 6.6vw, 84px)/.92 var(--display); letter-spacing: 0; w
 
 #map { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(35 27 22 / .72); } #map > div { position: relative; width: min(94vw, 142vh); height: 92vh; } #bigmap { display: block; width: 100%; height: 100%; border-radius: 10px; border: 6px solid var(--cream); } #map button { position: absolute; right: 18px; top: 18px; background: var(--chilli); padding: 8px 18px; min-height: 44px; border-radius: 8px; font-weight: 800; }
 
+#go [data-act=free] { background: #1a7f3c; color: #fff; } #go [data-act=free]:hover { background: #20964a; }
 #go .demo { border: 2px solid var(--gold); color: var(--gold); background: rgb(35 27 22 / .5); }
 /* Choosing where to start: the map with a list of famous places beside it. */
 #map #zoom { position: absolute; right: 18px; bottom: 34px; display: grid; gap: 8px; } #map #zoom button { position: static; display: block; width: 48px; height: 48px; padding: 0; font: 800 28px/1 var(--body); background: var(--ink); } #bigmap { cursor: grab; }
